@@ -4,27 +4,23 @@
 
 ## 0. はじめに（正直なお知らせ）
 
-- この開発環境には**画像生成 AI が利用できません**。そのため、現在ゲーム内のキャラクター・武器・防具・モンスター・背景は、すべて **コードで描く手続き描画（Canvas 2D）** です。
-- 画像生成 AI や有料素材・有料 API は使っていません（許可なく使わない方針です）。
-- 下記の ID とファイル名で画像を `assets/` に置くと、**ゲームがその画像を自動で優先して使い**、無いものは今まで通り手続き描画で表示します（1 枚ずつ差し替え可能）。
-- 画像を置いたら `node tools/build-asset-manifest.mjs` を実行してください（`assets/manifest.json` が更新され、ゲームが読み込みます）。設定画面の「画像素材」で使う／使わないを切り替えられます。
+- この開発環境には**画像生成 AI が利用できません**。画像生成 AI や有料素材・有料 API は使っていません（許可なく使わない方針です）。
+- 提供された素材パック 663 点を導入済みです（使用状況は `docs/ASSET_STATUS.md`、フォルダ構成は `assets/README.md`）。
+- この一覧は**今後追加・差し替えする素材**向けです。下記のフォルダに ID 名で置くと、ゲームが自動で優先して使います（無いものは今の素材・手続き描画のまま）。
+- 画像を置いたら `node tools/build-asset-manifest.mjs` を実行してください（`assets/manifest.json` が更新されます）。設定画面の「画像素材」で使う／使わないを切り替えられます。
 
-## 1. 共通の仕様
+## 1. 共通の仕様（置き場所）
 
 | 種類 | フォルダ / ファイル名 | 推奨サイズ | 形式・注意 |
 |---|---|---|---|
-| キャラ全身イラスト | `assets/characters/portraits/{キャラID}.webp` | 1024×1536（縦長） | 背景透過 PNG/WebP。全身・足元まで。ガチャ・詳細・ホームで使用 |
-| キャラアイコン | `assets/characters/icons/{キャラID}.webp` | 512×512 | 背景透過。胸から上。一覧・小さい表示で使用（無ければ全身から切り抜き） |
-| 戦闘スプライト | `assets/characters/sprites/{キャラID}.webp` | 高さ 256 前後 | 背景透過。**足元を画像の下端中央**に。右向き（左向きは自動反転） |
-| 戦闘アニメーション | `assets/characters/animations/{キャラID}_{動作}.webp` | 正方形コマ（256×256）を横に並べる | 動作：`idle`・`walk`・`run`・`dash`・`dodge`・`attack`・`combo`・`cast`・`summon`・`ult`・`hurt`・`death`・`victory`・`awaken`。無い動作は近い動作で代用 |
-| 必殺技カットイン | `assets/characters/cutins/{キャラID}.webp` | 1536×768（横長） | 上半身のアップ。顔は上 1/3 付近 |
-| 武器アイコン | `assets/weapons/{武器ID}.webp` | 512×512 | 背景透過。刃先を右上に向けた斜め配置 |
-| 防具・装飾アイコン | `assets/equipment/{防具ID}.webp` | 512×512 | 背景透過 |
-| モンスター | `assets/monsters/{敵ID}.webp` | 256〜512 の正方形（横並びでアニメーション可） | 背景透過。体の中心がやや下、右向き |
-| ボス | `assets/bosses/{ボスID}.webp` | 768×768（横並び可） | 背景透過。右向き |
-| 画面背景 | `assets/backgrounds/{画面名}.webp` | 1170×2532（縦長） | `title`・`home`・`gacha`・`characters`・`equipment`・`stages` など |
-| 地面タイル | `assets/tiles/{テーマ}_{部品}.webp` | 256×256（継ぎ目なし） | 部品：ground・grass・flower・tree・rock・water・ruin・deco（`_1`〜`_4` で変化） |
-| ガチャバナー | `assets/gacha/banner_{バナーID}.webp` | 1200×600 | バナー画像（文字は入れない） |
+| キャラの戦闘アニメーション | `assets/battle/animations/{キャラID}_{動作}.webp` | 正方形コマを横に並べる | 動作：`idle`・`walk`・`run`・`dash`・`dodge`・`attack`・`combo`・`cast`・`summon`・`ult`・`hurt`・`death`・`victory`・`awaken`。無い動作は近い動作か静止画＋仮アニメで代用。**足元をコマの下端中央**、右向き |
+| モンスター・ボスのアニメーション | `assets/battle/monster_animations/{敵ID またはボスID}_{動作}.webp` | 正方形コマを横に並べる | 背景透過・右向き |
+| 必殺技カットイン | `assets/illustrations/cutins/{キャラID}.webp` | 1536×768（横長） | 上半身のアップ。無ければ立ち絵で代用 |
+| エフェクトのコマアニメ | `assets/battle/effect_sheets/{エフェクト名}.webp` | 正方形コマを横に並べる | エフェクト名は `assets/manifest.json` の `fx/` と同じ |
+| 既存素材の差し替え | `assets/overrides/{カテゴリ}/{ID}.webp` | 元の素材と同程度 | カテゴリ：`bchar`（戦闘キャラ）・`portrait`（立ち絵）・`bmon`/`imon`（モンスター）・`bboss`/`iboss`（ボス）・`bweapon`（戦闘の武器）・`iequip`（装備イラスト）・`ground`/`worldsel`（ワールド番号） |
+| 画面背景 | `assets/ui/backgrounds/{画面名}.webp` | 1170×2532（縦長） | `title`・`home`・`gacha`・`chars`・`equip`・`stages` など |
+| ガチャバナー | `assets/ui/gacha/banner_{バナーID}.webp` | 1200×600 | バナー画像（文字は入れない） |
+| 通貨・素材アイコン、UI、タイトルロゴ | `assets/ui/items/`・`assets/ui/icons/`・`assets/ui/title/` | ― | 背景透過 |
 
 **共通スタイル（日本語）**：高品質なアニメ調のゲームイラスト、くっきりした線、セル塗り＋柔らかい陰影、高級感のある黒・紺・金・紫の配色、背景透過
 
