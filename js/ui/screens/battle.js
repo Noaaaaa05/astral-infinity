@@ -244,6 +244,7 @@ class BattleCtx {
     let dt = (now - this.last) / 1000;
     this.last = now;
     if (dt > 0.25) dt = 0.25;
+    if (window.__gameSpeed) dt *= window.__gameSpeed; // テスト・プレイテスト用の早送り
     // FPS 制限（30fps 設定時は 2 フレームに 1 回）
     if (s.fps === 30) {
       this.acc += dt;

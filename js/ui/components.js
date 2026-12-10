@@ -7,7 +7,9 @@ import { RARITY_BY_ID, tierOf } from '../data/rarity.js';
 import { ELEMENTS } from '../data/elements.js';
 import { CHAR_BY_ID, CLASSES } from '../data/characters.js';
 import { EQUIP_BY_ID, SLOT_BY_ID, SUBSTATS, UNIQUES, SETS, STAT_LABEL, MAIN_STAT, mainStatValue, WEAPON_TYPES } from '../data/equipment.js';
-import { portraitURL, equipIconURL } from '../render/sprites.js';
+import { heroArtURL } from '../render/charArt.js';
+import { equipArtURL } from '../render/equipArt.js';
+import { assetURL } from '../render/assets.js';
 import { curIcon, CUR_NAME, icon } from '../render/icons.js';
 import { itemTier, maxEnhance } from '../systems/equipment.js';
 
@@ -21,11 +23,33 @@ export function elemBadge(eid) {
   return h('span.elem.elem-' + eid, { text: e.name, style: { '--ec': e.color } });
 }
 
-/** キャラクターの肖像 <img> */
+const DPR = () => Math.min(2, Math.max(1, (typeof window !== 'undefined' && window.devicePixelRatio) || 1));
+
+/**
+ * キャラクターの肖像 <img>
+ *   mode: full（全身イラスト）/ card（膝上）/ bust（胸から上）。未指定ならサイズで決める。
+ *   画像素材（assets/characters/portraits・icons・cutins）があればそちらを使い、無ければ手続き描画。
+ */
 export function charPortrait(id, size = 96, opts = {}) {
   const d = CHAR_BY_ID[id];
-  const aura = d.look.aura || (tierOf(d.rarity) >= 4 ? RARITY_BY_ID[d.rarity].color : null);
-  return h('img.portrait', { src: portraitURL(id, d.look, size, aura, opts), alt: d.name, draggable: 'false', width: size, height: size });
+  const mode = opts.mode || (size <= 72 ? 'bust' : size <= 150 ? 'card' : 'full');
+  let src = null, cls = 'img.portrait.pm-' + mode;
+  if (opts.asset) src = assetURL(opts.asset, id);
+  if (!src && mode === 'full') src = assetURL('portrait', id);
+  if (!src && mode !== 'full') { src = assetURL('icon', id); if (!src) { src = assetURL('portrait', id); if (src) cls += '.asset-crop'; } }
+  if (src) cls += '.asset' + (opts.silhouette ? '.silhouette' : '');
+  else src = heroArtURL(d, Math.min(640, Math.round(size * DPR())), mode, opts);
+  return h(cls, { src, alt: d.name, draggable: 'false', width: size, height: size });
+}
+
+/** 装備アイコンの画像 URL（素材があれば素材、無ければ手続き描画） */
+export function equipIconSrc(base, size = 72, stage = 0) {
+  return assetURL(base.slot === 'weapon' ? 'weapon' : 'equip', base.id) || equipArtURL(base, Math.min(320, Math.round(size * DPR())), stage);
+}
+/** 強化段階（見た目の発光）：最大強化の半分で 1、最大で 2 */
+export function enhanceStage(item) {
+  const m = maxEnhance(item);
+  return item.lv >= m ? 2 : item.lv >= m / 2 ? 1 : 0;
 }
 
 /** キャラカード（一覧用） */
@@ -50,9 +74,9 @@ export function charCard(id, entry, opts = {}) {
 /** 装備アイコンカード */
 export function itemCard(item, opts = {}) {
   const base = EQUIP_BY_ID[item.baseId];
-  const r = RARITY_BY_ID[base.rarity];
-  const c = h('div.icard.rarb-' + base.rarity + (opts.selected ? '.selected' : '') + (opts.dim ? '.dim' : ''), [
-    h('img', { src: equipIconURL(base, r.color, 72), alt: base.name, draggable: 'false' }),
+  const stage = enhanceStage(item);
+  const c = h('div.icard.rarb-' + base.rarity + (opts.selected ? '.selected' : '') + (opts.dim ? '.dim' : '') + (stage ? '.enh' + stage : ''), [
+    h('img', { src: equipIconSrc(base, 72, stage), alt: base.name, draggable: 'false' }),
     rarityBadge(base.rarity, 'icard-rar'),
     item.lv ? h('div.icard-lv', '+' + item.lv) : null,
     item.locked ? h('div.icard-lock', { html: icon('lock') }) : null,
@@ -64,8 +88,7 @@ export function itemCard(item, opts = {}) {
 }
 export function baseIcon(baseId, size = 72) {
   const base = EQUIP_BY_ID[baseId];
-  const r = RARITY_BY_ID[base.rarity];
-  return h('img', { src: equipIconURL(base, r.color, size), alt: base.name, draggable: 'false' });
+  return h('img', { src: equipIconSrc(base, size), alt: base.name, draggable: 'false' });
 }
 
 export function statValueText(stat, v) {
