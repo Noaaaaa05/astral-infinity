@@ -5,14 +5,18 @@
 // =============================================================
 import { Ground } from './background.js';
 import {
-  setSpriteScale, charSprite, enemySprite, bossSprite, allySprite, projSprite, pickupSprite, gemTier, flashOf, sprite,
+  setSpriteScale, enemySprite, bossSprite, projSprite, pickupSprite, gemTier, flashOf, sprite,
 } from './sprites.js';
+import { heroSprite, heroSpriteKey, summonSprite, summonStyle } from './heroSprites.js';
+import { heroBox } from './charArt.js';
 import { fmtScaled } from '../core/format.js';
 import { rgba } from '../core/util.js';
 import { ENEMIES } from '../data/enemies.js';
 
 const TAU = Math.PI * 2;
 const QUALITY = { low: 1, medium: 1.5, high: 2, max: 3 };
+/** 戦闘中の主人公の表示倍率（判定の大きさは変えない） */
+const HERO_SCALE = 1.3;
 
 export class BattleRenderer {
   constructor(canvas, settings) {
@@ -49,7 +53,7 @@ export class BattleRenderer {
 
   render(b, dt) {
     const g = this.g, s = this.s;
-    this.time += dt;
+    this.time += dt; this.lastDt = dt;
     b.setView(this.viewW, this.viewH);
     b.showDmg = this.settings.dmgNumbers;
     b.maxTexts = this.settings.quality === 'low' ? 35 : 70;
@@ -86,6 +90,7 @@ export class BattleRenderer {
     this.drawFx(g, b);
     this.drawEnemyBullets(g, b);
     if (fxs > 0) this.drawParticles(g, b);
+    this.drawTelegraphEdges(g, b);
     // 夜
     if (b.gim && b.gim.has('night')) this.drawNight(g, b, cx, cy);
     this.drawTexts(g, b);
@@ -191,6 +196,22 @@ export class BattleRenderer {
       g.restore();
     }
   }
+  /** 予兆の縁だけをエフェクトの上にもう一度描く（エフェクトで攻撃予兆が隠れないように） */
+  drawTelegraphEdges(g, b) {
+    if (!b.telegraphs.length) return;
+    const blink = 0.55 + 0.45 * Math.sin(this.time * 18);
+    g.save(); g.lineWidth = 1.6;
+    for (const t of b.telegraphs) {
+      g.strokeStyle = rgba(t.color, 0.5 + 0.4 * blink);
+      g.save(); g.translate(t.x, t.y);
+      if (t.shape === 'circle') { g.beginPath(); g.arc(0, 0, t.r, 0, TAU); g.stroke(); }
+      else if (t.shape === 'ring') { g.beginPath(); g.arc(0, 0, t.r2, 0, TAU); g.stroke(); g.beginPath(); g.arc(0, 0, t.r1, 0, TAU); g.stroke(); }
+      else if (t.shape === 'rect') { g.rotate(t.ang); g.strokeRect(0, -t.w / 2, t.len, t.w); }
+      else if (t.shape === 'cone') { g.rotate(t.ang); g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, t.r, -t.half, t.half); g.closePath(); g.stroke(); }
+      g.restore();
+    }
+    g.restore();
+  }
   drawArena(g, b) {
     const a = b.arena;
     if (!a) return;
@@ -245,7 +266,7 @@ export class BattleRenderer {
     const sh = this.shadow();
     for (const o of L) {
       if (o === b.player) this.drawPlayer(g, b);
-      else if (o.kind) this.drawAlly(g, o);
+      else if (o.kind) this.drawAlly(g, o, b);
       else this.drawEnemy(g, b, o, sh);
     }
   }
@@ -286,27 +307,46 @@ export class BattleRenderer {
       g.fillStyle = '#ffe14d'; g.fillRect(e.x - w / 2, e.y - r - 10, w * Math.max(0, e.life / (e.def.life || 14)), 3);
     }
   }
+  heroState() { return this.hero || (this.hero = { atkT: 0, combo: false, lastAtk: 0, ultT: 0, sumT: 0, allies: 0 }); }
+  /** 必殺技の発動（戦闘画面のイベントから呼ばれる） */
+  onUlt() { this.heroState().ultT = 0.8; }
+  /** 主人公の状態からアニメーションとフレームを決める（見た目のみ。判定は変えない） */
+  heroAnim(b, dt) {
+    const p = b.player, H = this.heroState();
+    if (p.atkAnim > H.lastAtk + 0.01) { H.atkT = 0.26; H.combo = !H.combo; }
+    H.lastAtk = p.atkAnim;
+    H.atkT = Math.max(0, H.atkT - dt); H.ultT = Math.max(0, H.ultT - dt); H.sumT = Math.max(0, H.sumT - dt);
+    if (b.allies.length > H.allies) H.sumT = 0.45;
+    H.allies = b.allies.length;
+    if (p.dead) return ['death', Math.min(2, Math.floor(p.deadT / 0.25))];
+    if (b.phase === 'clearing' || (b.over && b.result && b.result.cleared)) return ['victory', Math.floor(this.time * 3) % 3];
+    if (H.ultT > 0) return ['ult', H.ultT > 0.5 ? 0 : (Math.floor(this.time * 8) % 2) + 1];
+    if (p.hurtT > 0) return ['hurt', p.hurtT > 0.12 ? 0 : 1];
+    if (p.dashT > 0) return ['dash', p.dashT > 0.08 ? 0 : 1];
+    if (H.atkT > 0) return [H.combo ? 'combo' : 'attack', Math.min(2, Math.floor((1 - H.atkT / 0.26) * 3))];
+    if (H.sumT > 0) return ['summon', Math.min(2, Math.floor((1 - H.sumT / 0.45) * 3))];
+    if (p.moving) return ['run', Math.floor(p.moveT * 11) % 6];
+    return ['idle', Math.floor(this.time * 3) % 4];
+  }
   drawPlayer(g, b) {
-    const p = b.player, L = b.charDef.look;
+    const p = b.player, def = b.charDef, L = def.look;
+    const [anim, frame] = this.heroAnim(b, this.lastDt || 0.016);
+    const wid = b.visualWeaponId || null;
+    const flip = p.face < 0;
     if (p.dead) {
-      const t = Math.min(1, p.deadT / 1.2);
-      g.save(); g.globalAlpha = 1 - t; g.translate(p.x, p.y); g.rotate(-t * 1.4 * p.face);
-      this.drawSprite(g, charSprite(b.charDef.id, L, 0, false, p.face < 0, false), 0, 0);
-      g.restore();
+      const t = Math.min(1, p.deadT / 1.6);
+      this.drawHero(g, heroSprite(def, anim, frame, wid), p.x, p.y, flip, HERO_SCALE, 1 - t * t);
       return;
     }
-    this.drawSprite(g, this.shadow(), p.x, p.y + 1, 0.9);
+    this.drawSprite(g, this.shadow(), p.x, p.y + 1, 0.9 * heroBox(def).w / 96);
     if (L.aura || p.buffs.berserk) {
       const col = p.buffs.berserk ? '#ff2a2a' : L.aura;
-      this.drawSprite(g, this.glow(col, 44), p.x, p.y - 24, 1 + Math.sin(this.time * 4) * 0.06, p.buffs.berserk ? 0.9 : 0.55);
+      this.drawSprite(g, this.glow(col, 44), p.x, p.y - 24, 1 + Math.sin(this.time * 4) * 0.06, p.buffs.berserk ? 0.45 : 0.3);
     }
-    const walk = p.moving && p.dashT <= 0;
-    const frame = walk ? Math.floor(p.moveT * 10) % 4 : Math.floor(this.time * 2) % 2;
-    let sp = charSprite(b.charDef.id, L, frame, walk, p.face < 0, p.atkAnim > 0);
+    let sp = heroSprite(def, anim, frame, wid);
     const blink = p.iframes > 0 && p.iframes < 5 && Math.floor(this.time * 20) % 2 === 0 && b.phase === 'play';
-    if (p.hurtT > 0) sp = flashOf('ch_' + b.charDef.id + frame + walk + (p.face < 0) + (p.atkAnim > 0), sp);
-    const sc = p.atkAnim > 0 ? 1 + p.atkAnim * 0.3 : 1;
-    this.drawSprite(g, sp, p.x, p.y, sc, blink ? 0.45 : 1);
+    if (p.hurtT > 0) sp = flashOf(heroSpriteKey(def, anim, frame, wid), sp);
+    this.drawHero(g, sp, p.x, p.y, flip, HERO_SCALE, blink ? 0.45 : 1);
     if (p.shield) {
       g.strokeStyle = 'rgba(255,243,176,' + (0.5 + Math.sin(this.time * 5) * 0.2) + ')'; g.lineWidth = 2;
       g.beginPath(); g.arc(p.x, p.y - 22, 30, 0, TAU); g.stroke();
@@ -317,12 +357,19 @@ export class BattleRenderer {
     g.fillStyle = 'rgba(0,0,0,0.6)'; g.fillRect(p.x - w / 2, p.y + 8, w, 4);
     g.fillStyle = hr < 0.3 ? '#ff3b3b' : '#5aff8a'; g.fillRect(p.x - w / 2, p.y + 8, w * hr, 4);
   }
-  drawAlly(g, a) {
+  /** 左右反転に対応したスプライト描画（足元の点が x,y） */
+  drawHero(g, sp, x, y, flip, scale, alpha) {
+    if (!flip) { this.drawSprite(g, sp, x, y, scale, alpha); return; }
+    g.save(); g.translate(x, y); g.scale(-1, 1); this.drawSprite(g, sp, 0, 0, scale, alpha); g.restore();
+  }
+  drawAlly(g, a, b) {
     const frame = Math.floor((this.time * 8 + a.x * 0.01) % 4) & 3;
-    const sp = allySprite(a.kind, a.color || '#ffd6f0', frame, a.face < 0, a.big);
+    const style = summonStyle(b.charDef, a.kind);
+    const sp = summonSprite(style, a.color || '#ffd6f0', frame, a.face < 0, a.big);
     const bump = a.bump > 0 ? 1.2 : 1;
-    if (a.kind !== 'skeleton') this.drawSprite(g, this.glow(a.color || '#ffd6f0', 22), a.x, a.y - 6, 1, 0.6);
-    this.drawSprite(g, sp, a.x, a.y + (a.kind === 'skeleton' ? 0 : Math.sin(this.time * 5 + a.x) * 3), bump);
+    const ground = a.kind === 'skeleton' || style === 'sprout';
+    if (!ground) this.drawSprite(g, this.glow(a.color || '#ffd6f0', 22), a.x, a.y - 6, 1, 0.45);
+    this.drawSprite(g, sp, a.x, a.y + (ground ? 0 : Math.sin(this.time * 5 + a.x) * 3), bump);
   }
   drawOrbits(g, b) {
     for (const w of b.weapons) {

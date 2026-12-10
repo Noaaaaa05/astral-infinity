@@ -12,6 +12,7 @@ export function setSpriteScale(s) {
   if (q !== SCALE) { SCALE = q; cache.clear(); }
 }
 export function clearSpriteCache() { cache.clear(); }
+export function spriteScale() { return SCALE; }
 
 function makeCanvas(w, h) {
   if (typeof OffscreenCanvas !== 'undefined' && !/iPhone|iPad|Safari/.test(navigator.userAgent || '')) {

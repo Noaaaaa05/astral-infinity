@@ -12,14 +12,16 @@ import { chromium, serve, ROOT } from '../tests/lib/harness.mjs';
 
 const kind = process.argv[2] || 'chars';
 const out = path.resolve(process.argv[3] || 'preview-' + kind + '.png');
+const only = (process.argv[4] || '').split(',').filter(Boolean); // キャラIDで絞り込み
 
 const srv = await serve(ROOT);
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 400, height: 300 }, deviceScaleFactor: 1 });
 page.on('pageerror', (e) => console.error('pageerror:', e.message));
 await page.goto(srv.base + '/tests/lib/blank.html');
-const dataURL = await page.evaluate(async (kind) => {
-  const { CHARACTERS } = await import('/js/data/characters.js');
+const dataURL = await page.evaluate(async ([kind, only]) => {
+  const { CHARACTERS: ALL } = await import('/js/data/characters.js');
+  const CHARACTERS = only.length ? ALL.filter((d) => only.includes(d.id)) : ALL;
   const TAU = Math.PI * 2;
   const sheet = (cols, rows, cw, ch, bg = '#1a1830') => {
     const c = document.createElement('canvas'); c.width = cols * cw; c.height = rows * ch;
@@ -30,16 +32,47 @@ const dataURL = await page.evaluate(async (kind) => {
   const label = (g, t, x, y) => { g.fillStyle = '#fff'; g.font = '11px sans-serif'; g.fillText(t, x, y); };
   if (kind === 'chars') {
     const { drawHero, HERO_ANIMS } = await import('/js/render/charArt.js');
-    const anims = [['idle', 0], ['idle', 2], ['walk', 0], ['walk', 1], ['walk', 3], ['attack', 0], ['attack', 1], ['attack', 2], ['dash', 0], ['hurt', 0], ['death', 0]];
+    const { heroBox } = await import('/js/render/charArt.js');
+    const anims = [['idle', 0], ['idle', 2], ['walk', 1], ['walk', 4], ['attack', 0], ['attack', 1], ['attack', 2], ['combo', 1], ['cast', 1], ['dash', 0], ['hurt', 0], ['ult', 1], ['victory', 0]];
     void HERO_ANIMS;
-    const cw = 92, ch = 104;
+    const cw = 120, ch = 150;
     const { c, g } = sheet(anims.length + 1, CHARACTERS.length, cw, ch);
     CHARACTERS.forEach((d, r) => {
       label(g, d.rarity + ' ' + d.cls, 4, r * ch + 16); label(g, d.name, 4, r * ch + 30);
       anims.forEach(([a, f], i) => {
-        g.save(); g.translate((i + 1) * cw + cw / 2, r * ch + ch - 10); g.scale(1.35, 1.35); drawHero(g, d, a, f); g.restore();
+        g.save(); g.translate((i + 1) * cw + cw / 2, r * ch + ch - 10); g.scale(0.95, 0.95);
+        if (i === 0) { const b = heroBox(d); g.strokeStyle = 'rgba(255,255,255,0.25)'; g.lineWidth = 1; g.strokeRect(-b.ax, -b.ay, b.w, b.h); }
+        drawHero(g, d, a, f); g.restore();
       });
     });
+    return c.toDataURL();
+  }
+  if (kind === 'zoom') { // 戦闘用（待機・攻撃）を大きく＋立ち絵
+    const { drawHero, heroArtURL } = await import('/js/render/charArt.js');
+    const cw = 230, ch = 300, cols = 4;
+    const { c, g } = sheet(cols, CHARACTERS.length, cw, ch);
+    for (let r = 0; r < CHARACTERS.length; r++) {
+      const d = CHARACTERS[r];
+      const cells = [['idle', 0], ['attack', 1], ['walk', 1]];
+      cells.forEach(([a, f], i) => { g.save(); g.translate(i * cw + cw / 2, r * ch + ch - 30); g.scale(2.3, 2.3); drawHero(g, d, a, f); g.restore(); });
+      const img = new Image(); img.src = heroArtURL(d, ch - 10, 'full'); await img.decode();
+      g.drawImage(img, 3 * cw + (cw - (ch - 10)) / 2, r * ch + 5);
+      label(g, d.rarity + ' ' + d.name, 6, r * ch + 16);
+    }
+    return c.toDataURL();
+  }
+  if (kind === 'faces') { // 顔の確認（バスト・カード・小アイコン）
+    const { heroArtURL } = await import('/js/render/charArt.js');
+    const cols = 6, S = 200;
+    const { c, g } = sheet(cols, Math.ceil(CHARACTERS.length / 2), S, S);
+    for (let i = 0; i < CHARACTERS.length; i++) {
+      const d = CHARACTERS[i], x0 = (i % 2) * 3 * S, y0 = Math.floor(i / 2) * S;
+      for (const [k, mode, sz] of [[0, 'bust', S], [1, 'card', S], [2, 'bust', 48]]) {
+        const img = new Image(); img.src = heroArtURL(d, sz, mode); await img.decode();
+        g.drawImage(img, x0 + k * S + (S - sz) / 2, y0 + (S - sz) / 2);
+      }
+      label(g, d.rarity + ' ' + d.name, x0 + 4, y0 + 14);
+    }
     return c.toDataURL();
   }
   if (kind === 'chars-old') { // 旧デザイン（比較用）
@@ -65,6 +98,27 @@ const dataURL = await page.evaluate(async (kind) => {
       await img.decode();
       g.drawImage(img, (i % cols) * S, Math.floor(i / cols) * S);
     }
+    return c.toDataURL();
+  }
+  if (kind === 'lineup') { // 全員を同じ縮尺で並べた戦闘用の姿と、その影絵（体格・シルエットの比較）
+    const { drawHero } = await import('/js/render/charArt.js');
+    const cols = 11, cw = 112, ch = 170, sc = 1.25, rowsN = Math.ceil(CHARACTERS.length / cols);
+    const { c, g } = sheet(cols, rowsN * 2, cw, ch);
+    const tmp = document.createElement('canvas'); tmp.width = cw; tmp.height = ch;
+    const tg = tmp.getContext('2d');
+    CHARACTERS.forEach((d, i) => {
+      const x = (i % cols) * cw, y = Math.floor(i / cols) * 2 * ch;
+      for (const sil of [false, true]) {
+        tg.setTransform(1, 0, 0, 1, 0, 0); tg.clearRect(0, 0, cw, ch);
+        tg.lineJoin = 'round'; tg.lineCap = 'round';
+        tg.translate(cw / 2, ch - 14); tg.scale(sc, sc);
+        drawHero(tg, d, 'idle', 0, { mode: 'chibi' });
+        if (sil) { tg.setTransform(1, 0, 0, 1, 0, 0); tg.globalCompositeOperation = 'source-in'; tg.fillStyle = '#e8e4f8'; tg.fillRect(0, 0, cw, ch); tg.globalCompositeOperation = 'source-over'; }
+        g.drawImage(tmp, x, y + (sil ? ch : 0));
+      }
+      g.strokeStyle = 'rgba(255,255,255,0.15)'; g.beginPath(); g.moveTo(x, y + ch - 14); g.lineTo(x + cw, y + ch - 14); g.stroke();
+      label(g, d.rarity + ' ' + d.name, x + 3, y + 12);
+    });
     return c.toDataURL();
   }
   if (kind === 'heroes') {
@@ -138,7 +192,7 @@ const dataURL = await page.evaluate(async (kind) => {
     return c.toDataURL();
   }
   return null;
-}, kind);
+}, [kind, only]);
 fs.writeFileSync(out, Buffer.from(dataURL.split(',')[1], 'base64'));
 console.log('wrote', out);
 await browser.close();

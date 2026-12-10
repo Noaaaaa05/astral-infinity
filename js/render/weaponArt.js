@@ -444,21 +444,27 @@ function limbs(g, pts, col, w, glow) {
   g.strokeStyle = OUT; g.lineWidth = w + 1.6; g.stroke();
   g.strokeStyle = col; g.lineWidth = w; g.stroke();
 }
-function bowString(g, x, y0, y1, c = 'rgba(255,255,255,0.9)') { g.strokeStyle = c; g.lineWidth = 0.6; g.beginPath(); g.moveTo(x, y0); g.lineTo(x, y1); g.stroke(); }
+// キャラが手に持つとき：弦はキャラ側で引き絞って描くので省略できる
+let HELD = false, NO_STRING = false;
+export function setHeldMode(held, noString) { HELD = !!held; NO_STRING = !!noString; }
+/** 弓の上端の位置（弦を引くアニメ用、下端は y を反転） */
+export const BOW_TIPS = { w_bow_0: [-1, -22], w_bow_1: [-2, -24], w_bow_2: [0, -30], w_bow_3: [0, -24], w_bow_4: [-2, -26], w_bow_5: [5.4, -23.2], w_bow_6: [0, -26], w_bow_7: [-1, -27], w_bow_8: [-2, -26] };
+function bowString(g, x, y0, y1, c = 'rgba(255,255,255,0.9)') { if (NO_STRING) return; g.strokeStyle = c; g.lineWidth = 0.6; g.beginPath(); g.moveTo(x, y0); g.lineTo(x, y1); g.stroke(); }
 const BOW = [
   (g) => { // 狩人の弓：素朴な丸木弓
     limbs(g, [-1, -22, 8, 0, -1, 22], '#9a6a3a', 2.2);
-    g.strokeStyle = 'rgba(255,255,255,0.9)'; g.lineWidth = 0.6; g.beginPath(); g.moveTo(-1, -22); g.lineTo(-6, 0); g.lineTo(-1, 22); g.stroke();
-    // つがえた矢
-    g.beginPath(); g.moveTo(-6, 0); g.lineTo(13, 0); g.strokeStyle = OUT; g.lineWidth = 1.8; g.stroke(); g.strokeStyle = '#c8a070'; g.lineWidth = 0.9; g.stroke();
-    poly(g, [17, 0, 12, -2, 12, 2], matX(g, MAT.iron, 2), OUT, 0.5);
-    for (const s of [-1, 1]) poly(g, [-6, 0, -9, s * 2.6, -4, s * 0.6], '#d84a3a', OUT, 0.4);
+    if (!HELD) { // アイコンでは矢をつがえた姿
+      g.strokeStyle = 'rgba(255,255,255,0.9)'; g.lineWidth = 0.6; g.beginPath(); g.moveTo(-1, -22); g.lineTo(-6, 0); g.lineTo(-1, 22); g.stroke();
+      g.beginPath(); g.moveTo(-6, 0); g.lineTo(13, 0); g.strokeStyle = OUT; g.lineWidth = 1.8; g.stroke(); g.strokeStyle = '#c8a070'; g.lineWidth = 0.9; g.stroke();
+      poly(g, [17, 0, 12, -2, 12, 2], matX(g, MAT.iron, 2), OUT, 0.5);
+      for (const s of [-1, 1]) poly(g, [-6, 0, -9, s * 2.6, -4, s * 0.6], '#d84a3a', OUT, 0.4);
+    } else bowString(g, -1, -22, 22);
     rr(g, 2.4, -3, 3, 6, 1, '#5a3a1e', OUT, 0.6);
   },
   (g) => { // 鋼の弓：角ばった鋼の反り弓
     g.beginPath(); g.moveTo(-2, -24); g.lineTo(4, -18); g.lineTo(5, -4); g.lineTo(5, 4); g.lineTo(4, 18); g.lineTo(-2, 24);
     g.strokeStyle = OUT; g.lineWidth = 3.6; g.stroke(); g.strokeStyle = matX(g, MAT.steel, 4); g.lineWidth = 2.2; g.stroke();
-    bowString(g, -2, -24, 24); bowString(g, -2, -24, 24, 'rgba(200,210,230,0.6)'); g.beginPath(); g.moveTo(-2, -24); g.lineTo(1, 0); g.lineTo(-2, 24); g.strokeStyle = 'rgba(200,210,230,0.5)'; g.lineWidth = 0.5; g.stroke();
+    bowString(g, -2, -24, 24); if (!NO_STRING) { g.beginPath(); g.moveTo(-2, -24); g.lineTo(1, 0); g.lineTo(-2, 24); g.strokeStyle = 'rgba(200,210,230,0.5)'; g.lineWidth = 0.5; g.stroke(); }
     for (const y of [-24, 24]) { ell(g, -2, y, 3.2, 3.2, matX(g, MAT.steel, 3), OUT, 0.7); ell(g, -2, y, 1, 1, '#2a2a3a'); }
     rr(g, 3, -5, 5, 10, 1.2, '#2a2a3a', OUT, 0.6); poly(g, [8, -2, 12, -1, 12, 1, 8, 2], matX(g, MAT.steel, 2), OUT, 0.5);
   },
@@ -837,6 +843,60 @@ const SIGNATURE = {
     for (const s of [-1, 1]) path(g, [s * 12, -37, s * 18, -39, s * 15, -34, s * 19, -31, s * 12, -30]), fs(g, matX(g, MAT.thunder, 4), 0.7);
     g.strokeStyle = '#ffffff'; g.lineWidth = 0.7; g.beginPath(); g.moveTo(-4, -40); g.lineTo(-1, -36); g.lineTo(-3, -33); g.lineTo(1, -27); g.stroke();
   },
+  staff_yuki(g) { // 氷晶の王笏（ユキ）：雪の結晶を戴く細身の銀杖
+    shaft(g, 16, -40, matX(g, MAT.silver, 1.4), 1.8);
+    for (const y of [-8, -22, -34]) rr(g, -1.8, y, 3.6, 2, 0.8, MAT.ice[0], OUT, 0.5);
+    aura(g, 0, -50, 14, '#9ae4ff', 0.5);
+    g.save(); g.translate(0, -50);
+    for (let i = 0; i < 6; i++) {
+      g.save(); g.rotate(i * TAU / 6);
+      path(g, [-1.2, 0, 0, -10, 1.2, 0]); fs(g, matX(g, MAT.ice, 1.2), 0.5);
+      for (const k of [4, 7]) { g.beginPath(); g.moveTo(0, -k); g.lineTo(-2.6, -k - 2.6); g.moveTo(0, -k); g.lineTo(2.6, -k - 2.6); g.strokeStyle = OUT; g.lineWidth = 1.6; g.stroke(); g.strokeStyle = '#dff6ff'; g.lineWidth = 0.8; g.stroke(); }
+      g.restore();
+    }
+    gem(g, 0, 0, 3.2, '#59c8ff');
+    g.restore();
+    g.beginPath(); g.moveTo(-5, -38); g.quadraticCurveTo(0, -42, 5, -38); g.strokeStyle = OUT; g.lineWidth = 2.6; g.stroke(); g.strokeStyle = MAT.silver[0]; g.lineWidth = 1.4; g.stroke();
+  },
+  sword_nox(g) { // 封じの魔剣（ノクス）：鎖と札で封印された黒い刃・柄元の目
+    aura(g, 0, -20, 16, '#b06bff', 0.3);
+    blade(g, [0, -42, 3, -36, 3.4, -6, -3.4, -6, -3, -36], 'obsidian', 3.4, ['#b06bff', 2.4, 0.4]);
+    g.strokeStyle = '#ff3d6e'; g.lineWidth = 0.8; g.beginPath(); g.moveTo(0, -38); g.lineTo(0.8, -28); g.lineTo(-0.6, -18); g.lineTo(0.4, -9); g.stroke();
+    chain(g, -4, -34, 4, -27, 5, '#b8b0c8'); chain(g, 4, -22, -4, -15, 5, '#b8b0c8');
+    for (const [x, y, a] of [[4.5, -27, 0.25], [-4.5, -15, -0.3]]) { g.save(); g.translate(x, y); g.rotate(a); rr(g, -1.3, 0, 2.6, 7, 0.3, '#f4ecd8', OUT, 0.4); g.fillStyle = '#c81a3a'; g.fillRect(-0.6, 1.4, 1.2, 0.6); g.fillRect(-0.6, 3, 1.2, 2.4); g.restore(); }
+    path(g, [-8, -4, -5, -8, -2, -6, 0, -9, 2, -6, 5, -8, 8, -4, 0, -3]); fs(g, matY(g, MAT.violet, -9, -3), 0.7);
+    ell(g, 0, -5.6, 2.2, 1.4, '#ffffff', OUT, 0.5); ell(g, 0.2, -5.6, 0.7, 1.2, '#ff3d6e');
+    grip(g, 8, '#2a1a3a', '#6a3a8a'); poly(g, [-1.8, 8, 1.8, 8, 0, 11.5], MAT.violet[0], OUT, 0.6);
+  },
+  circle_rin(g) { // 刻読みの陣（リン）：砂時計と稲妻の目盛り
+    g.translate(0, -12); aura(g, 0, 0, 18, '#ffe14d', 0.35);
+    ring(g, 15, '#ffe14d', 1.4);
+    for (let i = 0; i < 12; i++) { const a = i * TAU / 12, r0 = i % 3 ? 12.5 : 11; g.beginPath(); g.moveTo(Math.cos(a) * r0, Math.sin(a) * r0); g.lineTo(Math.cos(a) * 14.4, Math.sin(a) * 14.4); g.strokeStyle = '#fff6c0'; g.lineWidth = i % 3 ? 0.6 : 1.2; g.stroke(); }
+    path(g, [-5, -8, 5, -8, 0.8, 0, 5, 8, -5, 8, -0.8, 0]); fs(g, 'rgba(255,240,170,0.35)', 0.9);
+    g.fillStyle = '#ffe14d'; path(g, [-3.2, 6.6, 3.2, 6.6, 0, 3]); g.fill(); path(g, [-2, -6.6, 2, -6.6, 0, -4.6]); g.fill();
+    rr(g, -6, -9.4, 12, 1.6, 0.6, MAT.gold[0], OUT, 0.5); rr(g, -6, 7.8, 12, 1.6, 0.6, MAT.gold[0], OUT, 0.5);
+    g.strokeStyle = '#ffffff'; g.lineWidth = 0.8; g.beginPath(); g.moveTo(10, -14); g.lineTo(13, -10); g.lineTo(11, -9); g.lineTo(15, -4); g.stroke();
+    g.beginPath(); g.moveTo(-12, 9); g.lineTo(-9, 12); g.lineTo(-11, 13); g.lineTo(-7, 17); g.stroke();
+  },
+  staff_mel(g) { // 花咲く杖（メル）：蔓の杖と満開の花
+    g.beginPath(); g.moveTo(0, 16); g.bezierCurveTo(-3, 0, 3, -18, -1, -38); g.strokeStyle = OUT; g.lineWidth = 3.6; g.stroke(); g.strokeStyle = '#5a9a3a'; g.lineWidth = 2.2; g.stroke();
+    for (const [y, s] of [[-4, 1], [-16, -1], [-28, 1]]) { g.save(); g.translate(0, y); g.rotate(s * 0.9); ell(g, s * 3, 0, 3, 1.4, '#6ad86a', 0.5); g.restore(); }
+    g.beginPath(); g.moveTo(-1, -30); g.quadraticCurveTo(-7, -34, -6, -40); g.strokeStyle = '#5a9a3a'; g.lineWidth = 1; g.stroke(); ell(g, -6, -41, 1.8, 2.4, '#ff8ab8', 0.5);
+    aura(g, -1, -44, 12, '#ffb3d1', 0.5);
+    for (let i = 0; i < 5; i++) { const a = i * TAU / 5 - Math.PI / 2; g.save(); g.translate(-1 + Math.cos(a) * 4, -44 + Math.sin(a) * 4); g.rotate(a + Math.PI / 2); ell(g, 0, 0, 3.4, 4.6, radial(g, 0, 0, 5, '#ffe8f2', '#ff6aa8'), 0.6); g.restore(); }
+    ell(g, -1, -44, 2.6, 2.6, radial(g, -1, -44, 3, '#fff8c0', '#ffc83d'), OUT, 0.6);
+  },
+  circle_chronoa(g) { // 時空の大時計陣（クロノア）：文字盤・二本の針・砂時計の飾り
+    g.translate(0, -12); aura(g, 0, 0, 20, '#b06bff', 0.35);
+    ell(g, 0, 0, 15.5, 15.5, 'rgba(26,16,48,0.85)', OUT, 1.2);
+    ring(g, 15, '#ffcf3f', 1.6); ring(g, 10.5, '#b06bff', 0.8);
+    for (let i = 0; i < 12; i++) { const a = i * TAU / 12; if (i % 3 === 0) { g.save(); g.translate(Math.cos(a) * 12.8, Math.sin(a) * 12.8); g.rotate(a + Math.PI / 2); rr(g, -0.9, -1.6, 1.8, 3.2, 0.3, '#ffcf3f'); g.restore(); } else ell(g, Math.cos(a) * 12.8, Math.sin(a) * 12.8, 0.7, 0.7, '#fff0c0'); }
+    g.strokeStyle = OUT; g.lineWidth = 2.6; g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -9.5); g.moveTo(0, 0); g.lineTo(6.5, 3); g.stroke();
+    g.strokeStyle = '#ffcf3f'; g.lineWidth = 1.4; g.stroke();
+    ell(g, 0, 0, 1.8, 1.8, '#ffcf3f', 0.6);
+    g.strokeStyle = rgba('#b06bff', 0.8); g.lineWidth = 0.8; g.beginPath(); g.arc(0, 0, 18, -0.5, 1.2); g.stroke(); g.beginPath(); g.arc(0, 0, 18, 2.2, 3.6); g.stroke();
+    chain(g, 0, 15.5, 0, 20, 3, '#ffcf3f'); path(g, [-2.6, 20, 2.6, 20, 0.5, 22.4, 2.6, 25, -2.6, 25, -0.5, 22.4]); fs(g, 'rgba(255,220,140,0.7)', 0.6);
+  },
   fist_kaito(g) { // 炎の籠手
     aura(g, 0, -2, 10, '#ff6b3d', 0.55);
     rr(g, -5, -6, 10, 10, 3.6, matX(g, MAT.crimson, 5), OUT, 1);
@@ -867,11 +927,10 @@ export function drawWeaponById(g, id) {
 /** 武器 ID から武器種（手持ち時の構え・攻撃モーション用） */
 export function weaponKindOf(id) {
   if (!id) return 'sword';
-  if (id.startsWith('axe_')) return 'axe';
-  if (id.startsWith('hammer_')) return 'hammer';
-  if (id.startsWith('fist_')) return 'fist';
   const m = /^w_([a-z]+)_/.exec(id);
-  return m ? m[1] : 'sword';
+  if (m) return m[1];
+  const s = /^([a-z]+)_/.exec(id); // キャラ専用（staff_yuki など）は接頭辞が武器種
+  return s ? s[1] : 'sword';
 }
 /** 手持ち時の縮尺（キャラの大きさに対して武器が大きくなりすぎないように） */
 export const HELD_SCALE = { sword: 0.8, greatsword: 0.78, dagger: 0.95, spear: 0.68, bow: 0.82, staff: 0.72, tome: 0.85, scythe: 0.72, circle: 0.9, axe: 0.85, hammer: 0.85, fist: 1 };

@@ -40,6 +40,10 @@ function startBattle(app, params) {
     effects: st.settings.effects,
     maxEnemies: st.settings.quality === 'low' ? 180 : 260,
   });
+  // 装備中の武器の見た目（性能・判定には使わない）
+  const wUid = st.equipment.equipped.weapon;
+  const wItem = wUid ? st.equipment.items.find((i) => i.uid === wUid) : null;
+  b.visualWeaponId = wItem ? wItem.baseId : null;
   st.battle.active = { battleId: b.battleId, stageId: stage.id, at: Date.now() };
   app.save(true);
   return b;
@@ -281,7 +285,7 @@ class BattleCtx {
         case 'chest': audio.sfx('chest'); this.showChest(e.content); break;
         case 'evolution': audio.sfx('evolve'); this.banner('武器進化！ ' + skillName(e.to), '#ffd65a', true); this.updateSkills(true); break;
         case 'skill': this.updateSkills(); break;
-        case 'ult': audio.sfx('ult'); this.cutIn(e.name); break;
+        case 'ult': audio.sfx('ult'); R.onUlt(); this.cutIn(e.name); break;
         case 'timeStop': audio.sfx('timestop'); break;
         case 'godcrit': audio.sfx('godcrit'); break;
         case 'bossWarning': this.bossWarning(e.boss, e.hidden); break;
