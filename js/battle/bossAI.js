@@ -106,7 +106,7 @@ export const PATTERNS = {
         e.jump = Math.sin(Math.min(1, a.t / 0.7) * Math.PI / 2) * 160; e.invuln = 0.1;
         e.x += (p.x - e.x) * Math.min(1, dt * 3.2); e.y += (p.y - e.y) * Math.min(1, dt * 3.2);
       } else if (!a.tg) {
-        a.tg = b.addTelegraph({ shape: 'circle', x: e.x, y: e.y, r: 120, warn: 0.6, dmg: e.atk * 1.6, color: '#ff4a4a',
+        a.tg = b.addTelegraph({ shape: 'circle', x: e.x, y: e.y, r: 120, warn: 0.6, dmg: e.atk * 1.6, color: '#ff4a4a', art: e.type === 'kingSlime' ? 'water_wave' : null,
           onFire: (b) => { b.emit('shake', { amt: 12 }); ring(b, e, e.phaseIdx ? 16 : 12, 170, 0.8, '#ffe14d'); } });
       } else if (a.t < 1.3) { e.jump = 160 * (1 - (a.t - 0.7) / 0.6); e.invuln = 0.05; }
       else e.jump = 0;
@@ -245,13 +245,13 @@ export const PATTERNS = {
       const n = e.phaseIdx >= 1 ? 7 : 5;
       for (let i = 0; i < n; i++) {
         const ang = i === 0 ? base : base + (i / n) * TAU;
-        b.addTelegraph({ shape: 'rect', x: e.x, y: e.y, ang, len: 760, w: 60, warn: 1.1, dmg: e.atk * 1.4, color: '#c08a3a', burstColor: '#8a5a2a' });
+        b.addTelegraph({ shape: 'rect', x: e.x, y: e.y, ang, len: 760, w: 60, warn: 1.1, dmg: e.atk * 1.4, color: '#c08a3a', burstColor: '#8a5a2a', art: 'vines' });
       }
     },
   }),
   rootRing: (b, e) => ({
     dur: 1.4,
-    step(b, e, dt, a) { if (!a.done) { a.done = true; const p = b.player; b.addTelegraph({ shape: 'ring', x: p.x, y: p.y, r1: 85, r2: 280, warn: 1.1, dmg: e.atk * 1.5, color: '#c08a3a', burstColor: '#6b4a2a' }); } },
+    step(b, e, dt, a) { if (!a.done) { a.done = true; const p = b.player; b.addTelegraph({ shape: 'ring', x: p.x, y: p.y, r1: 85, r2: 280, warn: 1.1, dmg: e.atk * 1.5, color: '#c08a3a', burstColor: '#6b4a2a', art: 'vines' }); } },
   }),
   sporeRing: (b, e) => ({
     dur: 1.2,

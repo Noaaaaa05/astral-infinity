@@ -176,13 +176,13 @@ export class BattleRenderer {
     g.restore();
   }
   /** エフェクト画像（中心基準）。大きさは 8 単位に丸めて拡縮キャッシュを抑え、描画時に正確な大きさへ合わせる */
-  fxSprite(name, size) {
+  fxSprite(name, size, cat = 'fx') {
     if (!this.useArt) return null;
-    return assetSpriteFit('fx', name, q8(size), this.s, 0, 0.5);
+    return assetSpriteFit(cat, name, q8(size), this.s, 0, 0.5);
   }
   /** エフェクト画像を描く。size＝長辺（ワールド単位）。rot＝回転。stretch＝横方向の伸縮。戻り値：描けたか */
-  drawFxImage(g, name, x, y, size, rot = 0, alpha = 1, stretch = 1, anchorX = 0.5) {
-    const sp = name && this.fxSprite(name, size);
+  drawFxImage(g, name, x, y, size, rot = 0, alpha = 1, stretch = 1, anchorX = 0.5, cat = 'fx') {
+    const sp = name && this.fxSprite(name, size, cat);
     if (!sp) return false;
     const k = size / Math.max(sp.w, sp.h);
     g.save();
@@ -578,6 +578,7 @@ export class BattleRenderer {
       }
       case 'evolution': this.addFxImg('transcend_awaken', 0, -40, 160, 1.2, 0, { follow: true }); break;
       case 'revive': this.addFxImg('revive', 0, -40, 140, 1.2, 0, { follow: true }); break;
+      case 'magnet': this.addFxImg('xp_gain', 0, -30, 110, 1.0, 0, { follow: true }); break;
       case 'chest': this.addFxImg('item_drop', 0, -30, 90, 0.8, 0, { follow: true }); break;
       case 'sfx': if (e.name === 'heal') this.addFxImg('heal', 0, -36, 80, 0.7, 0, { follow: true }); break;
       case 'bossSpawn': {
@@ -585,6 +586,7 @@ export class BattleRenderer {
           if (!en.boss || en.dead || !(en.enter > 0)) continue;
           const vis = enemyVis(en);
           this.addFxImg('summon_circle', en.x, en.y + en.r * vis.foot - vis.size * 0.12, vis.size * 1.5, 1.6, 0, { grow: 0.05, under: true });
+          this.addFxImg('boss_circle', en.x, en.y + en.r * vis.foot, vis.size * 1.25, 2.4, 0, { grow: 0, under: true, cat: 'prop', alpha: 0.85 });
           this.addFxImg('dimension_rift', en.x, en.y + en.r * vis.foot - vis.size * 0.5, vis.size * 1.2, 1.2, 0, { grow: 0.2 });
         }
         break;
@@ -597,7 +599,7 @@ export class BattleRenderer {
   addFxImg(name, x, y, size, life, rot = 0, o = {}) {
     // 同時に出す画像エフェクトの上限（低画質・エフェクト少では 16）
     if (!this.useArt || this.fxImgs.length >= (this.lowFx ? 16 : 48)) return;
-    this.fxImgs.push({ name, x, y, size, life, t: 0, rot, grow: o.grow === undefined ? 0.25 : o.grow, follow: !!o.follow, under: !!o.under, spin: o.spin || 0, alpha: o.alpha === undefined ? 1 : o.alpha });
+    this.fxImgs.push({ name, cat: o.cat || 'fx', x, y, size, life, t: 0, rot, grow: o.grow === undefined ? 0.25 : o.grow, follow: !!o.follow, under: !!o.under, spin: o.spin || 0, alpha: o.alpha === undefined ? 1 : o.alpha });
   }
   drawFxImgs(g, b, under) {
     const dt = this.lastDt || 0.016;
@@ -610,7 +612,7 @@ export class BattleRenderer {
       if (k >= 1) { this.fxImgs.splice(i, 1); continue; }
       const a = k < 0.15 ? k / 0.15 : 1 - (k - 0.15) / 0.85;
       const x = f.follow ? p.x + f.x : f.x, y = f.follow ? p.y + f.y : f.y;
-      this.drawFxImage(g, f.name, x, y, f.size * (1 + f.grow * k), f.rot + f.spin * f.t, a * f.alpha);
+      this.drawFxImage(g, f.name, x, y, f.size * (1 + f.grow * k), f.rot + f.spin * f.t, a * f.alpha, 1, 0.5, f.cat);
     }
   }
   /** 主人公の状態からアニメーション・フレーム・進み具合（0..1）を決める（見た目のみ。判定は変えない） */
@@ -897,7 +899,7 @@ export class BattleRenderer {
         case 'explosion': {
           const R = f.r * (0.4 + 0.6 * Math.min(1, k * 2.5));
           if (this.useArt) { // 爆発の画像（大きさは爆発の範囲）＋範囲の縁
-            const name = f.color === '#ffcf3f' ? 'holy_burst' : fxFor('burst', f.color, 'impact');
+            const name = f.art || (f.color === '#ffcf3f' ? 'holy_burst' : fxFor('burst', f.color, 'impact'));
             if (this.drawFxImage(g, name, f.x, f.y - R * 0.15, R * 2.3, 0, a)) {
               g.strokeStyle = rgba('#ffffff', a * 0.45); g.lineWidth = 1.5; g.beginPath(); g.arc(f.x, f.y, R, 0, TAU); g.stroke();
               break;
@@ -919,6 +921,13 @@ export class BattleRenderer {
           break;
         }
         case 'ring': {
+          if (f.art && this.useArt && this.fxSprite(f.art, 80)) { // 輪の範囲（r0〜r1）に沿って画像を並べる（根の輪など）
+            const mid = (f.r0 + f.r1) / 2, n = Math.max(8, Math.round(TAU * mid / 85)), sz = Math.min(110, f.r1 - f.r0) * (0.8 + 0.3 * Math.min(1, k * 3));
+            for (let i = 0; i < n; i++) { const an = (i / n) * TAU; this.drawFxImage(g, f.art, f.x + Math.cos(an) * mid, f.y + Math.sin(an) * mid - sz * 0.2, sz, 0, a); }
+            g.strokeStyle = rgba(f.color, a * 0.6); g.lineWidth = 2;
+            g.beginPath(); g.arc(f.x, f.y, f.r0, 0, TAU); g.stroke(); g.beginPath(); g.arc(f.x, f.y, f.r1, 0, TAU); g.stroke();
+            break;
+          }
           const R = f.r0 + (f.r1 - f.r0) * Math.min(1, k * 1.3);
           g.strokeStyle = rgba(f.color, a); g.lineWidth = (f.thick || 5) * a + 1;
           g.beginPath(); g.arc(f.x, f.y, R, 0, TAU); g.stroke();
@@ -930,6 +939,12 @@ export class BattleRenderer {
           break;
         }
         case 'beam': {
+          if (f.art && this.useArt && this.fxSprite(f.art, 80)) { // 線の範囲に沿って画像を並べる（地を這う根など）
+            const step = f.w * 1.2, n = Math.ceil(f.len / step), cs = Math.cos(f.ang), sn = Math.sin(f.ang);
+            const sz = f.w * 1.5 * (0.8 + 0.3 * Math.min(1, k * 3));
+            for (let i = 0; i < n; i++) { const d = (i + 0.5) * step; this.drawFxImage(g, f.art, f.x + cs * d, f.y + sn * d - sz * 0.2, sz, 0, a); }
+            break;
+          }
           g.save(); g.translate(f.x, f.y); g.rotate(f.ang);
           g.fillStyle = rgba(f.color, a * 0.7); g.fillRect(0, -f.w / 2 * (1 + k), f.len, f.w * (1 + k));
           g.fillStyle = rgba('#ffffff', a * 0.6); g.fillRect(0, -f.w / 6, f.len, f.w / 3);

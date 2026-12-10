@@ -1186,10 +1186,10 @@ export class Battle {
     }
   }
   telegraphBurst(tg) {
-    const c = tg.burstColor || tg.color;
-    if (tg.shape === 'circle') this.addFx({ type: 'explosion', x: tg.x, y: tg.y, r: tg.r, life: 0.35, color: c });
-    else if (tg.shape === 'ring') this.addFx({ type: 'ring', x: tg.x, y: tg.y, r0: tg.r1, r1: tg.r2, life: 0.35, color: c });
-    else if (tg.shape === 'rect') this.addFx({ type: 'beam', x: tg.x, y: tg.y, ang: tg.ang, len: tg.len, w: tg.w, life: 0.3, color: c });
+    const c = tg.burstColor || tg.color, art = tg.art; // art：見た目だけに使うエフェクト画像名（判定には無関係）
+    if (tg.shape === 'circle') this.addFx({ type: 'explosion', x: tg.x, y: tg.y, r: tg.r, life: 0.35, color: c, art });
+    else if (tg.shape === 'ring') this.addFx({ type: 'ring', x: tg.x, y: tg.y, r0: tg.r1, r1: tg.r2, life: art ? 0.6 : 0.35, color: c, art });
+    else if (tg.shape === 'rect') this.addFx({ type: 'beam', x: tg.x, y: tg.y, ang: tg.ang, len: tg.len, w: tg.w, life: art ? 0.55 : 0.3, color: c, art });
     else if (tg.shape === 'cone') this.addFx({ type: 'cone', x: tg.x, y: tg.y, ang: tg.ang, r: tg.r, half: tg.half, life: 0.35, color: c });
     if (tg.dmg > 0) this.emit('sfx', { name: tg.sfx || 'explode' });
   }
@@ -1279,7 +1279,7 @@ export class Battle {
       case 'gold': this.goldCollected += pk.value; this.emit('sfx', { name: 'coin' }); break;
       case 'diamond': this.diamondsCollected += pk.value; this.emit('sfx', { name: 'diamond' }); if (!this.headless) this.addText(p.x, p.y - 44, '💎+' + pk.value, '#7af0ff', 16, 0); break;
       case 'heal': this.healPct(0.3); this.emit('sfx', { name: 'heal' }); break;
-      case 'magnet': for (const o of this.pickups) if (o.type === 'xp' || o.type === 'gold') o.mag = true; this.emit('sfx', { name: 'select' }); break;
+      case 'magnet': for (const o of this.pickups) if (o.type === 'xp' || o.type === 'gold') o.mag = true; this.emit('sfx', { name: 'select' }); this.emit('magnet', {}); break;
       case 'bomb':
         this.addFx({ type: 'flash', life: 0.4, color: '#fff7a0' });
         for (const e of this.enemies) {

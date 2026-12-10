@@ -60,8 +60,10 @@ function startBattle(app, params) {
  *   読み込むのはこのステージのキャラ・敵（分裂・召喚・宝ゴブリンを含む）・ボス・地面・配置物・よく使うエフェクトだけ。
  */
 const BOSS_SUMMONS = { kingSlime: ['minislime'], wolfKing: ['wolf'], witch: ['thornbat'], treeKing: ['treant'], mimic: [] };
+/** ボス戦で使うエフェクト（登場・撃破・ボス固有の攻撃） */
+const BOSS_FX = { kingSlime: ['water_wave'], treeKing: ['vines'] };
 const COMMON_FX = ['slash', 'sweep', 'giant_slash', 'combo_slash', 'dark_slash', 'vacuum_slash', 'thrust', 'hit', 'critical_hit', 'heavy_hit', 'enemy_defeat', 'item_drop',
-  'level_up', 'shield', 'invincible_shield', 'fireball', 'light_ball', 'holy_burst', 'fire_burst', 'impact', 'dodge_afterimage', 'awaken_aura'];
+  'level_up', 'shield', 'invincible_shield', 'fireball', 'light_ball', 'holy_burst', 'fire_burst', 'impact', 'dodge_afterimage', 'awaken_aura', 'xp_gain'];
 const SKILL_FX = {
   bolt: ['fireball', 'fire_burst'], lightning: ['lightning', 'lightning_ball'], meteor: ['meteor', 'fire_burst'], frost: ['ice_spear', 'ice_burst'],
   gravity: ['black_hole', 'gravity_field'], skull: ['poison_ball', 'poison_mist'], starfall: ['light_ball', 'holy_burst', 'supernova'],
@@ -77,7 +79,11 @@ function preloadBattleAssets(stage, charId, charDef) {
   const bosses = [];
   if (stage.objective && stage.objective.boss) bosses.push(stage.objective.boss);
   for (const e of stage.events || []) if (e.boss) bosses.push(e.boss);
-  for (const id of bosses) { list.push(['bboss', id]); list.push(['iboss', id]); for (const m of BOSS_SUMMONS[id] || []) enemies.add(m); }
+  for (const id of bosses) {
+    list.push(['bboss', id], ['iboss', id], ['prop', 'boss_circle']);
+    for (const n of ['summon_circle', 'dimension_rift', 'boss_defeat'].concat(BOSS_FX[id] || [])) list.push(['fx', n]);
+    for (const m of BOSS_SUMMONS[id] || []) enemies.add(m);
+  }
   for (const k of [...enemies]) if (ENEMIES[k] && ENEMIES[k].split) enemies.add(ENEMIES[k].split);
   for (const k of enemies) list.push(['bmon', k]);
   const art = fieldArtOf(stage);
