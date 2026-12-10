@@ -8,7 +8,7 @@
 - インストール不要・サーバー不要（GitHub Pages で動作）
 - iPhone Safari 最優先（Android Chrome・PC ブラウザでも動作）
 - **課金・広告は一切ありません。** ダイヤはすべてゲーム内で獲得します。
-- グラフィック・効果音・BGM はすべてプログラムで生成（外部素材なし）
+- グラフィックは提供素材（ドット絵・イラスト・地面・エフェクト 663 点中 517 点を使用）。素材の無いものと効果音・BGM はプログラムで生成。状況は [docs/ASSET_STATUS.md](docs/ASSET_STATUS.md)
 
 | タイトル | ホーム | 戦闘 | 必殺技 |
 |---|---|---|---|
@@ -166,7 +166,7 @@ python3 -m http.server 8080
 index.html              エントリーポイント
 manifest.webmanifest    ホーム画面追加用
 css/style.css           UI スタイル
-assets/                 アイコン
+assets/                 画像素材（battle・illustrations・worlds）・manifest.json・アイコン（assets/README.md）
 js/
   main.js               起動・ブラウザ操作の抑止・エラー収集
   core/                 巨大数(BigNum)・数値表記・乱数・セーブ・サウンド(WebAudio)
@@ -174,7 +174,7 @@ js/
   state/                セーブデータの構造とマイグレーション
   systems/              ガチャ・装備・キャラ育成・報酬・ミッション・ショップ・能力計算
   battle/               戦闘エンジン（描画から独立・固定シード再現可）・敵AI・ボスAI・武器・必殺技
-  render/               Canvas 描画・プロシージャル スプライト・背景・アイコン
+  render/               Canvas 描画・素材の読み込み/拡縮・仮アニメ（motion）・地形配置（field）・エフェクト対応（fxArt）・手続き描画
   ui/                   画面管理・共通部品・ガチャ演出・各画面
 tests/
   unit/                 単体テスト（node --test）
