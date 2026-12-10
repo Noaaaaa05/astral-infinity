@@ -545,6 +545,7 @@ export class Battle {
     createBossEntity(this, e, id, def);
     if (!hidden) {
       this.boss = e;
+      this.bossSpawned = true;
       this.arena = { x: p.x, y: p.y, r: 620 };
     }
     this.emit('bossSpawn', { boss: id, hidden: !!hidden });
@@ -852,6 +853,7 @@ export class Battle {
     if (hidden) {
       this.hiddenKilled = e.bossId;
       this.mimic = null;
+      if (this.boss === e) { this.boss = null; this.arena = null; }
       for (let i = 0; i < 10; i++) this.dropPickup('gold', e.x + (this.rng() - 0.5) * 160, e.y + (this.rng() - 0.5) * 160, 25);
       if (this.objective.type === 'boss' && this.objective.boss === e.bossId) this.startClear();
     } else {

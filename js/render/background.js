@@ -36,15 +36,22 @@ export class Ground {
   paint(g, cx, cy) {
     const th = THEMES[this.theme] || THEMES.forest;
     const seed = this.theme === 'gold' ? 7 : 1;
-    const R = (i) => hash2(cx * 131 + i, cy * 71 - i * 3, seed);
+    const Rof = (ax, ay) => (i) => hash2(ax * 131 + i, ay * 71 - i * 3, seed);
     g.fillStyle = th.base; g.fillRect(0, 0, CHUNK, CHUNK);
-    // 大きな色ムラ
-    for (let i = 0; i < 6; i++) {
-      const x = R(i) * CHUNK, y = R(i + 50) * CHUNK, r = 60 + R(i + 90) * 110;
-      const gr = g.createRadialGradient(x, y, 0, x, y, r);
-      gr.addColorStop(0, rgba(i % 2 ? th.base2 : shade(th.base, -0.15), 0.7)); gr.addColorStop(1, rgba(th.base, 0));
-      g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2);
+    // 大きな色ムラ（隣接チャンクの分も描いて継ぎ目をなくす）
+    for (let dx = -1; dx <= 1; dx++) {
+      for (let dy = -1; dy <= 1; dy++) {
+        const R = Rof(cx + dx, cy + dy);
+        for (let i = 0; i < 6; i++) {
+          const x = R(i) * CHUNK + dx * CHUNK, y = R(i + 50) * CHUNK + dy * CHUNK, r = 60 + R(i + 90) * 110;
+          if (x + r < 0 || y + r < 0 || x - r > CHUNK || y - r > CHUNK) continue;
+          const gr = g.createRadialGradient(x, y, 0, x, y, r);
+          gr.addColorStop(0, rgba(i % 2 ? th.base2 : shade(th.base, -0.15), 0.7)); gr.addColorStop(1, rgba(th.base, 0));
+          g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2);
+        }
+      }
     }
+    const R = Rof(cx, cy);
     // 草・粒
     for (let i = 0; i < 160; i++) {
       const x = R(i + 200) * CHUNK, y = R(i + 400) * CHUNK;
@@ -52,17 +59,31 @@ export class Ground {
       if (i % 3 === 0) { g.fillRect(x, y, 1.5, 4); g.fillRect(x + 2, y + 1, 1.5, 3); }
       else g.fillRect(x, y, 2, 2);
     }
-    // 小道
-    if (R(999) < 0.25) {
-      g.strokeStyle = rgba('#6b5a3a', 0.35); g.lineWidth = 26;
-      g.beginPath(); g.moveTo(0, R(998) * CHUNK); g.bezierCurveTo(CHUNK * 0.3, R(997) * CHUNK, CHUNK * 0.7, R(996) * CHUNK, CHUNK, R(995) * CHUNK); g.stroke();
+    // 小道：行ごとに連続した道（左右のチャンクと端点を共有）
+    if (hash2(0, cy * 17, seed + 3) < 0.22) {
+      const edgeY = (ex) => CHUNK * (0.25 + 0.5 * hash2(ex * 7, cy * 13, seed + 5));
+      const yl = edgeY(cx), yr = edgeY(cx + 1);
+      g.strokeStyle = rgba(this.theme === 'gold' ? '#c8a050' : '#6b5a3a', 0.35); g.lineWidth = 26; g.lineCap = 'round';
+      g.beginPath(); g.moveTo(-2, yl); g.bezierCurveTo(CHUNK * 0.35, yl, CHUNK * 0.65, yr, CHUNK + 2, yr); g.stroke();
+      g.strokeStyle = rgba('#000000', 0.08); g.lineWidth = 30; g.stroke();
     }
-    // 装飾
-    const n = 5 + Math.floor(R(700) * 6);
-    for (let i = 0; i < n; i++) {
-      const x = 20 + R(i + 800) * (CHUNK - 40), y = 20 + R(i + 900) * (CHUNK - 40), t = R(i + 1000);
-      if (th.deco === 'gold') this.decoGold(g, x, y, t, R(i + 1100));
-      else this.decoForest(g, x, y, t, R(i + 1100));
+    // 装飾（隣接チャンクの装飾もはみ出し分を描き、Y 順に重ねる）
+    const list = [];
+    for (let dx = -1; dx <= 1; dx++) {
+      for (let dy = -1; dy <= 1; dy++) {
+        const Rn = Rof(cx + dx, cy + dy);
+        const n = 5 + Math.floor(Rn(700) * 6);
+        for (let i = 0; i < n; i++) {
+          const x = Rn(i + 800) * CHUNK + dx * CHUNK, y = Rn(i + 900) * CHUNK + dy * CHUNK;
+          if (x < -60 || x > CHUNK + 60 || y < -20 || y > CHUNK + 80) continue;
+          list.push([x, y, Rn(i + 1000), Rn(i + 1100)]);
+        }
+      }
+    }
+    list.sort((a, b) => a[1] - b[1]);
+    for (const [x, y, t, v] of list) {
+      if (th.deco === 'gold') this.decoGold(g, x, y, t, v);
+      else this.decoForest(g, x, y, t, v);
     }
   }
 
