@@ -127,7 +127,7 @@ let allErrors = [];
 await section('起動・タイトル・ホーム', async () => {
   const { ctx, page } = await newPage(browser, BASE, iphone);
   check(await page.$('#boot') === null, '起動画面が消える');
-  await shot(page, '01-title');
+  await wait(1500); await shot(page, '01-title');
   const d0 = await st(page, () => window.__app.state.currencies.diamond);
   await enterHome(page);
   const d1 = await st(page, () => window.__app.state.currencies.diamond);
