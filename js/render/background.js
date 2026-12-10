@@ -1,13 +1,16 @@
 // =============================================================
 // 戦闘フィールドの地面（チャンク単位でプロシージャル生成してキャッシュ）
 //   テーマ定義は data/themes.js。世界を追加するときはそちらにテーマを足す。
-//   画像素材 assets/tiles/{テーマ}_{パーツ}.png があれば自動で使う（無ければ手続き描画）。
-//   川・遺跡はワールド座標の関数で決まるので、チャンクの継ぎ目でも途切れない。
+//   提供素材の地面テクスチャ（ground/{ワールドID}）があれば、それを繰り返し敷き詰め、
+//   明るさのムラ・地面の装飾（草・花・水たまり）・暗幕（明るい世界を暗く）を重ねる。
+//   素材が無い・素材を使わない設定のときは、従来どおり手続き描画（川・遺跡・木々）になる。
+//   川・遺跡・配置物はワールド座標の関数で決まるので、チャンクの継ぎ目でも途切れない。
 // =============================================================
 import { hash2 } from '../core/rng.js';
 import { shade, rgba } from '../core/util.js';
 import { themeOf, themeIdOf, THEMES } from '../data/themes.js';
-import { assetImage, assetEntry, onAssetsChanged } from './assets.js';
+import { assetImage, assetEntry, assetCanvas, onAssetsChanged } from './assets.js';
+import { chunkProps } from './field.js';
 
 export { THEMES };
 export const CHUNK = 320;
@@ -15,12 +18,8 @@ const MAX_CHUNKS = 30;
 const TAU = Math.PI * 2;
 
 // 装飾の種類 → 差し替え用画像パーツ
-const DECO_PART = {
-  tree: 'tree', goldtree: 'tree', snowpine: 'tree', deadtree: 'tree',
-  rock: 'rock', lavarock: 'rock', stalagmite: 'rock', asteroid: 'rock', icecrystal: 'rock',
-  flower: 'flower', pillar: 'ruin', statue: 'ruin', rubble: 'ruin', ruinpillar: 'ruin',
-};
-const PART_H = { tree: 104, rock: 30, flower: 20, ruin: 70, deco: 32 };
+/** 地面テクスチャ 1 枚がワールド座標で占める大きさ（素材 266px → 177：拡大率 1.5 でちょうど等倍） */
+const GROUND_TILE = 177;
 
 // ---- 川（ワールド座標の関数） ----
 function riverOn(k, seed) { return hash2(k, 1, seed + 41) < 0.8; }
@@ -43,8 +42,13 @@ function pick(table, r) { for (const [k, c] of table) if (r < c) return k; retur
 export class Ground {
   constructor() {
     this.cache = new Map(); this.scale = 1; this.theme = 'forest';
-    onAssetsChanged((key) => { if (!key || String(key).startsWith('tile/')) this.cache.clear(); });
+    this.art = null;
+    onAssetsChanged((key) => { if (!key || String(key).startsWith('ground/') || (this.textured && String(key).startsWith('prop/'))) this.cache.clear(); });
   }
+  /** 提供素材の地面・配置物の設定（data/worldArt.js の fieldArtOf） */
+  setArt(art) { if (art && (!this.art || art.key !== this.art.key)) { this.art = art; this.cache.clear(); } }
+  /** 素材の地面が使えるか（読み込み済み） */
+  groundImage() { return this.art ? assetImage('ground', this.art.world) : null; }
   setScale(s) { const q = Math.min(1.5, Math.max(0.5, Math.round(s * 4) / 4)); if (q !== this.scale) { this.scale = q; this.cache.clear(); } }
   setTheme(t) { const id = themeIdOf(t); if (id !== this.theme) { this.theme = id; this.cache.clear(); } }
 
@@ -64,16 +68,6 @@ export class Ground {
     return c;
   }
 
-  /** テーマ画像パーツ（バリエーション _1.._4 も探す） */
-  tileImg(part, v) {
-    const base = this.theme + '_' + part;
-    const vars = [];
-    if (assetEntry('tile', base)) vars.push(base);
-    for (let i = 1; i <= 4; i++) if (assetEntry('tile', base + '_' + i)) vars.push(base + '_' + i);
-    if (!vars.length) return null;
-    return assetImage('tile', vars[Math.floor(v * vars.length) % vars.length]);
-  }
-
   riverNear(wx, wy, th) {
     const ev = th.river.every;
     const k0 = Math.floor((wx - 300) / ev) - 1, k1 = Math.floor((wx + 300) / ev);
@@ -87,6 +81,9 @@ export class Ground {
   }
 
   paint(g, cx, cy) {
+    const gimg = this.groundImage();
+    this.textured = !!gimg;
+    if (gimg) { this.paintTextured(g, cx, cy, gimg); return; }
     const th = themeOf(this.theme);
     const seed = this.seed = Object.keys(THEMES).indexOf(this.theme) * 7 + 1;
     const X0 = cx * CHUNK, Y0 = cy * CHUNK;
@@ -94,12 +91,7 @@ export class Ground {
     const R = Rof(cx, cy);
 
     // ---- 地面のベース ----
-    const groundImg = this.tileImg('ground', 0);
-    if (groundImg) {
-      const T = 256;
-      const ox = -(((X0 % T) + T) % T), oy = -(((Y0 % T) + T) % T);
-      for (let x = ox; x < CHUNK; x += T) for (let y = oy; y < CHUNK; y += T) g.drawImage(groundImg, x, y, T + 0.5, T + 0.5);
-    } else {
+    {
       g.fillStyle = th.base; g.fillRect(0, 0, CHUNK, CHUNK);
       // 大きな色ムラ（隣接チャンクの分も描いて継ぎ目をなくす）
       for (let dx = -1; dx <= 1; dx++) {
@@ -151,13 +143,7 @@ export class Ground {
     this.paintRivers(g, X0, Y0, th);
 
     // ---- 草・粒 ----
-    const grassImg = this.tileImg('grass', R(3000));
-    if (grassImg) {
-      for (let i = 0; i < 16; i++) {
-        const x = R(i + 200) * CHUNK, y = R(i + 400) * CHUNK, h = 12 + R(i + 450) * 8, w = h * grassImg.naturalWidth / grassImg.naturalHeight;
-        g.drawImage(grassImg, x - w / 2, y - h, w, h);
-      }
-    } else {
+    {
       g.lineWidth = 1.1;
       for (let i = 0; i < 190; i++) {
         const x = R(i + 200) * CHUNK, y = R(i + 400) * CHUNK;
@@ -196,15 +182,91 @@ export class Ground {
     }
     for (const r of ruins) for (const [px, py, broken] of [[-58, -44, 0], [58, -44, 1], [-58, 46, 2], [58, 46, 3]]) list.push([r.x + px, r.y + py, 'ruinpillar', r.R(2100 + broken)]);
     list.sort((a, b) => a[1] - b[1]);
-    for (const [x, y, kind, v] of list) {
-      const part = DECO_PART[kind] || 'deco';
-      const img = this.tileImg(part, v);
-      if (img) {
-        const h = PART_H[part] * (0.8 + v * 0.4), w = h * img.naturalWidth / img.naturalHeight;
-        g.fillStyle = 'rgba(0,0,0,0.25)'; g.beginPath(); g.ellipse(x + 4, y, w * 0.4, h * 0.08 + 2, 0, 0, TAU); g.fill();
-        g.drawImage(img, x - w / 2, y - h, w, h);
-      } else (DECO_DRAW[kind] || DECO_DRAW.rock)(g, x, y, v, th);
+    for (const [x, y, kind, v] of list) (DECO_DRAW[kind] || DECO_DRAW.rock)(g, x, y, v, th);
+  }
+
+  /** テクスチャをずらして円形にぼかした重ね貼り用パッチ（4 種。テクスチャ・拡大率ごとに 1 回だけ作る） */
+  patches(img) {
+    if (this.patchFor === img && this.patchScale === this.scale) return this.patchList;
+    const T = GROUND_TILE, r = T * 0.55, px = Math.ceil(r * 2 * this.scale);
+    const list = [];
+    for (let i = 0; i < 4; i++) {
+      const c = document.createElement('canvas'); c.width = px; c.height = px;
+      const g = c.getContext('2d');
+      g.scale(this.scale, this.scale);
+      g.imageSmoothingEnabled = this.scale * T < img.naturalWidth;
+      const ox = -T * (0.13 + i * 0.29), oy = -T * (0.41 + i * 0.23);
+      for (let x = ox; x < r * 2; x += T) for (let y = oy; y < r * 2; y += T) g.drawImage(img, x, y, T + 0.4, T + 0.4);
+      g.globalCompositeOperation = 'destination-in';
+      const gr = g.createRadialGradient(r, r, r * 0.35, r, r, r);
+      gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = gr; g.fillRect(0, 0, r * 2, r * 2);
+      list.push({ c, r });
     }
+    this.patchFor = img; this.patchScale = this.scale; this.patchList = list;
+    return list;
+  }
+
+  /** 提供素材の地面テクスチャで 1 区画を描く */
+  paintTextured(g, cx, cy, img) {
+    const art = this.art;
+    const X0 = cx * CHUNK, Y0 = cy * CHUNK;
+    const T = GROUND_TILE;
+    // 地面：ワールド原点に揃えて敷き詰める（拡大時は補間しない＝ドットを保つ）
+    g.imageSmoothingEnabled = this.scale * T < img.naturalWidth;
+    const ox = -(((X0 % T) + T) % T), oy = -(((Y0 % T) + T) % T);
+    for (let x = ox; x < CHUNK; x += T) for (let y = oy; y < CHUNK; y += T) g.drawImage(img, x, y, T + 0.4, T + 0.4);
+    g.imageSmoothingEnabled = true;
+    // 繰り返し模様を崩す：同じテクスチャをずらした「パッチ」を、ふちをぼかして所々に重ねる（隣の区画の分も描いて継ぎ目をなくす）
+    const seed = art.world * 13 + 5;
+    const patches = this.patches(img);
+    for (let dx = -1; dx <= 1; dx++) {
+      for (let dy = -1; dy <= 1; dy++) {
+        for (let i = 0; i < 3; i++) {
+          const Rn = (k) => hash2((cx + dx) * 131 + i * 17 + k, (cy + dy) * 71 - i * 5 + k * 3, seed);
+          const P = patches[Math.floor(Rn(7) * patches.length)];
+          const x = Rn(1) * CHUNK + dx * CHUNK, y = Rn(2) * CHUNK + dy * CHUNK, r = P.r;
+          if (x + r < 0 || y + r < 0 || x - r > CHUNK || y - r > CHUNK) continue;
+          g.drawImage(P.c, x - r, y - r, r * 2, r * 2);
+        }
+        // 明るさのムラ
+        for (let i = 0; i < 3; i++) {
+          const Rn = (k) => hash2((cx + dx) * 131 + i * 23 + k + 400, (cy + dy) * 71 - i * 7 + k * 3, seed);
+          const x = Rn(1) * CHUNK + dx * CHUNK, y = Rn(2) * CHUNK + dy * CHUNK, r = 90 + Rn(3) * 150;
+          if (x + r < 0 || y + r < 0 || x - r > CHUNK || y - r > CHUNK) continue;
+          const dark = Rn(4) < 0.65;
+          const gr = g.createRadialGradient(x, y, 0, x, y, r);
+          gr.addColorStop(0, dark ? 'rgba(0,0,0,0.2)' : 'rgba(255,255,230,0.06)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+          g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2);
+        }
+      }
+    }
+    // 彩度を少し落とす（キャラ・敵・エフェクトを目立たせる）
+    g.globalCompositeOperation = 'saturation'; g.fillStyle = 'rgba(128,128,128,0.28)'; g.fillRect(0, 0, CHUNK, CHUNK);
+    g.globalCompositeOperation = 'source-over';
+    // 地面の装飾（草・花・水たまり…）：隣の区画からはみ出す分も描く
+    const items = [];
+    for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) for (const p of chunkProps(art, cx + dx, cy + dy, 'flat')) items.push(p);
+    items.sort((a, b) => a.y - b.y);
+    for (const p of items) {
+      const lx = p.x - X0, ly = p.y - Y0;
+      if (lx < -p.size || lx > CHUNK + p.size || ly < -10 || ly > CHUNK + p.size) continue;
+      const e = assetEntry('prop', p.name);
+      if (!e) continue;
+      const ar = e.w / e.h;
+      const w = ar >= 1 ? p.size : p.size * ar, h = ar >= 1 ? p.size / ar : p.size;
+      const c = assetCanvas('prop', p.name, Math.max(4, Math.round(h * this.scale)));
+      if (!c) continue;
+      g.globalAlpha = 0.95;
+      if (p.flip) { g.save(); g.translate(lx, 0); g.scale(-1, 1); g.drawImage(c, -w / 2, ly - h, w, h); g.restore(); }
+      else g.drawImage(c, lx - w / 2, ly - h, w, h);
+      g.globalAlpha = 1;
+    }
+    // 色味と暗幕（明るい世界でもキャラ・敵・予兆が見えるように）
+    if (art.tint) { g.fillStyle = rgba(art.tint[0], art.tint[1]); g.fillRect(0, 0, CHUNK, CHUNK); }
+    const ge = assetEntry('ground', art.world);
+    const dim = Math.max(0.14, (ge && ge.dim) || 0) + 0.08;
+    g.fillStyle = 'rgba(8,6,16,' + dim.toFixed(3) + ')'; g.fillRect(0, 0, CHUNK, CHUNK);
   }
 
   ruinFloor(g, x, y, R, th) {
@@ -233,7 +295,6 @@ export class Ground {
   paintRivers(g, X0, Y0, th) {
     const rv = th.river, ev = rv.every;
     const k0 = Math.floor((X0 - 400) / ev) - 1, k1 = Math.floor((X0 + CHUNK + 400) / ev);
-    const waterImg = this.tileImg('water', 0);
     for (let k = k0; k <= k1; k++) {
       if (!riverOn(k, this.seed)) continue;
       const base = k * ev + ev * 0.5;
@@ -252,14 +313,7 @@ export class Ground {
       band(w / 2 + 4); g.fillStyle = shade(rv.bank, -0.2); g.fill();
       // 水面
       band(w / 2); g.fillStyle = rv.deep; g.fill();
-      if (waterImg) {
-        g.save(); band(w / 2); g.clip();
-        const T = 128, ox = -(((X0 % T) + T) % T), oy = -(((Y0 % T) + T) % T);
-        for (let x = ox; x < CHUNK; x += T) for (let y = oy; y < CHUNK; y += T) g.drawImage(waterImg, x, y, T + 0.5, T + 0.5);
-        g.restore();
-      } else {
-        band(w * 0.32); g.fillStyle = rgba(rv.water, 0.85); g.fill();
-      }
+      band(w * 0.32); g.fillStyle = rgba(rv.water, 0.85); g.fill();
       if (rv.kind === 'lava') { band(w * 0.12); g.fillStyle = rgba('#ffe070', 0.8); g.fill(); }
       // 波・ひび・星
       for (let i = 0; i < pts.length; i++) {

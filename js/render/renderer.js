@@ -1,23 +1,40 @@
 // =============================================================
 // 戦闘描画（Canvas 2D）
 //   画質設定に応じて解像度・エフェクト量を調整。
-//   描画順：地面 → 危険地帯/予兆 → ドロップ → 影 → キャラ（Y ソート）→ 弾/エフェクト → 文字 → 画面効果
+//   描画順：地面 → 危険地帯/予兆 → ドロップ → 影 → キャラ・敵・配置物（足元の Y でソート）→ 弾/エフェクト → 文字 → 画面効果
+//   提供素材（ドット絵）があればそれを使い、静止画は motion.js の仮アニメーションで動かす。
+//   素材が無い・未読み込み・素材を使わない設定のときは、従来の手続き描画にフォールバックする。
 // =============================================================
 import { Ground } from './background.js';
+import { FieldProps } from './field.js';
+import { fieldArtOf } from '../data/worldArt.js';
+import {
+  heroPose, enemyPose, defeatPose, enemyVis, basePose, HERO_VIS_H,
+} from './motion.js';
+import { fxFor, FX_DIR, WEAPON_TYPE_FX, elemOfColor } from './fxArt.js';
 import {
   setSpriteScale, enemySprite, bossSprite, projSprite, pickupSprite, gemTier, flashOf, sprite,
 } from './sprites.js';
 import { heroSprite, heroSpriteKey, summonSprite, summonStyle } from './heroSprites.js';
 import { heroBox } from './charArt.js';
-import { heroAssetSprite, assetSprite, assetFrames } from './assets.js';
+import {
+  heroAssetSprite, assetSprite, assetSpriteFit, assetFrames, assetEntry, assetsEnabled, tintedSprite, outlinedSprite,
+} from './assets.js';
 import { fmtScaled } from '../core/format.js';
 import { rgba } from '../core/util.js';
 import { ENEMIES } from '../data/enemies.js';
 
 const TAU = Math.PI * 2;
 const QUALITY = { low: 1, medium: 1.5, high: 2, max: 3 };
-/** 戦闘中の主人公の表示倍率（判定の大きさは変えない） */
+/** 戦闘中の主人公の表示倍率（手続き描画のとき。判定の大きさは変えない） */
 const HERO_SCALE = 1.3;
+/** 撃破時の消滅演出の長さ（秒）と同時に出す上限 */
+const DEFEAT_T = 0.28;
+const MAX_CORPSES = 36;
+const q8 = (v) => Math.max(8, Math.round(v / 8) * 8);
+/** 素材が左向きに描かれている敵（-1）。それ以外は右向き・正面として扱う */
+const ENEMY_FACE = { goblin: -1, boar: -1, bomber: -1, wolf: -1 };
+const BOSS_FACE = {};
 
 export class BattleRenderer {
   constructor(canvas, settings) {
@@ -29,6 +46,12 @@ export class BattleRenderer {
     this.settings = settings;
     this.drawList = [];
     this.time = 0;
+    this.props = new FieldProps();
+    this.propList = [];
+    this.corpses = [];
+    this.trail = [];
+    this.fxImgs = [];
+    this.pose = basePose();
     this.resize();
   }
 
@@ -59,6 +82,11 @@ export class BattleRenderer {
     b.showDmg = this.settings.dmgNumbers;
     b.maxTexts = this.settings.quality === 'low' ? 35 : 70;
     this.ground.setTheme(b.stage.theme || 'forest');
+    if (this.artStage !== b.stage) { this.artStage = b.stage; this.art = fieldArtOf(b.stage); this.corpses.length = 0; this.trail.length = 0; }
+    this.ground.setArt(this.art);
+    this.props.setArt(this.art);
+    this.useArt = assetsEnabled();
+    this.lowFx = this.settings.quality === 'low' || this.settings.effects === 0;
     const p = b.player;
     // カメラ
     const k = Math.min(1, dt * 9);
@@ -82,6 +110,7 @@ export class BattleRenderer {
     this.drawZones(g, b);
     this.drawTelegraphs(g, b);
     this.drawArena(g, b);
+    this.drawFxImgs(g, b, true);
     this.drawPickups(g, b);
     this.drawAura(g, b);
     this.drawEntities(g, b);
@@ -89,6 +118,7 @@ export class BattleRenderer {
     this.drawProjs(g, b);
     this.drawUltFx(g, b);
     this.drawFx(g, b);
+    this.drawFxImgs(g, b, false);
     this.drawEnemyBullets(g, b);
     if (fxs > 0) this.drawParticles(g, b);
     this.drawTelegraphEdges(g, b);
@@ -120,6 +150,72 @@ export class BattleRenderer {
     if (alpha < 1) g.globalAlpha = 1;
   }
 
+  /**
+   * 仮アニメーションの姿勢（motion.js の pose）を付けて描く。x,y は足元。
+   *   ドット絵は補間せず、変形の無いときはデバイスのピクセルに揃えて滲みを防ぐ。
+   */
+  drawPosed(g, sp, x, y, P, flip, afterColor) {
+    const s = this.s;
+    const dir = flip ? -1 : 1;
+    let tx = x + P.dx * dir, ty = y + P.dy;
+    const plain = !P.rot && P.sx === 1 && P.sy === 1;
+    if (plain) { tx = Math.round(tx * s) / s; ty = Math.round(ty * s) / s; }
+    g.save();
+    g.translate(tx, ty);
+    if (P.rot) g.rotate(P.rot * dir);
+    g.scale(P.sx * dir, P.sy);
+    g.imageSmoothingEnabled = !plain;
+    const x0 = -sp.ax, y0 = -sp.ay;
+    if (afterColor) { g.globalAlpha = P.alpha; g.drawImage(tintedSprite(sp, afterColor, 0.65).c, x0, y0, sp.w, sp.h); }
+    else {
+      g.globalAlpha = P.alpha;
+      g.drawImage(sp.c, x0, y0, sp.w, sp.h);
+      if (P.tint && P.tintA > 0.01) { g.globalAlpha = P.alpha * Math.min(1, P.tintA); g.drawImage(tintedSprite(sp, P.tint, 1).c, x0, y0, sp.w, sp.h); }
+      if (P.flash > 0.01) { g.globalAlpha = P.alpha * Math.min(1, P.flash); g.drawImage(tintedSprite(sp, '#ffffff', 1).c, x0, y0, sp.w, sp.h); }
+    }
+    g.restore();
+  }
+  /** エフェクト画像（中心基準）。大きさは 8 単位に丸めて拡縮キャッシュを抑え、描画時に正確な大きさへ合わせる */
+  fxSprite(name, size) {
+    if (!this.useArt) return null;
+    return assetSpriteFit('fx', name, q8(size), this.s, 0, 0.5);
+  }
+  /** エフェクト画像を描く。size＝長辺（ワールド単位）。rot＝回転。stretch＝横方向の伸縮。戻り値：描けたか */
+  drawFxImage(g, name, x, y, size, rot = 0, alpha = 1, stretch = 1, anchorX = 0.5) {
+    const sp = name && this.fxSprite(name, size);
+    if (!sp) return false;
+    const k = size / Math.max(sp.w, sp.h);
+    g.save();
+    g.translate(x, y);
+    if (rot) g.rotate(rot);
+    g.globalAlpha = Math.max(0, Math.min(1, alpha));
+    const w = sp.w * k * stretch, h = sp.h * k;
+    g.drawImage(sp.c, -w * anchorX, -h / 2, w, h);
+    g.restore();
+    return true;
+  }
+  /** エフェクト画像を幅 w・高さ h の箱に合わせて描く（ax＝回転の中心の横位置 0..1） */
+  drawFxBox(g, name, x, y, w, h, rot = 0, alpha = 1, ax = 0.5) {
+    const sp = name && this.fxSprite(name, Math.max(w, h));
+    if (!sp) return false;
+    g.save(); g.translate(x, y); if (rot) g.rotate(rot);
+    g.globalAlpha = Math.max(0, Math.min(1, alpha));
+    g.drawImage(sp.c, -w * ax, -h / 2, w, h);
+    g.restore();
+    return true;
+  }
+  /** 装備中の武器の種類と格（レアリティ 0..8）。近接エフェクトの種類・輝きに使う（性能は変えない） */
+  weaponLook(b) {
+    if (this.wlookFor !== b) {
+      this.wlookFor = b;
+      const m = /^w_([a-z]+)_(\d)$/.exec(b.visualWeaponId || '');
+      this.wType = m ? m[1] : null; this.wRank = m ? +m[2] : 0;
+    }
+    return this.wType;
+  }
+  /** 向きのある画像を進行方向 ang へ向けるための回転量 */
+  dirRot(name, ang) { const d = FX_DIR[name]; return d === undefined || d === null ? 0 : ang - d; }
+
   glow(color, r) {
     return sprite('glow_' + color + '_' + Math.round(r), r * 2, r * 2, r, r, (g) => {
       const gr = g.createRadialGradient(0, 0, 0, 0, 0, r);
@@ -134,6 +230,25 @@ export class BattleRenderer {
     for (const h of b.hazards) {
       if (!this.inView(h.x, h.y, h.r)) continue;
       const a = Math.min(1, h.t) * Math.min(1, (h.life - h.t) / 1.5);
+      // 毒沼の素材（見た目）＋実際の範囲の円（判定と一致）
+      const pool = this.useArt && assetSpriteFit('prop', 'poison_pool', q8(h.r * 2.1), this.s, 0, 0.5);
+      if (pool) {
+        g.globalAlpha = a * 0.55;
+        g.fillStyle = 'rgba(70,10,100,0.6)'; g.beginPath(); g.arc(h.x, h.y, h.r, 0, TAU); g.fill();
+        g.globalAlpha = a;
+        const k = h.r * 2.1 / Math.max(pool.w, pool.h);
+        g.drawImage(pool.c, h.x - pool.w * k / 2, h.y - pool.h * k / 2, pool.w * k, pool.h * k);
+        g.strokeStyle = 'rgba(210,140,255,0.75)'; g.lineWidth = 2; g.setLineDash([8, 6]); g.lineDashOffset = -this.time * 12;
+        g.beginPath(); g.arc(h.x, h.y, h.r, 0, TAU); g.stroke(); g.setLineDash([]);
+        for (let i = 0; i < 3; i++) {
+          const t = (this.time * 0.8 + i * 0.33) % 1;
+          const bx = h.x + Math.cos(i * 2.4 + h.x) * h.r * 0.45, by = h.y + Math.sin(i * 1.7 + h.y) * h.r * 0.3;
+          g.fillStyle = 'rgba(220,160,255,' + (0.7 * (1 - t)) + ')';
+          g.beginPath(); g.arc(bx, by - t * 10, 2 + t * 3, 0, TAU); g.fill();
+        }
+        g.globalAlpha = 1;
+        continue;
+      }
       g.globalAlpha = a;
       const gr = g.createRadialGradient(h.x, h.y, h.r * 0.2, h.x, h.y, h.r);
       gr.addColorStop(0, 'rgba(120,40,160,0.7)'); gr.addColorStop(0.8, 'rgba(90,20,120,0.55)'); gr.addColorStop(1, 'rgba(90,20,120,0)');
@@ -155,6 +270,9 @@ export class BattleRenderer {
       const fl = 0.85 + Math.sin(this.time * 20 + z.x) * 0.15;
       g.globalAlpha = a * 0.85;
       this.drawSprite(g, this.glow('#ff6b2a', 40), z.x, z.y, z.r / 40 * fl);
+      g.globalAlpha = 1;
+      // 燃える地面（炎の素材を範囲の大きさで揺らす）
+      if (!this.lowFx) this.drawFxImage(g, 'fire_burst', z.x, z.y - z.r * 0.35, z.r * 2 * fl, 0, a * 0.75);
       g.globalAlpha = a;
       g.fillStyle = 'rgba(255,200,80,0.5)';
       for (let i = 0; i < 3; i++) {
@@ -233,6 +351,16 @@ export class BattleRenderer {
       else if (pk.type === 'chest') sp = pickupSprite('chest', pk.value);
       else sp = pickupSprite(pk.type);
       if (pk.type === 'chest' || pk.type === 'diamond') this.drawSprite(g, this.glow(pk.type === 'chest' ? '#ffe14d' : '#2ad8ff', 30), pk.x, pk.y + bob, 1 + Math.sin(this.time * 5) * 0.1, 0.7);
+      if (pk.type === 'chest') { // 宝箱の素材（中身の格で見た目を変える）
+        const name = pk.value >= 3 ? 'mythic_chest' : pk.value >= 2 ? 'rare_chest' : 'chest';
+        const csp = this.useArt && assetSpriteFit('prop', name, 34 + pk.value * 4, this.s, 0, 1);
+        if (csp) {
+          if (!this.lowFx) this.drawFxImage(g, 'item_drop', pk.x, pk.y - 8, 54, 0, 0.55 + Math.sin(this.time * 4) * 0.2);
+          this.drawSprite(g, this.shadow(), pk.x, pk.y + 2, csp.w / 40);
+          this.drawSprite(g, csp, pk.x, pk.y + 4 + bob * 0.5);
+          continue;
+        }
+      }
       this.drawSprite(g, sp, pk.x, pk.y + bob);
     }
   }
@@ -260,33 +388,94 @@ export class BattleRenderer {
 
   drawEntities(g, b) {
     const L = this.drawList; L.length = 0;
-    for (const e of b.enemies) if (!e.dead && this.inView(e.x, e.y, e.r * 2)) L.push(e);
-    for (const a of b.allies) L.push(a);
-    L.push(b.player);
-    L.sort((a, c) => a.y - c.y);
+    const p = b.player;
+    for (const e of b.enemies) {
+      if (e.dead) { this.addCorpse(e); continue; }
+      if (!this.inView(e.x, e.y, e.r * 2 + 40)) continue;
+      const vis = enemyVis(e);
+      e.rsy = e.y + e.r * vis.foot;
+      L.push(e);
+    }
+    for (const a of b.allies) { a.rsy = a.y; L.push(a); }
+    p.rsy = p.y; L.push(p);
+    // 立ち物（木・岩・柱…）
+    const PL = this.propList; PL.length = 0;
+    if (this.useArt) this.props.collect(this.vx0, this.vy0, this.vx1, this.vy1, PL);
+    for (const o of PL) { o.rsy = o.y; o.isProp = true; L.push(o); }
+    for (const c of this.corpses) { c.rsy = c.y; L.push(c); }
+    L.sort((a, c) => a.rsy - c.rsy);
     const sh = this.shadow();
     for (const o of L) {
-      if (o === b.player) this.drawPlayer(g, b);
+      if (o === p) this.drawPlayer(g, b);
+      else if (o.isProp) this.drawProp(g, o, p);
+      else if (o.isCorpse) this.drawCorpse(g, o);
       else if (o.kind) this.drawAlly(g, o, b);
       else this.drawEnemy(g, b, o, sh);
     }
+    this.updateCorpses(this.lastDt || 0.016);
+  }
+  /** 配置物（立ち物）。プレイヤーが後ろに隠れるときは半透明にする */
+  drawProp(g, o, p) {
+    const sp = assetSpriteFit('prop', o.name, q8(o.size), this.s, 0, 1);
+    if (!sp) return;
+    const k = o.size / Math.max(sp.w, sp.h);
+    const w = sp.w * k, h = sp.h * k;
+    let alpha = 1;
+    if (p.y < o.y && p.y > o.y - h * 0.95 && Math.abs(p.x - o.x) < w * 0.42) alpha = 0.42;
+    this.drawSprite(g, this.shadow(), o.x + 3, o.y - 1, w / 44, 0.8);
+    g.save(); g.translate(Math.round(o.x * this.s) / this.s, Math.round(o.y * this.s) / this.s);
+    if (o.flip) g.scale(-1, 1);
+    g.imageSmoothingEnabled = k < 0.98 || k > 1.02;
+    g.globalAlpha = alpha;
+    g.drawImage(sp.c, -w / 2, -h, w, h);
+    g.restore();
+  }
+  /** 撃破された敵の消滅演出（エンジンの敵オブジェクトは再利用されるので、必要な情報だけを写す） */
+  addCorpse(e) {
+    if (e.corpseOf === e.id || !this.useArt || e.boss) return;
+    e.corpseOf = e.id;
+    if (this.corpses.length >= MAX_CORPSES || !this.inView(e.x, e.y, 40)) return;
+    const vis = enemyVis(e);
+    const sp = this.enemySprite(e, vis);
+    if (!sp) return;
+    this.corpses.push({ isCorpse: true, sp, x: e.x, y: e.y + e.r * vis.foot, flip: this.enemyFlip(e), t: 0, elite: e.elite, size: vis.size });
+  }
+  updateCorpses(dt) {
+    const C = this.corpses;
+    for (let i = C.length - 1; i >= 0; i--) { C[i].t += dt; if (C[i].t >= DEFEAT_T) { C[i] = C[C.length - 1]; C.pop(); } }
+  }
+  drawCorpse(g, c) {
+    const k = c.t / DEFEAT_T;
+    this.drawPosed(g, c.sp, c.x, c.y, defeatPose(k, this.pose), c.flip);
+    if (k < 0.6 && !this.lowFx) this.drawFxImage(g, 'enemy_defeat', c.x, c.y - c.size * 0.35, c.size * (0.9 + k * 0.6), 0, (1 - k / 0.6) * 0.9);
+  }
+  /** 敵の画像（正式アニメーション manim → 戦闘用 1 枚絵 bmon/bboss）。無ければ null */
+  enemySprite(e, vis) {
+    if (!this.useArt) return null;
+    const cat = e.boss ? 'bboss' : 'bmon';
+    const id = e.boss ? e.bossId : e.type;
+    const n = assetFrames('manim', id + '_walk');
+    if (n) return assetSpriteFit('manim', id + '_walk', vis.size, this.s, Math.floor(this.time * 8 + (e.phase || 0)) % n, 1);
+    return assetSpriteFit(cat, id, vis.size, this.s, 0, 1);
+  }
+  /** 素材の向き：左向きに描かれた素材は face を反転して扱う */
+  enemyFlip(e) {
+    const base = (e.boss ? BOSS_FACE[e.bossId] : ENEMY_FACE[e.type]) || 1;
+    return (e.face || 1) * base < 0;
   }
   drawEnemy(g, b, e, sh) {
     const r = e.r;
     const jump = e.jump || 0;
+    const vis = enemyVis(e);
+    const asp = this.enemySprite(e, vis);
+    if (asp) { this.drawEnemyArt(g, b, e, asp, vis); return; }
     this.drawSprite(g, sh, e.x, e.y + r * 0.8, r / 14 * (jump ? Math.max(0.4, 1 - jump / 250) : 1), e.alpha);
     if (e.elite) this.drawSprite(g, this.glow('#ffcf3f', 40), e.x, e.y, r / 22 * (1 + Math.sin(this.time * 6) * 0.08), 0.8);
     if (e.boss) this.drawSprite(g, this.glow(e.bossDef.c2, 60), e.x, e.y - jump, r / 30, 0.55);
     const t = b.timeStop > 0 ? 0 : this.time;
     const frame = Math.floor((t * (e.boss ? 5 : 8) + e.phase) % 4);
     const flip = e.face < 0;
-    let sp = this.enemyAsset(e, r, t);
-    if (sp) { // 画像素材（monsters/・bosses/）
-      if (e.hitFlash > 0) sp = flashOf('as_' + (e.boss ? e.bossId : e.type) + '_' + sp.c.width + '_' + this.assetFrame, sp);
-      this.drawHero(g, sp, e.x, e.y - jump + Math.sin(t * 6 + e.id) * r * 0.04, flip, 1, e.alpha);
-      this.drawEnemyStatus(g, b, e, r);
-      return;
-    }
+    let sp;
     if (e.boss) sp = bossSprite(e.def.sprite, r, frame, flip, e.def.c1, e.def.c2);
     else {
       const d = e.def;
@@ -301,36 +490,118 @@ export class BattleRenderer {
     if (fuseBlink) this.drawSprite(g, flashOf('en_' + e.type + frame + flip + Math.round(r), sp), e.x + ox, e.y, 1, 0.7);
     this.drawEnemyStatus(g, b, e, r);
   }
-  /** 画像素材のモンスター・ボス（monsters/{敵ID}・bosses/{ボスID}）。無ければ null */
-  enemyAsset(e, r, t) {
-    const cat = e.boss ? 'boss' : 'monster';
-    const id = e.boss ? e.bossId : e.type;
-    if (!id) return null;
-    const n = assetFrames(cat, id);
-    if (!n) return null;
-    this.assetFrame = Math.floor(t * (e.boss ? 6 : 8) + e.phase) % n;
-    return assetSprite(cat, id, r * (e.boss ? 2.7 : 2.5), this.s, this.assetFrame, 0.72);
+  /** 提供素材の敵：足元の影 → オーラ → 本体（仮アニメーション）→ 状態表示 */
+  drawEnemyArt(g, b, e, sp, vis) {
+    const t = b.timeStop > 0 ? 0 : this.time;
+    const footY = e.y + e.r * vis.foot;
+    const P = enemyPose(e, t, vis, this.pose);
+    const flip = this.enemyFlip(e);
+    const fly = vis.foot === 0;
+    // 足元の影（浮いている敵・跳躍中のボスは小さく薄く）
+    const jump = e.jump || 0;
+    const shw = sp.w * (fly ? 0.42 : 0.55) * (jump ? Math.max(0.35, 1 - jump / 250) : 1);
+    this.drawSprite(g, this.shadow(), e.x, fly ? e.y + e.r * 0.9 : footY - 1, shw / 20, (fly ? 0.55 : 0.85) * (e.alpha === undefined ? 1 : e.alpha));
+    if (e.elite) { // エリート：金色のオーラと足元の輪
+      const pulse = 1 + Math.sin(this.time * 6) * 0.06;
+      this.drawSprite(g, this.glow('#ffcf3f', 40), e.x, footY - sp.h * 0.45, sp.h / 60 * pulse, 0.55);
+      g.strokeStyle = 'rgba(255,214,90,' + (0.55 + Math.sin(this.time * 6) * 0.2) + ')'; g.lineWidth = 2;
+      g.beginPath(); g.ellipse(e.x, footY - 1, shw * 0.6, shw * 0.2, 0, 0, TAU); g.stroke();
+    }
+    if (e.boss) { // ボス：属性色のオーラ（激昂中は赤く強く）
+      const enr = e.phaseIdx > 0;
+      this.drawSprite(g, this.glow(enr ? '#ff2a3a' : e.bossDef.c2, 60), e.x, footY - sp.h * 0.45 - jump, sp.h / 90 * (1 + Math.sin(this.time * 3) * 0.05), enr ? 0.6 : 0.4);
+    }
+    // 残像（突進中）
+    if (P.after && !this.lowFx) {
+      const dx = -(e.vx || (e.face || 1) * 60) * 0.05, dy = -(e.vy || 0) * 0.05;
+      for (let i = 2; i >= 1; i--) {
+        const a0 = P.alpha;
+        P.alpha = a0 * 0.22 * (3 - i);
+        this.drawPosed(g, sp, e.x + dx * i, footY + dy * i, P, flip, e.def.c1 || '#ffffff');
+        P.alpha = a0;
+      }
+    }
+    this.drawPosed(g, this.lowFx ? sp : outlinedSprite(sp), e.x, footY, P, flip);
+    this.drawEnemyStatus(g, b, e, e.r, sp.h * P.sy, footY);
   }
-  drawEnemyStatus(g, b, e, r) {
-    if (e.frozenT > 0) { g.fillStyle = 'rgba(160,230,255,0.45)'; g.beginPath(); g.arc(e.x, e.y, r * 1.05, 0, TAU); g.fill(); g.strokeStyle = 'rgba(255,255,255,0.8)'; g.lineWidth = 1.5; g.stroke(); }
-    else if (e.burnT > 0 && Math.floor(this.time * 10 + e.id) % 3 === 0) { g.fillStyle = 'rgba(255,120,40,0.8)'; g.beginPath(); g.arc(e.x + (Math.random() - 0.5) * r, e.y - r * 0.5, 2.5, 0, TAU); g.fill(); }
-    if (e.curseT > 0) { g.fillStyle = 'rgba(176,107,255,0.25)'; g.beginPath(); g.arc(e.x, e.y, r * 0.9, 0, TAU); g.fill(); }
-    if (e.stunT > 0) { g.fillStyle = '#ffe14d'; for (let i = 0; i < 3; i++) { const a = this.time * 6 + i * 2.1; g.beginPath(); g.arc(e.x + Math.cos(a) * r * 0.6, e.y - r - 4 + Math.sin(a) * 3, 2, 0, TAU); g.fill(); } }
-    if (e.elite && e.hp < e.maxHp) {
-      const w = r * 2;
-      g.fillStyle = 'rgba(0,0,0,0.6)'; g.fillRect(e.x - w / 2, e.y - r - 10, w, 4);
-      g.fillStyle = '#ffcf3f'; g.fillRect(e.x - w / 2, e.y - r - 10, w * Math.max(0, e.hp / e.maxHp), 4);
+  /**
+   * 状態異常・HP バー。visH / footY を渡すと（素材の敵）頭上の位置に合わせる。
+   *   通常の敵は削れたときだけ細いバー、エリートは金枠、宝ゴブリンは逃走までの残り時間。
+   */
+  drawEnemyStatus(g, b, e, r, visH, footY) {
+    const top = visH ? footY - visH * 0.92 : e.y - r;
+    const cy = visH ? footY - visH * 0.45 : e.y;
+    if (e.frozenT > 0) { g.fillStyle = 'rgba(160,230,255,0.35)'; g.beginPath(); g.arc(e.x, cy, r * 1.05, 0, TAU); g.fill(); g.strokeStyle = 'rgba(255,255,255,0.8)'; g.lineWidth = 1.5; g.stroke(); }
+    else if (e.burnT > 0 && Math.floor(this.time * 10 + e.id) % 3 === 0) { g.fillStyle = 'rgba(255,120,40,0.85)'; g.beginPath(); g.arc(e.x + (Math.random() - 0.5) * r, cy - r * 0.5, 2.5, 0, TAU); g.fill(); }
+    if (e.curseT > 0) { g.fillStyle = 'rgba(176,107,255,0.22)'; g.beginPath(); g.arc(e.x, cy, r * 0.9, 0, TAU); g.fill(); }
+    if (e.stunT > 0) { g.fillStyle = '#ffe14d'; for (let i = 0; i < 3; i++) { const a = this.time * 6 + i * 2.1; g.beginPath(); g.arc(e.x + Math.cos(a) * r * 0.6, top - 4 + Math.sin(a) * 3, 2, 0, TAU); g.fill(); } }
+    if (e.boss) return; // ボスの HP は画面上部の HUD
+    const hr = Math.max(0, e.hp / e.maxHp);
+    if (e.elite && hr < 1) {
+      const w = Math.max(r * 2, 34), y = top - 8;
+      g.fillStyle = 'rgba(20,12,0,0.75)'; g.fillRect(e.x - w / 2 - 1, y - 1, w + 2, 6);
+      g.fillStyle = '#ffcf3f'; g.fillRect(e.x - w / 2, y, w * hr, 4);
+      g.fillStyle = 'rgba(255,255,255,0.35)'; g.fillRect(e.x - w / 2, y, w * hr, 1);
+    } else if (!e.elite && !e.def.treasure && hr < 1 && visH && !this.lowFx) {
+      const w = Math.max(14, Math.min(40, visH * 0.5)), y = top - 4;
+      g.fillStyle = 'rgba(0,0,0,0.55)'; g.fillRect(e.x - w / 2, y, w, 3);
+      g.fillStyle = hr < 0.35 ? '#ff5a4a' : '#ff9a5a'; g.fillRect(e.x - w / 2, y, w * hr, 2);
     }
     if (e.def.treasure) {
-      const w = r * 2;
-      g.fillStyle = 'rgba(0,0,0,0.6)'; g.fillRect(e.x - w / 2, e.y - r - 10, w, 3);
-      g.fillStyle = '#ffe14d'; g.fillRect(e.x - w / 2, e.y - r - 10, w * Math.max(0, e.life / (e.def.life || 14)), 3);
+      const w = Math.max(r * 2, 30), y = top - 8;
+      g.fillStyle = 'rgba(0,0,0,0.6)'; g.fillRect(e.x - w / 2, y, w, 3);
+      g.fillStyle = '#ffe14d'; g.fillRect(e.x - w / 2, y, w * Math.max(0, e.life / (e.def.life || 14)), 3);
     }
   }
   heroState() { return this.hero || (this.hero = { atkT: 0, combo: false, lastAtk: 0, ultT: 0, sumT: 0, allies: 0 }); }
   /** 必殺技の発動（戦闘画面のイベントから呼ばれる） */
   onUlt() { this.heroState().ultT = 0.8; }
-  /** 主人公の状態からアニメーションとフレームを決める（見た目のみ。判定は変えない） */
+  /**
+   * 戦闘イベントに合わせた画像エフェクト（見た目のみ）。battle 画面のイベント処理から呼ばれる。
+   */
+  onEvent(e, b) {
+    if (!this.useArt || !b) return;
+    const p = b.player;
+    switch (e.type) {
+      case 'levelup': this.addFxImg('level_up', 0, -44, 120, 0.9, 0, { follow: true, grow: 0.15 }); break;
+      case 'ult': this.addFxImg(b.charDef.rarity === 'EX' || b.charDef.rarity === 'GR' ? 'transcend_awaken' : 'awaken_aura', 0, -40, 150, 0.9, 0, { follow: true }); break;
+      case 'evolution': this.addFxImg('transcend_awaken', 0, -40, 160, 1.2, 0, { follow: true }); break;
+      case 'revive': this.addFxImg('revive', 0, -40, 140, 1.2, 0, { follow: true }); break;
+      case 'chest': this.addFxImg('item_drop', 0, -30, 90, 0.8, 0, { follow: true }); break;
+      case 'sfx': if (e.name === 'heal') this.addFxImg('heal', 0, -36, 80, 0.7, 0, { follow: true }); break;
+      case 'bossSpawn': {
+        for (const en of b.enemies) {
+          if (!en.boss || en.dead || !(en.enter > 0)) continue;
+          const vis = enemyVis(en);
+          this.addFxImg('summon_circle', en.x, en.y + en.r * vis.foot - vis.size * 0.12, vis.size * 1.5, 1.6, 0, { grow: 0.05, under: true });
+          this.addFxImg('dimension_rift', en.x, en.y + en.r * vis.foot - vis.size * 0.5, vis.size * 1.2, 1.2, 0, { grow: 0.2 });
+        }
+        break;
+      }
+      default: break;
+    }
+    void p;
+  }
+  /** 一時的な画像エフェクトを追加（follow＝プレイヤーに追従、under＝キャラより下に描く） */
+  addFxImg(name, x, y, size, life, rot = 0, o = {}) {
+    if (!this.useArt || this.fxImgs.length > 48) return;
+    this.fxImgs.push({ name, x, y, size, life, t: 0, rot, grow: o.grow === undefined ? 0.25 : o.grow, follow: !!o.follow, under: !!o.under });
+  }
+  drawFxImgs(g, b, under) {
+    const dt = this.lastDt || 0.016;
+    const p = b.player;
+    for (let i = this.fxImgs.length - 1; i >= 0; i--) {
+      const f = this.fxImgs[i];
+      if (f.under !== under) continue;
+      f.t += dt;
+      const k = f.t / f.life;
+      if (k >= 1) { this.fxImgs.splice(i, 1); continue; }
+      const a = k < 0.15 ? k / 0.15 : 1 - (k - 0.15) / 0.85;
+      const x = f.follow ? p.x + f.x : f.x, y = f.follow ? p.y + f.y : f.y;
+      this.drawFxImage(g, f.name, x, y, f.size * (1 + f.grow * k), f.rot, a);
+    }
+  }
+  /** 主人公の状態からアニメーション・フレーム・進み具合（0..1）を決める（見た目のみ。判定は変えない） */
   heroAnim(b, dt) {
     const p = b.player, H = this.heroState();
     if (p.atkAnim > H.lastAtk + 0.01) { H.atkT = 0.26; H.combo = !H.combo; }
@@ -338,27 +609,30 @@ export class BattleRenderer {
     H.atkT = Math.max(0, H.atkT - dt); H.ultT = Math.max(0, H.ultT - dt); H.sumT = Math.max(0, H.sumT - dt);
     if (b.allies.length > H.allies) H.sumT = 0.45;
     H.allies = b.allies.length;
-    if (p.dead) return ['death', Math.min(2, Math.floor(p.deadT / 0.25))];
-    if (b.phase === 'clearing' || (b.over && b.result && b.result.cleared)) return ['victory', Math.floor(this.time * 3) % 3];
-    if (H.ultT > 0) return ['ult', H.ultT > 0.5 ? 0 : (Math.floor(this.time * 8) % 2) + 1];
-    if (p.hurtT > 0) return ['hurt', p.hurtT > 0.12 ? 0 : 1];
-    if (p.dashT > 0) return ['dash', p.dashT > 0.08 ? 0 : 1];
-    if (H.atkT > 0) return [H.combo ? 'combo' : 'attack', Math.min(2, Math.floor((1 - H.atkT / 0.26) * 3))];
-    if (H.sumT > 0) return ['summon', Math.min(2, Math.floor((1 - H.sumT / 0.45) * 3))];
-    if (p.moving) return ['run', Math.floor(p.moveT * 11) % 6];
-    return ['idle', Math.floor(this.time * 3) % 4];
+    if (p.dead) return ['death', Math.min(2, Math.floor(p.deadT / 0.25)), Math.min(1, p.deadT / 1.6)];
+    if (b.phase === 'clearing' || (b.over && b.result && b.result.cleared)) return ['victory', Math.floor(this.time * 3) % 3, 0];
+    if (H.ultT > 0) return ['ult', H.ultT > 0.5 ? 0 : (Math.floor(this.time * 8) % 2) + 1, 1 - H.ultT / 0.8];
+    if (p.hurtT > 0) return ['hurt', p.hurtT > 0.12 ? 0 : 1, 1 - p.hurtT / 0.25];
+    if (p.dashT > 0) return ['dash', p.dashT > 0.08 ? 0 : 1, 1 - p.dashT / 0.17];
+    if (H.atkT > 0) return [H.combo ? 'combo' : 'attack', Math.min(2, Math.floor((1 - H.atkT / 0.26) * 3)), 1 - H.atkT / 0.26];
+    if (H.sumT > 0) return ['summon', Math.min(2, Math.floor((1 - H.sumT / 0.45) * 3)), 1 - H.sumT / 0.45];
+    if (p.moving) return ['run', Math.floor(p.moveT * 11) % 6, 0];
+    return ['idle', Math.floor(this.time * 3) % 4, 0];
   }
   drawPlayer(g, b) {
-    const p = b.player, def = b.charDef, L = def.look;
-    const [anim, frame] = this.heroAnim(b, this.lastDt || 0.016);
-    const wid = b.visualWeaponId || null;
+    const p = b.player, def = b.charDef;
+    const dt = this.lastDt || 0.016;
+    const [anim, frame, k] = this.heroAnim(b, dt);
     const flip = p.face < 0;
-    const asset = heroAssetSprite(def.id, anim, frame, heroBox(def).h * HERO_SCALE, this.s, this.time);
-    const heroSp = () => (asset ? asset[0] : heroSprite(def, anim, frame, wid));
-    const spScale = asset ? 1 : HERO_SCALE;
+    // 提供素材（正式アニメーション → 戦闘用 1 枚絵）。武器は画像に描かれているので重ねて描かない
+    const asset = this.useArt ? heroAssetSprite(def.id, anim, frame, HERO_VIS_H, this.s, this.time) : null;
+    if (asset) { this.drawPlayerArt(g, b, asset, anim, k, flip); return; }
+    const L = def.look;
+    const wid = b.visualWeaponId || null;
+    const heroSp = () => heroSprite(def, anim, frame, wid);
     if (p.dead) {
       const t = Math.min(1, p.deadT / 1.6);
-      this.drawHero(g, heroSp(), p.x, p.y, flip, spScale, 1 - t * t);
+      this.drawHero(g, heroSp(), p.x, p.y, flip, HERO_SCALE, 1 - t * t);
       return;
     }
     this.drawSprite(g, this.shadow(), p.x, p.y + 1, 0.9 * heroBox(def).w / 96);
@@ -368,17 +642,63 @@ export class BattleRenderer {
     }
     let sp = heroSp();
     const blink = p.iframes > 0 && p.iframes < 5 && Math.floor(this.time * 20) % 2 === 0 && b.phase === 'play';
-    if (p.hurtT > 0) sp = flashOf(asset ? 'as_' + asset[1] + '_' + sp.c.width : heroSpriteKey(def, anim, frame, wid), sp);
-    this.drawHero(g, sp, p.x, p.y, flip, spScale, blink ? 0.45 : 1);
-    if (p.shield) {
-      g.strokeStyle = 'rgba(255,243,176,' + (0.5 + Math.sin(this.time * 5) * 0.2) + ')'; g.lineWidth = 2;
-      g.beginPath(); g.arc(p.x, p.y - 22, 30, 0, TAU); g.stroke();
+    if (p.hurtT > 0) sp = flashOf(heroSpriteKey(def, anim, frame, wid), sp);
+    this.drawHero(g, sp, p.x, p.y, flip, HERO_SCALE, blink ? 0.45 : 1);
+    this.drawPlayerBuffs(g, p, 22, false);
+    this.drawPlayerHp(g, p);
+  }
+  /** 提供素材の主人公：影 → オーラ → 残像 → 本体（仮アニメーション）→ バフ → HP */
+  drawPlayerArt(g, b, asset, anim, k, flip) {
+    const p = b.player, def = b.charDef, L = def.look;
+    const [sp, , formal] = asset;
+    const P = heroPose(anim, k, this.time, formal, this.pose);
+    const bodyH = sp.h;
+    if (anim !== 'death') this.drawSprite(g, this.shadow(), p.x, p.y - 1, sp.w * 0.5 / 20, 0.9);
+    if ((L.aura || p.buffs.berserk) && anim !== 'death') {
+      const col = p.buffs.berserk ? '#ff2a2a' : L.aura;
+      this.drawSprite(g, this.glow(col, 44), p.x, p.y - bodyH * 0.45, 1.1 + Math.sin(this.time * 4) * 0.06, p.buffs.berserk ? 0.45 : 0.28);
     }
-    if (p.buffs.invuln) { g.strokeStyle = 'rgba(255,255,255,0.7)'; g.lineWidth = 3; g.beginPath(); g.arc(p.x, p.y - 22, 34 + Math.sin(this.time * 8) * 2, 0, TAU); g.stroke(); }
-    // HP バー（足元）
-    const w = 34, hr = Math.max(0, p.hp / p.maxHp);
-    g.fillStyle = 'rgba(0,0,0,0.6)'; g.fillRect(p.x - w / 2, p.y + 8, w, 4);
-    g.fillStyle = hr < 0.3 ? '#ff3b3b' : '#5aff8a'; g.fillRect(p.x - w / 2, p.y + 8, w * hr, 4);
+    // 回避の残像（直近の位置をシルエットで）
+    const T = this.trail;
+    if (P.after && b.phase === 'play') {
+      if (!T.length || Math.hypot(T[T.length - 1].x - p.x, T[T.length - 1].y - p.y) > 6) T.push({ x: p.x, y: p.y, t: 0, flip });
+      if (T.length === 1 && !this.lowFx) this.addFxImg('dodge_afterimage', p.x, p.y - bodyH * 0.4, bodyH * 1.1, 0.3, flip ? Math.PI : 0);
+    }
+    for (let i = T.length - 1; i >= 0; i--) { T[i].t += this.lastDt || 0.016; if (T[i].t > 0.22) T.splice(i, 1); }
+    if (T.length && !this.lowFx) {
+      const base = basePose(), col = L.aura || def.color || '#9fd8ff';
+      for (const q of T) { base.alpha = 0.4 * (1 - q.t / 0.22); this.drawPosed(g, sp, q.x, q.y, base, q.flip, col); }
+    }
+    // 無敵時間の点滅
+    const blink = p.iframes > 0 && p.iframes < 5 && Math.floor(this.time * 20) % 2 === 0 && b.phase === 'play' && anim !== 'death';
+    if (blink) P.alpha *= 0.45;
+    this.drawPosed(g, outlinedSprite(sp), p.x, p.y, P, flip);
+    if (anim === 'death') return;
+    this.drawPlayerBuffs(g, p, bodyH * 0.45, true);
+    this.drawPlayerHp(g, p);
+  }
+  /** バリア・無敵・狂戦士化（素材があれば画像で） */
+  drawPlayerBuffs(g, p, cy, art) {
+    if (p.shield) {
+      if (!(art && this.drawFxImage(g, 'shield', p.x, p.y - cy, 84, 0, 0.32 + Math.sin(this.time * 5) * 0.08))) {
+        g.strokeStyle = 'rgba(255,243,176,' + (0.5 + Math.sin(this.time * 5) * 0.2) + ')'; g.lineWidth = 2;
+        g.beginPath(); g.arc(p.x, p.y - cy, 30, 0, TAU); g.stroke();
+      }
+    }
+    if (p.buffs.invuln) {
+      if (!(art && this.drawFxImage(g, 'invincible_shield', p.x, p.y - cy, 96 + Math.sin(this.time * 8) * 3, 0, 0.45))) {
+        g.strokeStyle = 'rgba(255,255,255,0.7)'; g.lineWidth = 3; g.beginPath(); g.arc(p.x, p.y - cy, 34 + Math.sin(this.time * 8) * 2, 0, TAU); g.stroke();
+      }
+    }
+    if (art && p.buffs.berserk && !this.lowFx) this.drawFxImage(g, 'attack_buff', p.x, p.y - cy * 1.9, 30, 0, 0.75 + Math.sin(this.time * 6) * 0.2);
+  }
+  /** 足元の HP バー（縁取り付き） */
+  drawPlayerHp(g, p) {
+    const w = 38, hr = Math.max(0, p.hp / p.maxHp), y = p.y + 7;
+    g.fillStyle = 'rgba(0,0,0,0.7)'; g.fillRect(p.x - w / 2 - 1, y - 1, w + 2, 6);
+    g.fillStyle = 'rgba(60,20,20,0.9)'; g.fillRect(p.x - w / 2, y, w, 4);
+    g.fillStyle = hr < 0.3 ? '#ff3b3b' : hr < 0.6 ? '#ffd23f' : '#5aff8a'; g.fillRect(p.x - w / 2, y, w * hr, 4);
+    g.fillStyle = 'rgba(255,255,255,0.4)'; g.fillRect(p.x - w / 2, y, w * hr, 1);
   }
   /** 左右反転に対応したスプライト描画（足元の点が x,y） */
   drawHero(g, sp, x, y, flip, scale, alpha) {
@@ -400,6 +720,7 @@ export class BattleRenderer {
       const r = w.orbR || 14;
       for (const o of w.orbs) {
         this.drawSprite(g, this.glow(w.color, 30), o.x, o.y, r / 14, 0.9);
+        if (this.useArt && this.drawFxImage(g, 'light_ball', o.x, o.y, r * 2.6, this.time * 3, 1)) continue;
         g.save(); g.translate(o.x, o.y); g.rotate(this.time * 4);
         g.fillStyle = '#ffffff'; g.beginPath();
         for (let i = 0; i < 10; i++) { const rr = i % 2 ? r * 0.4 : r * 0.9; const a = i * Math.PI / 5; g.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); }
@@ -419,6 +740,10 @@ export class BattleRenderer {
           g.beginPath(); g.arc(pr.x, pr.y, pr.r * (0.3 + 0.7 * k), 0, TAU); g.fill(); g.stroke();
           const fy = pr.y - (1 - k) * 340, fx = pr.x + (1 - k) * 120;
           const R = pr.sprite === 'star' ? 12 : pr.evo ? 26 : 16;
+          if (this.useArt) { // 隕石・星の画像（落下方向へ向ける）
+            const nm = pr.sprite === 'star' ? 'light_ball' : 'meteor';
+            if (this.drawFxImage(g, nm, fx, fy, R * (nm === 'meteor' ? 4.2 : 3.2), this.dirRot(nm, Math.atan2(340, -120)), 1)) break;
+          }
           this.drawSprite(g, this.glow(pr.color, 40), fx, fy, R / 18, 0.9);
           g.fillStyle = '#ffffff'; g.beginPath(); g.arc(fx, fy, R * 0.45, 0, TAU); g.fill();
           g.strokeStyle = rgba(pr.color, 0.6); g.lineWidth = R * 0.5; g.beginPath(); g.moveTo(fx, fy); g.lineTo(fx + 50, fy - 140); g.stroke();
@@ -426,6 +751,11 @@ export class BattleRenderer {
         }
         case 'gorb': {
           const pulse = 1 + Math.sin(this.time * 8) * 0.08;
+          if (this.useArt && this.fxSprite('black_hole', pr.r * 2.6)) {
+            this.drawFxBox(g, 'gravity_field', pr.x, pr.y, pr.pull * 2, pr.pull * 1.1, 0, 0.45);
+            this.drawFxImage(g, 'black_hole', pr.x, pr.y, pr.r * 2.6 * pulse, this.time * 2, 1);
+            break;
+          }
           this.drawSprite(g, this.glow(pr.color, 60), pr.x, pr.y, pr.pull / 60 * 0.9, 0.35);
           g.fillStyle = '#0a0014'; g.beginPath(); g.arc(pr.x, pr.y, pr.r * 0.5 * pulse, 0, TAU); g.fill();
           g.strokeStyle = rgba(pr.color, 0.9); g.lineWidth = 3;
@@ -436,6 +766,7 @@ export class BattleRenderer {
         }
         case 'wave': break;
         default: {
+          if (this.useArt && this.drawProjArt(g, pr)) break;
           const sp = pr.sprite ? projSprite(pr.sprite, pr.color) : projSprite('orb', pr.color);
           const sc = pr.r / ({ orb: 8, dagger: 7, arrow: 7, icelance: 9, axe: 17, skull: 10, demonblade: 18, swordwave: 22 }[pr.sprite] || 8);
           const ang = pr.rot !== undefined ? pr.rot : (pr.sprite === 'orb' || pr.sprite === 'skull' ? 0 : Math.atan2(pr.vy || 0, pr.vx || 1));
@@ -444,6 +775,17 @@ export class BattleRenderer {
           else this.drawSprite(g, sp, pr.x, pr.y, sc);
         }
       }
+    }
+  }
+  /** 弾の画像（属性の魔力弾・氷槍・怨霊・剣閃）。大きさは弾の判定半径から。描けたら true */
+  drawProjArt(g, pr) {
+    const ang = Math.atan2(pr.vy || 0, pr.vx || 1);
+    switch (pr.sprite) {
+      case 'orb': { const nm = fxFor('ball', pr.color, 'light_ball'); return this.drawFxImage(g, nm, pr.x, pr.y, pr.r * 4.4, this.dirRot(nm, ang), 1); }
+      case 'icelance': return this.drawFxImage(g, 'ice_spear', pr.x, pr.y, pr.r * 5.2, this.dirRot('ice_spear', ang), 1);
+      case 'skull': { const nm = fxFor('ball', pr.color, 'dark_ball'); return this.drawFxImage(g, nm, pr.x, pr.y, pr.r * 3.6, this.dirRot(nm, ang), 1); }
+      case 'swordwave': return this.drawFxImage(g, 'vacuum_slash', pr.x, pr.y, pr.r * 2.6, this.dirRot('vacuum_slash', pr.ang !== undefined ? pr.ang : ang), 0.95);
+      default: return false;
     }
   }
   drawEnemyBullets(g, b) {
@@ -474,6 +816,23 @@ export class BattleRenderer {
       const a = 1 - k;
       switch (f.type) {
         case 'slash': {
+          // 画像：斬撃の三日月を範囲（半径 f.r・角度 f.arc）の中に収めて振り抜く
+          if (this.useArt) {
+            const wt = f.lv !== undefined ? this.weaponLook(b) : null;
+            let name = f.evo ? 'giant_slash' : wt && WEAPON_TYPE_FX[wt] && /slash/.test(WEAPON_TYPE_FX[wt]) ? WEAPON_TYPE_FX[wt] : fxFor('slash', f.color, 'slash');
+            if (f.lv === undefined && elemOfColor(f.color) === 'dark') name = 'dark_slash';
+            const sweep = Math.min(1, k * 4);
+            const dir = f.flip ? -1 : 1;
+            const rot = f.ang + (sweep - 0.5) * f.arc * 0.35 * dir;
+            const R = f.r * (0.85 + 0.15 * Math.min(1, k * 3));
+            const cx = f.x + Math.cos(rot) * R * 0.45, cy = f.y + Math.sin(rot) * R * 0.45;
+            const rank = f.lv !== undefined ? this.wRank : 4;
+            if (rank >= 3 || f.evo) this.drawSprite(g, this.glow(f.color, 40), cx, cy, R / 40 * (0.6 + rank * 0.05), a * 0.35);
+            g.save(); g.translate(cx, cy); g.rotate(rot); if (f.flip) g.scale(1, -1);
+            const ok = this.drawFxBox(g, name, 0, 0, R * 1.1, R * 1.1 * Math.min(1.4, 2 * Math.sin(Math.min(Math.PI / 2, f.arc / 2)) + 0.2), 0, a);
+            g.restore();
+            if (ok) break;
+          }
           g.save(); g.translate(f.x, f.y); g.rotate(f.ang);
           const R = f.r * (0.75 + 0.25 * Math.min(1, k * 3));
           const half = f.arc / 2;
@@ -490,6 +849,7 @@ export class BattleRenderer {
           break;
         }
         case 'thrust': {
+          if (this.useArt && this.drawFxBox(g, elemOfColor(f.color) === 'thunder' ? 'lightning_spear' : 'thrust', f.x, f.y, f.len * Math.min(1, k * 5), f.w * 1.8, f.ang, a, 0)) break;
           g.save(); g.translate(f.x, f.y); g.rotate(f.ang); g.globalAlpha = a;
           const L = f.len * Math.min(1, k * 5);
           const gr = g.createLinearGradient(0, 0, L, 0);
@@ -499,6 +859,10 @@ export class BattleRenderer {
           break;
         }
         case 'bolt': {
+          if (this.useArt) {
+            const H = 190 * Math.sqrt(f.w || 1);
+            if (this.drawFxBox(g, 'lightning', f.x, f.y - H * 0.45, H * 0.5, H, 0, a)) { this.drawSprite(g, this.glow(f.color, 40), f.x, f.y, 1.1 * (f.w || 1), a * 0.8); break; }
+          }
           g.globalAlpha = a;
           g.strokeStyle = f.color; g.lineWidth = 4 * (f.w || 1);
           g.beginPath(); let x = f.x + 30, y = f.y - 360; g.moveTo(x, y);
@@ -519,12 +883,20 @@ export class BattleRenderer {
         }
         case 'explosion': {
           const R = f.r * (0.4 + 0.6 * Math.min(1, k * 2.5));
+          if (this.useArt) { // 爆発の画像（大きさは爆発の範囲）＋範囲の縁
+            const name = f.color === '#ffcf3f' ? 'holy_burst' : fxFor('burst', f.color, 'impact');
+            if (this.drawFxImage(g, name, f.x, f.y - R * 0.15, R * 2.3, 0, a)) {
+              g.strokeStyle = rgba('#ffffff', a * 0.45); g.lineWidth = 1.5; g.beginPath(); g.arc(f.x, f.y, R, 0, TAU); g.stroke();
+              break;
+            }
+          }
           this.drawSprite(g, this.glow(f.color, 60), f.x, f.y, R / 50, a);
           g.strokeStyle = rgba('#ffffff', a * 0.8); g.lineWidth = 3 * a + 1;
           g.beginPath(); g.arc(f.x, f.y, R, 0, TAU); g.stroke();
           break;
         }
         case 'starburst': {
+          if (this.useArt && this.drawFxImage(g, f.r > 90 ? 'supernova' : 'holy_burst', f.x, f.y, f.r * 2.2 * (0.7 + k * 0.4), k * 1.2, a)) break;
           g.save(); g.translate(f.x, f.y); g.rotate(k * 2); g.globalAlpha = a;
           this.drawSprite(g, this.glow(f.color, 50), 0, 0, f.r / 40);
           g.fillStyle = '#ffffff'; g.beginPath();
@@ -552,6 +924,7 @@ export class BattleRenderer {
           break;
         }
         case 'cone': {
+          if (this.useArt && this.drawFxBox(g, fxFor('cone', f.color, 'windstorm'), f.x, f.y, f.r, 2 * f.r * Math.sin(Math.min(Math.PI / 2, f.half)) * 1.05, f.ang, a, 0)) break;
           g.save(); g.translate(f.x, f.y); g.rotate(f.ang);
           const gr = g.createRadialGradient(0, 0, 0, 0, 0, f.r);
           gr.addColorStop(0, rgba('#ffffff', a * 0.8)); gr.addColorStop(0.5, rgba(f.color, a * 0.6)); gr.addColorStop(1, rgba(f.color, 0));
@@ -560,6 +933,10 @@ export class BattleRenderer {
           break;
         }
         case 'pillar': {
+          if (this.useArt) {
+            const H = Math.max(160, f.r * 4), W = f.r * 2.2 * (1 - k * 0.3);
+            if (this.drawFxBox(g, fxFor('pillar', f.color, 'light_pillar'), f.x, f.y + f.r * 0.3 - H / 2, W, H, 0, a)) { this.drawSprite(g, this.glow(f.color, 60), f.x, f.y, f.r / 40, a * 0.6); break; }
+          }
           const w = f.r * (1 - k * 0.5);
           const gr = g.createLinearGradient(f.x - w, 0, f.x + w, 0);
           gr.addColorStop(0, rgba(f.color, 0)); gr.addColorStop(0.5, rgba('#ffffff', a)); gr.addColorStop(1, rgba(f.color, 0));
@@ -575,6 +952,10 @@ export class BattleRenderer {
           break;
         }
         case 'portal': {
+          if (this.useArt) {
+            const R = f.r * Math.min(1, k * 6) * (k > 0.9 ? (1 - k) * 10 : 1);
+            if (this.drawFxBox(g, 'summon_circle', f.x, f.y, R * 2.2, R * 1.1, 0, 0.9)) break;
+          }
           g.save(); g.translate(f.x, f.y); g.scale(1, 0.45);
           const R = f.r * Math.min(1, k * 6) * (k > 0.9 ? (1 - k) * 10 : 1);
           const gr = g.createRadialGradient(0, 0, 0, 0, 0, R);
@@ -587,6 +968,7 @@ export class BattleRenderer {
         case 'blackhole': {
           const grow = Math.min(1, k * 5) * (k > 0.92 ? (1 - k) * 12 : 1);
           const R = f.r * grow;
+          if (this.useArt && this.drawFxImage(g, 'black_hole', f.x, f.y, R * 2.2, this.time * 1.5, 0.95)) break;
           this.drawSprite(g, this.glow('#7a2aff', 80), f.x, f.y, R / 50, 0.8);
           g.save(); g.translate(f.x, f.y);
           for (let i = 0; i < 3; i++) { g.rotate(this.time * (1.5 + i)); g.strokeStyle = rgba(i ? '#b06bff' : '#ffffff', 0.6); g.lineWidth = 3; g.beginPath(); g.ellipse(0, 0, R * (0.6 - i * 0.1), R * 0.22, 0, 0, TAU); g.stroke(); }
@@ -596,6 +978,7 @@ export class BattleRenderer {
           break;
         }
         case 'bossDeath': {
+          if (this.useArt && k < 0.85) this.drawFxImage(g, 'boss_defeat', f.x, f.y - f.r * 0.6, f.r * 3 * (0.8 + k * 1.2), 0, Math.min(1, (0.85 - k) * 3));
           if (Math.random() < 0.5 && k < 0.8) b.addFx({ type: 'explosion', x: f.x + (Math.random() - 0.5) * f.r * 2.5, y: f.y + (Math.random() - 0.5) * f.r * 2.5, r: 40 + Math.random() * 50, life: 0.5, color: Math.random() < 0.5 ? f.color : '#ffffff' });
           this.drawSprite(g, this.glow('#ffffff', 80), f.x, f.y, (f.r / 40) * (1 + k * 3), a);
           break;
@@ -632,8 +1015,13 @@ export class BattleRenderer {
   drawTexts(g, b) {
     g.textAlign = 'center'; g.textBaseline = 'middle';
     const labels = ['', '', '超会心!', '極会心!!', '神会心!!!'];
+    const sparks = this.useArt && !this.lowFx;
     for (const q of b.texts) {
       const k = q.t / q.life;
+      if (sparks && q.val !== null && q.val !== undefined && q.t < 0.12) { // 命中の火花
+        const nm = q.tier >= 2 ? 'heavy_hit' : q.tier === 1 ? 'critical_hit' : 'hit';
+        this.drawFxImage(g, nm, q.x, q.y + 16 + q.t * 70, 22 + q.tier * 12, 0, 1 - q.t / 0.12);
+      }
       const a = k < 0.7 ? 1 : 1 - (k - 0.7) / 0.3;
       const pop = q.tier >= 2 ? 1 + Math.max(0, 0.4 - k) * 1.5 : 1 + Math.max(0, 0.15 - k) * 2;
       const size = q.size * pop;

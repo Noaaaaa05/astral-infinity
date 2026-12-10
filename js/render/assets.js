@@ -1,42 +1,29 @@
 // =============================================================
 // 画像素材レジストリ
 //   assets/manifest.json（tools/build-asset-manifest.mjs が自動生成）に登録された画像を
-//   ゲーム内 ID と対応付けて読み込む。未登録の場合は null を返し、呼び出し側は
-//   プロシージャル描画へフォールバックする。
+//   ゲーム内 ID で引いて読み込む。未登録・未読み込みなら null を返し、呼び出し側は
+//   手続き描画へフォールバックする。画像は使う画面に入ったときだけ読み込む（起動時に一括で読まない）。
 //
-//   カテゴリ（フォルダ → キー）
-//     characters/portraits/{charId}   portrait  ガチャ・ホーム・詳細の全身イラスト（縦長）
-//     characters/icons/{charId}       icon      一覧用アイコン（正方形・胸から上）
-//     characters/sprites/{charId}     sprite    戦闘用（背景透過・足元が画像下端中央）
-//     characters/animations/{charId}_{anim}  anim  横並びのアニメーション（正方形コマ × N）
-//     characters/cutins/{charId}      cutin     必殺技カットイン（横長）
-//     weapons/{equipId}               weapon    武器アイコン（背景透過・正方形）
-//     equipment/{equipId}             equip     防具・装飾アイコン
-//     monsters/{enemyId}              monster   通常モンスター（背景透過）
-//     bosses/{bossId}                 boss      ボス（背景透過）
-//     backgrounds/{name}              bg        タイトル・ホーム・ガチャなどの背景
-//     tiles/{theme}_{part}            tile      戦闘フィールドの地面・装飾
-//     effects/{name}                  effect    エフェクト画像
-//     icons/{name}                    uiicon    UI アイコン
-//     gacha/{name}                    gacha     ガチャバナー等
+//   キー（カテゴリ/ID）                         内容
+//   ── 戦闘（ドット絵） ──
+//     bchar/{キャラID}        戦闘キャラ（武器込みの 1 枚絵）
+//     bmon/{敵ID}             通常モンスター
+//     bboss/{ボスID}          既存ボス（kingSlime / wolfKing / treeKing）
+//     belite|bgiant|bhidden/{仮ID}  将来用のエリート・巨大ボス・隠しボス
+//     bweapon/{装備ID}        武器（戦闘 HUD・エフェクト用）
+//     prop/{名前}             地形・障害物・建物・ギミック（80 種）
+//     fx/{名前}               エフェクト静止画（100 種）
+//     ground/{ワールドID}     戦闘用の地面テクスチャ（dim＝明るい世界を暗くする量）
+//     banim/{キャラID}_{anim}  正式アニメーション（横並びの正方形コマ。あれば静止画より優先）
+//     manim/{敵ID}_{anim}      敵の正式アニメーション（将来用）
+//     fxsheet/{名前}          エフェクトのアニメーション（将来用）
+//   ── UI（高品質イラスト） ──
+//     portrait/{キャラID}  chibi/{キャラID}  card/{キャラID}  cutin/{キャラID}
+//     iequip/{装備ID}  imon/{敵ID}  iboss/{ボスID}  ielite|igiant|ihidden/{仮ID}
+//     worldsel/{ワールドID}（ステージ選択・ロード・開始画面の背景）
+//     bg/{画面名}  gacha/{名前}  item/{名前}  uiicon/{名前}  title/{名前}（将来用）
 // =============================================================
 
-export const ASSET_DIRS = {
-  'characters/portraits': 'portrait',
-  'characters/icons': 'icon',
-  'characters/sprites': 'sprite',
-  'characters/animations': 'anim',
-  'characters/cutins': 'cutin',
-  weapons: 'weapon',
-  equipment: 'equip',
-  monsters: 'monster',
-  bosses: 'boss',
-  backgrounds: 'bg',
-  tiles: 'tile',
-  effects: 'effect',
-  icons: 'uiicon',
-  gacha: 'gacha',
-};
 export const ANIMS = ['idle', 'walk', 'run', 'dash', 'dodge', 'attack', 'combo', 'cast', 'summon', 'ult', 'hurt', 'death', 'victory', 'awaken'];
 /** 戦闘中のアニメーションに素材が無いときの代わり（左から順に探す） */
 export const ANIM_FALLBACK = {
@@ -48,9 +35,11 @@ export const ANIM_FALLBACK = {
 
 let manifest = { entries: {} };
 let enabled = true;
-const images = new Map(); // key -> { img, state: 'loading'|'ok'|'error', cbs: [] }
+const images = new Map(); // key -> { img, state: 'loading'|'ok'|'error', entry }
 const scaled = new Map(); // key@size -> canvas
 const listeners = new Set();
+let canvasBytes = 0;
+const CANVAS_BUDGET = 48 * 1024 * 1024; // 縮小キャッシュの上限（端末メモリ保護）
 
 /** 起動時に 1 回読み込む。失敗しても（ファイルがなくても）空のマニフェストで続行。 */
 export async function loadAssetManifest(url = 'assets/manifest.json') {
@@ -64,13 +53,13 @@ export async function loadAssetManifest(url = 'assets/manifest.json') {
   return manifest;
 }
 /** テスト・設定用：素材の使用を切り替える */
-export function setAssetsEnabled(v) { enabled = !!v; scaled.clear(); listeners.forEach((f) => f()); }
+export function setAssetsEnabled(v) { enabled = !!v; clearScaled(); listeners.forEach((f) => f()); }
 export function assetsEnabled() { return enabled; }
 /** 素材の読み込み完了時に呼ばれる（キャッシュ再生成用） */
 export function onAssetsChanged(fn) { listeners.add(fn); return () => listeners.delete(fn); }
 
 export function assetEntry(cat, id) {
-  if (!enabled || !id) return null;
+  if (!enabled || id === null || id === undefined || id === '') return null;
   return manifest.entries[cat + '/' + id] || null;
 }
 export function hasAsset(cat, id) { return !!assetEntry(cat, id); }
@@ -78,11 +67,20 @@ export function assetURL(cat, id) {
   const e = assetEntry(cat, id);
   return e ? 'assets/' + e.f : null;
 }
+/** CSS の url() 用（スタイルシート基準で解決されないよう、ページ基準の絶対 URL にする） */
+export function assetCssUrl(cat, id) {
+  const u = assetURL(cat, id);
+  if (!u) return null;
+  const base = typeof document !== 'undefined' ? document.baseURI : 'http://localhost/';
+  return 'url("' + new URL(u, base).href + '")';
+}
 export function assetCount(cat) {
   let n = 0;
   for (const k in manifest.entries) if (!cat || k.startsWith(cat + '/')) n++;
   return n;
 }
+/** 読み込み済みの画像の数（設定画面・テスト用） */
+export function loadedAssetCount() { let n = 0; images.forEach((r) => { if (r.state === 'ok') n++; }); return n; }
 
 /**
  * 読み込み済みの <img> を返す。未読み込みなら読み込みを開始して null。
@@ -118,9 +116,49 @@ export function preloadAssets(list, timeout = 2500) {
   return Promise.race([Promise.all(ps), new Promise((r) => setTimeout(r, timeout))]);
 }
 
+function clearScaled() { scaled.clear(); canvasBytes = 0; }
+function remember(key, c) {
+  scaled.set(key, c);
+  canvasBytes += c.width * c.height * 4;
+  while ((scaled.size > 900 || canvasBytes > CANVAS_BUDGET) && scaled.size > 1) {
+    const k = scaled.keys().next().value;
+    const old = scaled.get(k);
+    canvasBytes -= old.width * old.height * 4;
+    scaled.delete(k);
+  }
+}
+function newCanvas(w, h) { const c = document.createElement('canvas'); c.width = Math.max(1, w); c.height = Math.max(1, h); return c; }
+
 /**
- * 指定の高さ（px）に縮小したキャンバスを返す（毎フレームの大きな画像の縮小描画を避ける）。
- * frame / frames を指定すると横並びアニメーションの 1 コマを切り出す。
+ * 画像の 1 コマを指定サイズへ拡縮したキャンバス。
+ *   ドット絵（px）は「拡大＝最近傍（ぼかさない）」「縮小＝半分ずつ段階的に高品質縮小」で、
+ *   元画像のドットを潰したり滲ませたりしないようにする。毎フレームの大きな画像の拡縮描画も避けられる。
+ */
+function scaleFrame(img, sx, sy, sw, sh, w, h, pixel) {
+  if (pixel && w >= sw) {
+    const c = newCanvas(w, h), g = c.getContext('2d');
+    g.imageSmoothingEnabled = false;
+    g.drawImage(img, sx, sy, sw, sh, 0, 0, w, h);
+    return c;
+  }
+  // 段階縮小（1 回で 1/2 未満にしない）
+  let src = img, cx = sx, cy = sy, cw = sw, ch = sh;
+  while (cw / 2 >= w * 1.02 && ch / 2 >= h * 1.02) {
+    const nw = Math.round(cw / 2), nh = Math.round(ch / 2);
+    const t = newCanvas(nw, nh), tg = t.getContext('2d');
+    tg.imageSmoothingEnabled = true; tg.imageSmoothingQuality = 'high';
+    tg.drawImage(src, cx, cy, cw, ch, 0, 0, nw, nh);
+    src = t; cx = 0; cy = 0; cw = nw; ch = nh;
+  }
+  const c = newCanvas(w, h), g = c.getContext('2d');
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+  g.drawImage(src, cx, cy, cw, ch, 0, 0, w, h);
+  return c;
+}
+
+/**
+ * 指定の高さ（px）に拡縮したキャンバスを返す。
+ * frame を指定すると横並びアニメーションの 1 コマを切り出す。
  */
 export function assetCanvas(cat, id, targetH, frame = 0) {
   const img = assetImage(cat, id);
@@ -133,40 +171,85 @@ export function assetCanvas(cat, id, targetH, frame = 0) {
   if (c) return c;
   const fw = img.naturalWidth / frames, fh = img.naturalHeight;
   const w = Math.max(1, Math.round(fw * h / fh));
-  c = document.createElement('canvas');
-  c.width = w; c.height = h;
-  const g = c.getContext('2d');
-  g.imageSmoothingEnabled = true;
-  g.imageSmoothingQuality = 'high';
-  g.drawImage(img, fw * (frame % frames), 0, fw, fh, 0, 0, w, h);
-  scaled.set(key, c);
-  if (scaled.size > 600) scaled.delete(scaled.keys().next().value);
+  c = scaleFrame(img, fw * (frame % frames), 0, fw, fh, w, h, !!e.px);
+  remember(key, c);
   return c;
 }
 export function assetFrames(cat, id) { const e = assetEntry(cat, id); return e ? e.frames || 1 : 0; }
+/** 画像の縦横比（幅 / 高さ、1 コマ分）。未登録は 0 */
+export function assetAspect(cat, id) { const e = assetEntry(cat, id); return e ? (e.w / (e.frames || 1)) / e.h : 0; }
 
 /** キャラクターのアニメーション素材（{charId}_{anim}）があればそのコマ数 */
-export function charAnimFrames(charId, anim) { return assetFrames('anim', charId + '_' + anim); }
+export function charAnimFrames(charId, anim) { return assetFrames('banim', charId + '_' + anim); }
 
 /**
  * 戦闘用：素材をスプライト（{ c, w, h, ax, ay }。renderer.drawSprite で描ける形）として返す。
- *   worldH … ワールド座標での高さ。scale … 画面の拡大率（sprites.js と同じ値）
+ *   worldH … ワールド座標での高さ。scale … 画面の拡大率
  *   anchorY … 足元の位置（0 = 上端、1 = 下端）。未読み込み・未登録なら null。
  */
-const spriteRecs = new Map();
+const spriteRecs = new WeakMap();
 export function assetSprite(cat, id, worldH, scale, frame = 0, anchorY = 1) {
-  const c = assetCanvas(cat, id, worldH * scale, frame);
+  // 拡縮後のピクセル数を 2px 単位に丸めてキャッシュの種類を抑える
+  const px = Math.max(4, Math.round(worldH * scale / 2) * 2);
+  const c = assetCanvas(cat, id, px, frame);
   if (!c) return null;
   let sp = spriteRecs.get(c);
   if (!sp) {
-    const w = c.width / scale, h = c.height / scale;
+    const k = worldH / c.height;
+    const w = c.width * k, h = worldH;
     sp = { c, w, h, ax: w / 2, ay: h * anchorY };
     spriteRecs.set(c, sp);
-    if (spriteRecs.size > 600) spriteRecs.delete(spriteRecs.keys().next().value);
   }
   return sp;
 }
-/** キャラクターの戦闘用素材：アニメーション → 単体スプライトの順に探す。[sprite, key] か null */
+/** 長辺を worldSize に合わせたスプライト（横長のコウモリ・竜なども同じ基準で大きさを揃える） */
+export function assetSpriteFit(cat, id, worldSize, scale, frame = 0, anchorY = 1) {
+  const ar = assetAspect(cat, id);
+  if (!ar) return null;
+  return assetSprite(cat, id, ar > 1 ? worldSize / ar : worldSize, scale, frame, anchorY);
+}
+
+/** 色を重ねた版（被弾の白フラッシュ・激昂の赤など）。元スプライトごとにキャッシュ */
+const tintRecs = new WeakMap();
+export function tintedSprite(sp, color, alpha) {
+  let m = tintRecs.get(sp.c);
+  if (!m) { m = new Map(); tintRecs.set(sp.c, m); }
+  const k = color + alpha;
+  let t = m.get(k);
+  if (t) return t;
+  const c = newCanvas(sp.c.width, sp.c.height), g = c.getContext('2d');
+  g.drawImage(sp.c, 0, 0);
+  g.globalCompositeOperation = 'source-atop';
+  g.globalAlpha = alpha; g.fillStyle = color; g.fillRect(0, 0, c.width, c.height);
+  t = { c, w: sp.w, h: sp.h, ax: sp.ax, ay: sp.ay };
+  m.set(k, t);
+  return t;
+}
+/**
+ * 縁取り版（1 デバイスピクセルの暗い輪郭を付ける）。にぎやかな地面の上でもキャラ・敵が埋もれないようにする。
+ *   画像そのものは描き変えず、外側に輪郭を足すだけ。拡縮済みキャンバスごとに 1 回だけ作る。
+ */
+const outlineRecs = new WeakMap();
+export function outlinedSprite(sp, color = 'rgba(10,6,20,0.9)') {
+  let o = outlineRecs.get(sp.c);
+  if (o) return o;
+  const W = sp.c.width, H = sp.c.height;
+  const c = newCanvas(W + 2, H + 2), g = c.getContext('2d');
+  const sil = tintedSprite(sp, color, 1).c;
+  for (const [dx, dy] of [[0, 1], [2, 1], [1, 0], [1, 2]]) g.drawImage(sil, dx, dy);
+  g.drawImage(sp.c, 1, 1);
+  const k = sp.w / W;
+  o = { c, w: sp.w + 2 * k, h: sp.h + 2 * k, ax: sp.ax + k, ay: sp.ay + k };
+  outlineRecs.set(sp.c, o);
+  return o;
+}
+/** 影絵（足元の影・残像用の単色シルエット） */
+export function silhouetteOf(sp, color) { return tintedSprite(sp, color, 1); }
+
+/**
+ * キャラクターの戦闘用素材：正式アニメーション（banim）→ 戦闘用 1 枚絵（bchar）の順に探す。
+ *   [sprite, key, formal]（formal＝正式アニメーションのコマ）か null
+ */
 export function heroAssetSprite(charId, anim, frame, worldH, scale, time) {
   if (!enabled) return null;
   for (const a of ANIM_FALLBACK[anim] || [anim]) {
@@ -174,9 +257,9 @@ export function heroAssetSprite(charId, anim, frame, worldH, scale, time) {
     if (!n) continue;
     const loop = a === 'idle' || a === 'walk' || a === 'run' || a === 'victory';
     const f = loop ? Math.floor(time * (a === 'idle' ? 6 : 12)) % n : Math.min(n - 1, Math.floor(frame * n / 3));
-    const sp = assetSprite('anim', charId + '_' + a, worldH, scale, f, 1);
-    return sp ? [sp, 'anim/' + charId + '_' + a + '#' + f] : null;
+    const sp = assetSprite('banim', charId + '_' + a, worldH, scale, f, 1);
+    return sp ? [sp, 'banim/' + charId + '_' + a + '#' + f, true] : null;
   }
-  const sp = assetSprite('sprite', charId, worldH, scale, frame % Math.max(1, assetFrames('sprite', charId)), 1);
-  return sp ? [sp, 'sprite/' + charId] : null;
+  const sp = assetSprite('bchar', charId, worldH, scale, 0, 1);
+  return sp ? [sp, 'bchar/' + charId, false] : null;
 }

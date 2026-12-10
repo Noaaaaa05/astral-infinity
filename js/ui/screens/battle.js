@@ -16,8 +16,11 @@ import { isUnlocked } from '../../data/unlocks.js';
 import { computeStats } from '../../systems/stats.js';
 import { applyBattleResult } from '../../systems/rewards.js';
 import { skillIconURL, icon } from '../../render/icons.js';
-import { charPortrait } from '../components.js';
-import { preloadAssets, ANIMS } from '../../render/assets.js';
+import { preloadAssets, assetURL, assetCssUrl, ANIMS } from '../../render/assets.js';
+import { ENEMIES } from '../../data/enemies.js';
+import { fieldArtOf, fieldPropNames } from '../../data/worldArt.js';
+import { charPortrait, equipIconSrc } from '../components.js';
+import { EQUIP_BY_ID } from '../../data/equipment.js';
 import { ELEMENTS } from '../../data/elements.js';
 
 let ctx = null; // 実行中の戦闘コンテキスト
@@ -45,23 +48,44 @@ function startBattle(app, params) {
   const wUid = st.equipment.equipped.weapon;
   const wItem = wUid ? st.equipment.items.find((i) => i.uid === wUid) : null;
   b.visualWeaponId = wItem ? wItem.baseId : null;
-  preloadBattleAssets(stage, charId);
+  preloadBattleAssets(stage, charId, charDef);
   st.battle.active = { battleId: b.battleId, stageId: stage.id, at: Date.now() };
   app.save(true);
   return b;
 }
 
-/** このステージで使う画像素材（登録されているものだけ）を先に読み込んでおく。表示の途中で画像が現れるのを防ぐ */
-function preloadBattleAssets(stage, charId) {
-  const list = [['sprite', charId]];
-  for (const a of ANIMS) list.push(['anim', charId + '_' + a]);
+/**
+ * このステージで使う画像素材（登録されているものだけ）を先に読み込んでおく。表示の途中で画像が現れるのを防ぐ。
+ *   読み込むのはこのステージのキャラ・敵（分裂・召喚・宝ゴブリンを含む）・ボス・地面・配置物・よく使うエフェクトだけ。
+ */
+const BOSS_SUMMONS = { kingSlime: ['minislime'], wolfKing: ['wolf'], witch: ['thornbat'], treeKing: ['treant'], mimic: [] };
+const COMMON_FX = ['slash', 'sweep', 'giant_slash', 'combo_slash', 'dark_slash', 'vacuum_slash', 'thrust', 'hit', 'critical_hit', 'heavy_hit', 'enemy_defeat', 'item_drop',
+  'level_up', 'shield', 'invincible_shield', 'fireball', 'light_ball', 'holy_burst', 'fire_burst', 'impact', 'dodge_afterimage', 'awaken_aura'];
+const SKILL_FX = {
+  bolt: ['fireball', 'fire_burst'], lightning: ['lightning', 'lightning_ball'], meteor: ['meteor', 'fire_burst'], frost: ['ice_spear', 'ice_burst'],
+  gravity: ['black_hole', 'gravity_field'], skull: ['poison_ball', 'poison_mist'], starfall: ['light_ball', 'holy_burst', 'supernova'],
+  firetrail: ['fire_burst'], orbit: ['light_ball'], quake: ['lightning_ball'], spear: ['thrust'],
+};
+function preloadBattleAssets(stage, charId, charDef) {
+  const list = [['bchar', charId]];
+  for (const a of ANIMS) list.push(['banim', charId + '_' + a]);
   const enemies = new Set();
   for (const w of stage.waves || []) for (const k in w.pool || {}) enemies.add(k);
   for (const e of stage.events || []) if (e.enemy) enemies.add(e.enemy);
-  for (const k of enemies) list.push(['monster', k]);
-  if (stage.objective && stage.objective.boss) list.push(['boss', stage.objective.boss]);
-  for (const e of stage.events || []) if (e.boss) list.push(['boss', e.boss]);
-  preloadAssets(list);
+  if ((stage.events || []).some((e) => e.type === 'treasure') || (stage.gimmicks || []).includes('treasure')) enemies.add('goldgob');
+  const bosses = [];
+  if (stage.objective && stage.objective.boss) bosses.push(stage.objective.boss);
+  for (const e of stage.events || []) if (e.boss) bosses.push(e.boss);
+  for (const id of bosses) { list.push(['bboss', id]); list.push(['iboss', id]); for (const m of BOSS_SUMMONS[id] || []) enemies.add(m); }
+  for (const k of [...enemies]) if (ENEMIES[k] && ENEMIES[k].split) enemies.add(ENEMIES[k].split);
+  for (const k of enemies) list.push(['bmon', k]);
+  const art = fieldArtOf(stage);
+  list.push(['ground', art.world]);
+  for (const n of fieldPropNames(art)) list.push(['prop', n]);
+  for (const n of ['chest', 'rare_chest', 'mythic_chest', 'poison_pool']) list.push(['prop', n]);
+  for (const n of COMMON_FX) list.push(['fx', n]);
+  for (const n of SKILL_FX[charDef && charDef.weapon] || []) list.push(['fx', n]);
+  return preloadAssets(list);
 }
 
 // ------------------------------------------------------------
@@ -77,10 +101,17 @@ function buildHud(app, b) {
   const objTxt = h('div.hud-obj'), objFill = h('div.hud-obj-fill');
   const pauseBtn = h('button.hud-pause', { type: 'button', html: icon('pause'), 'aria-label': '一時停止' });
   const skills = h('div.hud-skills');
+  // 装備中の武器（提供素材の武器画像。キャラの画像に武器が描かれているので、戦闘中は手元に重ねず HUD に表示）
+  const wUid = st.equipment.equipped.weapon;
+  const wItem = wUid ? st.equipment.items.find((i) => i.uid === wUid) : null;
+  const wBase = wItem ? EQUIP_BY_ID[wItem.baseId] : null;
+  const wSrc = wBase ? assetURL('bweapon', wBase.id) || equipIconSrc(wBase, 40) : null;
+  const weaponSlot = wBase ? h('div.hud-weapon.rarb-' + wBase.rarity, { title: wBase.name }, [h('img', { src: wSrc, alt: wBase.name, draggable: 'false', class: assetURL('bweapon', wBase.id) ? 'px' : '' })]) : null;
   const bossBar = h('div.hud-boss', [h('div.hud-boss-name'), h('div.hud-boss-bar', [h('div.hud-boss-fill'), h('div.hud-boss-lag')])]);
   const top = h('div.hud-top', [
     h('div.hud-xp', [xpFill, lvTxt]),
     h('div.hud-row', [
+      weaponSlot,
       h('div.hud-hp', [hpFill, hpTxt]),
       h('div.hud-stats', [timeTxt, killTxt]),
       pauseBtn,
@@ -218,8 +249,16 @@ class BattleCtx {
     this.ui.dashBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); audio.unlock(); this.dash(); });
     this.ui.ultBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); audio.unlock(); this.ult(); });
     this.updateSkills();
-    // 開始演出
+    // 開始演出（ワールドの背景イラストを一瞬見せてから戦場へ）
     const st = this.app.state;
+    const sel = assetCssUrl('worldsel', fieldArtOf(this.stage).world);
+    if (sel) {
+      const cur = h('div.stage-curtain', { style: { '--wbg': sel } }, [
+        h('div.stc-num', this.stage.hidden ? '隠しステージ' : 'STAGE ' + this.stage.num), h('div.stc-name', this.stage.name),
+      ]);
+      this.ui.hud.appendChild(cur);
+      setTimeout(() => cur.remove(), 1500);
+    }
     const intro = h('div.stage-intro', [
       h('div.sti-num', this.stage.hidden ? '隠しステージ' : 'STAGE ' + this.stage.num),
       h('div.sti-name', this.stage.name),
@@ -290,6 +329,7 @@ class BattleCtx {
     const b = this.b, R = this.renderer;
     const evs = b.drainEvents();
     for (const e of evs) {
+      R.onEvent(e, b);
       switch (e.type) {
         case 'sfx': audio.sfx(e.name); break;
         case 'shake': R.shake = Math.max(R.shake, e.amt); break;
@@ -407,8 +447,11 @@ class BattleCtx {
     audio.sfx('warning');
     setTimeout(() => audio.sfx('warning'), 700);
     const def = BOSSES[bossId];
+    const art = assetURL('iboss', bossId);
     const el = h('div.boss-warn' + (hidden ? '.hidden' : ''), [
-      h('div.bw-stripe.t'), h('div.bw-text', 'WARNING'),
+      h('div.bw-stripe.t'),
+      art ? h('div.bw-art', [h('img', { src: art, alt: '', decoding: 'async' })]) : null,
+      h('div.bw-text', 'WARNING'),
       h('div.bw-name', def ? (hidden ? '隠しボス出現：' : '') + def.title + ' ' + def.name : ''),
       h('div.bw-stripe.b'),
     ]);
