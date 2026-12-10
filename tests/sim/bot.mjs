@@ -50,7 +50,7 @@ export function botChoose(b) {
   const cs = b.choices;
   let idx = 0, bestScore = -1;
   cs.forEach((c, i) => {
-    let s = Math.random();
+    let s = b.rng();
     if (c.type === 'weapon' && !c.isNew) s += 3;
     if (c.type === 'weapon' && c.isNew && b.weapons.length < 4) s += 2;
     if (c.type === 'passive' && ['might', 'haste', 'area', 'amount', 'vitality'].includes(c.id)) s += 1.5;

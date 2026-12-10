@@ -253,6 +253,7 @@ class BattleCtx {
     this.fpsT += dt; this.fpsN++;
     if (this.fpsT >= 1) { this.fps = this.fpsN / this.fpsT; this.fpsT = 0; this.fpsN = 0; }
     const b = this.b;
+    const t0 = performance.now();
     const inp = this.readInput();
     b.setInput(inp.x, inp.y);
     // 長いフレームは分割して更新（安定性）
@@ -261,6 +262,8 @@ class BattleCtx {
     this.handleEvents();
     this.renderer.render(b, dt);
     this.updateHud();
+    // 1フレームあたりの処理時間（指数移動平均・一時停止メニューとテストで表示）
+    this.frameMs = this.frameMs === undefined ? performance.now() - t0 : this.frameMs * 0.95 + (performance.now() - t0) * 0.05;
   }
 
   handleEvents() {
@@ -529,7 +532,7 @@ class BattleCtx {
     });
     wrap.append(
       h('div.pause-title', '一時停止'),
-      h('div.pause-info', [h('div', this.stage.hidden ? '隠しステージ' : 'ステージ ' + this.stage.num + '：' + this.stage.name), h('div', '経過 ' + fmtTime(b.t) + ' / 撃破 ' + b.kills + ' / Lv' + b.level), h('div.fps', 'FPS ' + Math.round(this.fps) + ' / 敵 ' + b.enemies.length)]),
+      h('div.pause-info', [h('div', this.stage.hidden ? '隠しステージ' : 'ステージ ' + this.stage.num + '：' + this.stage.name), h('div', '経過 ' + fmtTime(b.t) + ' / 撃破 ' + b.kills + ' / Lv' + b.level), h('div.fps', 'FPS ' + Math.round(this.fps) + ' / 処理 ' + (this.frameMs || 0).toFixed(1) + 'ms / 敵 ' + b.enemies.length)]),
       sk,
       h('div.pause-toggles', [vol, toggle('ダメージ表示', 'dmgNumbers', 'ON', 'OFF'), toggle('画面揺れ', 'shake', 'ON', 'OFF')]),
       h('div.pause-btns', [retreat, resume]),

@@ -174,7 +174,13 @@ export function computeStats(state, charId, opts = {}) {
 /** 戦闘力 */
 export function powerOf(s) {
   const off = (1 + Math.min(1, s.crit) * (s.critDmg - 1)) * (1 + s.dmg) * (1 + s.elemDmg * 0.5) / (1 - s.haste * 0.8);
-  return s.atk.mul(off * 8 * (1 + s.amount * 0.12 + s.area * 0.3)).add(s.hp.mul(0.5)).add(s.def.mul(3)).floor();
+  // 補助能力（ボス特効・持続・召喚・連鎖など）は攻撃寄与、吸血・回復・軽減は耐久寄与として小さく加味する
+  const util = 1 + (s.bossDmg || 0) * 0.3 + (s.duration || 0) * 0.15 + (s.projSpeed || 0) * 0.05 + (s.superCrit || 0) * 2 + (s.godCrit || 0) * 5
+    + (s.ultCharge || 0) * 0.1 + (s.summonDmg || 0) * 0.05 + (s.summons || 0) * 0.08 + (s.chain || 0) * 0.05 + (s.pierce || 0) * 0.04
+    + (s.freezeChance || 0) * 0.3 + (s.xpMul || 0) * 0.08 + (s.luck || 0) * 0.08 + (s.magnet || 0) * 0.03 + (s.goldMul || 0) * 0.02 + (s.diamondMul || 0) * 0.02;
+  const surv = 1 + (s.armor || 0) * 0.6 + (s.lifesteal || 0) * 3 + (s.regen || 0) * 20 + ((s.dashCharges || 1) - 1) * 0.05 + (s.dashCd || 0) * 0.1;
+  const mobility = 1 + Math.max(0, (s.move || 1) - 1) * 0.5;
+  return s.atk.mul(off * 8 * (1 + s.amount * 0.12 + s.area * 0.3) * util).add(s.hp.mul(0.5 * surv)).add(s.def.mul(3 * surv)).mul(mobility).floor();
 }
 
 export function charPower(state, charId) { return powerOf(computeStats(state, charId)); }

@@ -5,8 +5,9 @@
   "type": "module",
   "description": "ASTRAL INFINITY ― 神域の覚醒 ― : Survivor ARPG × Roguelite × Gacha × Infinite growth (browser game)",
   "scripts": {
-    "test": "node --test tests/unit/",
+    "test": "node --test \"tests/unit/*.test.mjs\"",
     "serve": "python3 -m http.server 8080",
-    "e2e": "node tests/e2e/run.mjs"
+    "e2e": "node tests/e2e/run.mjs",
+    "sim": "node tests/sim/progression.mjs 1 && node tests/sim/progression.mjs 2 --nogacha"
   }
 }

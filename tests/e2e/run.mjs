@@ -1,0 +1,441 @@
+// =============================================================
+// E2E テスト（Playwright / Chromium）
+//   npm run e2e            … 全テスト
+//   SHOTS=1 npm run e2e    … スクリーンショットを tests/e2e/out/ に保存
+// 静的サーバーを内蔵しているので、事前にサーバーを起動する必要はない。
+// =============================================================
+import { createRequire } from 'node:module';
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const require = createRequire(import.meta.url);
+const { chromium, devices } = require('playwright');
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const OUT = path.join(ROOT, 'tests/e2e/out');
+const SHOTS = !!process.env.SHOTS;
+if (SHOTS) fs.mkdirSync(OUT, { recursive: true });
+
+// ---------- 静的サーバー ----------
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.json': 'application/json' };
+function serve() {
+  return new Promise((res) => {
+    const srv = http.createServer((req, rsp) => {
+      let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+      if (p.endsWith('/')) p += 'index.html';
+      const f = path.join(ROOT, p);
+      if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { rsp.writeHead(404); rsp.end('not found'); return; }
+      rsp.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream', 'Cache-Control': 'no-store' });
+      fs.createReadStream(f).pipe(rsp);
+    });
+    srv.listen(0, '127.0.0.1', () => res(srv));
+  });
+}
+
+// ---------- ミニテストランナー ----------
+const results = [];
+let current = '';
+function check(cond, msg) {
+  results.push({ ok: !!cond, name: current + ' › ' + msg });
+  console.log((cond ? '  ✔ ' : '  ✖ ') + msg);
+}
+function info(msg) { console.log('  ℹ ' + msg); }
+async function section(name, fn) {
+  current = name;
+  console.log('\n■ ' + name);
+  try { await fn(); } catch (e) { results.push({ ok: false, name: name + ' › 例外: ' + e.message }); console.log('  ✖ 例外: ' + e.stack); }
+}
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function newPage(browser, base, device, opts = {}) {
+  const ctx = await browser.newContext(Object.assign({}, device, { deviceScaleFactor: 1 }, opts));
+  const page = await ctx.newPage();
+  page.errors = [];
+  page.on('console', (m) => { if (m.type() === 'error') page.errors.push('console: ' + m.text()); });
+  page.on('pageerror', (e) => page.errors.push('pageerror: ' + e.message));
+  await page.goto(base + '/index.html');
+  await page.waitForFunction(() => window.__app && window.__app.curName === 'title', null, { timeout: 15000 });
+  return { ctx, page };
+}
+/** タイトル → ホーム（ログボを受け取る） */
+async function enterHome(page) {
+  const vp = page.viewportSize();
+  await page.mouse.click(vp.width / 2, vp.height * 0.45);
+  await page.waitForFunction(() => window.__app.curName === 'home');
+  await wait(500);
+  const claim = await page.$('.modal-buttons .btn.gold');
+  if (claim) { await claim.click(); await wait(300); }
+  await page.evaluate(() => document.querySelectorAll('.toast').forEach((t) => t.remove()));
+}
+const go = (page, name, params) => page.evaluate(([n, p]) => window.__app.go(n, p || {}), [name, params]);
+const st = (page, fn) => page.evaluate(fn);
+async function shot(page, name) { if (SHOTS) await page.screenshot({ path: path.join(OUT, name + '.png') }); }
+
+/** 画面内に収まっているか（横スクロール・はみ出し） */
+async function layoutProblems(page) {
+  return page.evaluate(() => {
+    const W = window.innerWidth, H = window.innerHeight, out = [];
+    if (document.documentElement.scrollWidth > W + 1) out.push('document scrollWidth ' + document.documentElement.scrollWidth + ' > ' + W);
+    for (const sel of ['#header', '#nav']) {
+      const el = document.querySelector(sel);
+      if (!el || getComputedStyle(el).display === 'none') continue;
+      const r = el.getBoundingClientRect();
+      if (r.left < -1 || r.right > W + 1 || r.top < -1 || r.bottom > H + 1) out.push(sel + ' out of viewport');
+    }
+    // 画面内の要素が横にはみ出していないか（スクロール領域内は除く）
+    const scr = document.querySelector('#screen');
+    if (scr) for (const el of scr.querySelectorAll('button, .panel, .btn, h2, .tabs')) {
+      const r = el.getBoundingClientRect();
+      if (r.width === 0) continue;
+      let p = el.parentElement, inScroller = false;
+      while (p && p !== scr) { const cs = getComputedStyle(p); if (cs.overflowX === 'auto' || cs.overflowX === 'scroll') { inScroller = true; break; } p = p.parentElement; }
+      if (!inScroller && (r.left < -2 || r.right > W + 2)) { out.push('overflow: ' + el.className + ' [' + Math.round(r.left) + ',' + Math.round(r.right) + ']'); if (out.length > 6) break; }
+    }
+    // ホーム：キャラ情報と出撃ボタンが重ならない
+    const plate = document.querySelector('.hero-plate'), sortie = document.querySelector('.home-sortie');
+    if (plate && sortie && plate.getBoundingClientRect().bottom > sortie.getBoundingClientRect().top + 1) out.push('home: hero-plate overlaps sortie');
+    return out;
+  });
+}
+
+/** CDP でタッチ操作（ドラッグ） */
+async function touchDrag(page, pts, stepMs = 30) {
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: pts[0][0], y: pts[0][1] }] });
+  for (let i = 1; i < pts.length; i++) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: pts[i][0], y: pts[i][1] }] }); await wait(stepMs); }
+  return async () => { await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await cdp.detach(); };
+}
+async function tap(page, sel) {
+  const box = await (await page.$(sel)).boundingBox();
+  const cdp = await page.context().newCDPSession(page);
+  const x = box.x + box.width / 2, y = box.y + box.height / 2;
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+  await wait(40);
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await cdp.detach();
+}
+
+// =============================================================
+const srv = await serve();
+const BASE = 'http://127.0.0.1:' + srv.address().port;
+const browser = await chromium.launch();
+const iphone = devices['iPhone 13'];
+let allErrors = [];
+
+await section('起動・タイトル・ホーム', async () => {
+  const { ctx, page } = await newPage(browser, BASE, iphone);
+  check(await page.$('#boot') === null, '起動画面が消える');
+  await shot(page, '01-title');
+  const d0 = await st(page, () => window.__app.state.currencies.diamond);
+  await enterHome(page);
+  const d1 = await st(page, () => window.__app.state.currencies.diamond);
+  check(d1 > d0, `ログインボーナスでダイヤ増加 (${d0} → ${d1})`);
+  check(await st(page, () => window.__app.state.login.pendingClaim) === false, 'ログボは受け取り済み');
+  await shot(page, '02-home');
+  check(await st(page, () => document.querySelector('.sortie-main') !== null), '出撃ボタンが表示される');
+  allErrors = allErrors.concat(page.errors);
+  await ctx.close();
+});
+
+await section('レイアウト（各端末・全画面）', async () => {
+  const targets = [
+    ['iPhone SE', devices['iPhone SE']],
+    ['iPhone 13', iphone],
+    ['iPhone 14 Pro Max', devices['iPhone 14 Pro Max']],
+    ['Pixel 7', devices['Pixel 7']],
+    ['Galaxy S9+', devices['Galaxy S9+']],
+    ['iPad Mini', devices['iPad Mini']],
+    ['PC 1280x800', { viewport: { width: 1280, height: 800 } }],
+  ];
+  for (const [label, dev] of targets) {
+    const { ctx, page } = await newPage(browser, BASE, dev);
+    await enterHome(page);
+    await st(page, () => { const s = window.__app.state; s.progress.maxStage = 12; s.progress.lastStage = 13; for (let i = 1; i <= 12; i++) s.progress.cleared[i] = { clears: 1, bestTime: 100 }; s.progress.seenFeatures = { equipment: 1, gachaWeapon: 1, gachaArmor: 1, gacha10: 1 }; s.pendingUnlocks = []; });
+    const probs = [];
+    for (const scr of ['home', 'stages', 'chars', 'equip', 'gacha', 'missions', 'shop', 'codex', 'settings']) {
+      await go(page, scr); await wait(250);
+      const p = await layoutProblems(page);
+      if (p.length) probs.push(scr + ': ' + p.join(' / '));
+    }
+    check(probs.length === 0, `${label} (${dev.viewport.width}x${dev.viewport.height}) はみ出しなし` + (probs.length ? '\n      ' + probs.join('\n      ') : ''));
+    await go(page, 'home'); await wait(200);
+    await shot(page, '03-layout-' + label.replace(/\s+/g, '_'));
+    allErrors = allErrors.concat(page.errors);
+    await ctx.close();
+  }
+});
+
+await section('戦闘：タッチ操作・回避・必殺・レベルアップ・一時停止', async () => {
+  const { ctx, page } = await newPage(browser, BASE, iphone);
+  await enterHome(page);
+  await page.click('.sortie-main');
+  await page.waitForSelector('.tutorial .btn.gold', { timeout: 8000 }).catch(() => {});
+  const tut = await page.$('.tutorial .btn.gold');
+  check(!!tut, '初回チュートリアルが表示される');
+  await shot(page, '10-tutorial');
+  if (tut) await tap(page, '.tutorial .btn.gold');
+  await wait(400);
+  check(await st(page, () => window.__battle.b.paused === false), 'チュートリアルを閉じると開始');
+  // タッチでスティック操作：右へドラッグ
+  await st(page, () => { window.__battle.b.player.iframes = 999; });
+  const x0 = await st(page, () => window.__battle.b.player.x);
+  const end = await touchDrag(page, [[120, 600], [150, 600], [190, 600], [200, 600]]);
+  await wait(1200);
+  check(await st(page, () => !!document.querySelector('.stick.show')), 'ドラッグ中は仮想スティックを表示');
+  await shot(page, '11-battle-touch');
+  await end();
+  await wait(50);
+  check(await st(page, () => !document.querySelector('.stick.show')), '指を離すとスティックが消える');
+  const x1 = await st(page, () => window.__battle.b.player.x);
+  check(x1 - x0 > 80, `タッチドラッグで右へ移動 (Δx=${Math.round(x1 - x0)})`);
+  // 上方向
+  const y0 = await st(page, () => window.__battle.b.player.y);
+  const end2 = await touchDrag(page, [[200, 650], [200, 620], [200, 580]]);
+  await wait(800); await end2();
+  const y1 = await st(page, () => window.__battle.b.player.y);
+  check(y0 - y1 > 60, `上へ移動 (Δy=${Math.round(y1 - y0)})`);
+  // 指を離すと停止
+  const xa = await st(page, () => window.__battle.b.player.x); await wait(400);
+  const xb = await st(page, () => window.__battle.b.player.x);
+  check(Math.abs(xb - xa) < 5, '指を離すと停止');
+  // 回避
+  const dash0 = await st(page, () => window.__battle.b.dashes);
+  await tap(page, '.hud-dash'); await wait(200);
+  check(await st(page, () => window.__battle.b.dashes) === dash0 + 1, '回避ボタンでダッシュ');
+  // 必殺
+  await st(page, () => { window.__battle.b.player.ult = 100; });
+  await wait(100);
+  await tap(page, '.hud-ult'); await wait(300);
+  check(await st(page, () => window.__battle.b.ults) === 1, '必殺ボタンで必殺技発動');
+  check(await st(page, () => !!document.querySelector('.cutin')), '必殺技カットイン演出');
+  await shot(page, '12-ult');
+  await wait(1500);
+  // レベルアップ
+  const lv0 = await st(page, () => window.__battle.b.level);
+  await st(page, () => window.__battle.b.gainXp(window.__battle.b.xpNext / window.__battle.b.st.xpMul + 1));
+  await page.waitForSelector('.levelup .lu-card', { timeout: 3000 });
+  check((await page.$$('.levelup .lu-card')).length === 3, 'レベルアップで3択表示');
+  await shot(page, '13-levelup');
+  await tap(page, '.levelup .lu-card');
+  await wait(400);
+  check(await st(page, () => window.__battle.b.level) > lv0, 'レベルが上がる');
+  check(await page.$('.levelup') === null, '選択で閉じる');
+  // 一時停止
+  await tap(page, '.hud-pause'); await wait(200);
+  check(await st(page, () => window.__battle.b.paused), '一時停止');
+  const t0 = await st(page, () => window.__battle.b.t); await wait(500);
+  check(await st(page, () => window.__battle.b.t) === t0, '一時停止中は時間が進まない');
+  await shot(page, '14-pause');
+  await tap(page, '.pause .btn.gold'); await wait(300);
+  check(!(await st(page, () => window.__battle.b.paused)), '再開');
+  allErrors = allErrors.concat(page.errors);
+  await ctx.close();
+});
+
+await section('ステージクリア → 報酬 → 解放', async () => {
+  const { ctx, page } = await newPage(browser, BASE, iphone);
+  await enterHome(page);
+  await st(page, () => { window.__app.state.tutorial.battleHint = true; window.__app.state.progress.maxStage = 2; window.__app.state.progress.cleared = { 1: { clears: 1 }, 2: { clears: 1 } }; });
+  const d0 = await st(page, () => window.__app.state.currencies.diamond);
+  await go(page, 'battle', { stageId: 3 });
+  await page.waitForFunction(() => window.__battle && window.__battle.b);
+  await wait(800);
+  await st(page, () => { const b = window.__battle.b; b.player.iframes = 9999; window.__god = setInterval(() => { b.player.hp = b.player.maxHp; b.player.iframes = 9; }, 200); b.objective.count = 5; });
+  for (let i = 0; i < 80; i++) {
+    if (await st(page, () => window.__app.curName === 'result')) break;
+    const lu = await page.$('.levelup .lu-card'); if (lu) await lu.click();
+    const ch = await page.$('.chest .btn'); if (ch) await ch.click();
+    await wait(300);
+  }
+  check(await st(page, () => window.__app.curName === 'result'), 'リザルト画面へ遷移');
+  await wait(900);
+  await shot(page, '20-result');
+  const s = await st(page, () => ({ max: window.__app.state.progress.maxStage, dia: window.__app.state.currencies.diamond, pend: window.__app.state.pendingUnlocks, items: window.__app.state.equipment.items.length }));
+  check(s.max === 3, 'ステージ3クリアで最大ステージ更新');
+  check(s.dia >= d0 + 150, `初回クリア報酬ダイヤ (${d0} → ${s.dia})`);
+  check(s.items >= 2, '装備ドロップ・初回プレゼント獲得');
+  await page.waitForSelector('.unlock-pop, .modal', { timeout: 3000 }).catch(() => {});
+  const txt = await st(page, () => (document.querySelector('#overlay') || {}).innerText || '');
+  check(txt.includes('装備'), '装備システム解放の演出');
+  await shot(page, '21-unlock');
+  // リロードしても二重に受け取れない
+  await page.reload();
+  await page.waitForFunction(() => window.__app && window.__app.curName === 'title');
+  check(await st(page, () => window.__app.state.currencies.diamond) === s.dia, 'リロード後もダイヤ二重取得なし');
+  check(await st(page, () => window.__app.state.battle.active) === null, '中断戦闘は残らない');
+  allErrors = allErrors.concat(page.errors);
+  await ctx.close();
+});
+
+await section('敗北・撤退', async () => {
+  const { ctx, page } = await newPage(browser, BASE, iphone);
+  await enterHome(page);
+  await st(page, () => { window.__app.state.tutorial.battleHint = true; });
+  await go(page, 'battle', { stageId: 1 });
+  await page.waitForFunction(() => window.__battle && window.__battle.b); await wait(600);
+  await st(page, () => { const b = window.__battle.b; b.player.iframes = 0; b.player.hp = 1; b.hurtPlayer(9999, b.player.x + 1, b.player.y); });
+  await page.waitForFunction(() => window.__app.curName === 'result', null, { timeout: 8000 }).catch(() => {});
+  check(await st(page, () => window.__app.curName === 'result'), '敗北でリザルト');
+  check(await st(page, () => document.querySelector('#screen').innerText.includes('DEFEATED')), '敗北表示');
+  check(await st(page, () => window.__app.state.progress.maxStage) === 0, '敗北ではクリア扱いにならない');
+  await go(page, 'battle', { stageId: 1 });
+  await page.waitForFunction(() => window.__battle && window.__battle.b && !window.__battle.b.over); await wait(600);
+  await tap(page, '.hud-pause'); await wait(200);
+  await page.click('.pause .btn.danger'); await wait(200);
+  const ok = await page.$('.modal-buttons .btn.danger, .modal-buttons .btn.gold');
+  if (ok) await ok.click();
+  await page.waitForFunction(() => window.__app.curName === 'result', null, { timeout: 5000 }).catch(() => {});
+  check(await st(page, () => document.querySelector('#screen').innerText.includes('RETREAT')), '撤退でリザルト');
+  allErrors = allErrors.concat(page.errors);
+  await ctx.close();
+});
+
+await section('ガチャ：ダイヤ消費・10連解放・演出', async () => {
+  const { ctx, page } = await newPage(browser, BASE, iphone);
+  await enterHome(page);
+  await st(page, () => { window.__app.state.currencies.diamond = 10000; window.__app.state.settings.autoSkipGacha = false; });
+  await go(page, 'gacha'); await wait(300);
+  await shot(page, '30-gacha');
+  // 単発
+  await page.click('.btn.pull.single');
+  await wait(300);
+  check(await st(page, () => window.__app.state.currencies.diamond) === 9700, '単発で300消費（演出前に確定）');
+  check(await st(page, () => JSON.parse(localStorage.getItem('astral_infinity_save')).data.includes('"diamond":9700')), '演出前にセーブ済み');
+  await wait(1200); await shot(page, '31-gacha-charge');
+  await page.click('.gfx-skip'); await wait(400);
+  await page.waitForSelector('.gfx-result, .gfx-list', { timeout: 5000 }).catch(() => {});
+  check(!!(await page.$('.gfx-list')), 'スキップで結果一覧');
+  await page.evaluate(() => { const b = [...document.querySelectorAll('.gfx button')].find((x) => x.innerText.includes('閉じる')); if (b) b.click(); });
+  await wait(400);
+  // 10連（ロック中）
+  await page.click('.btn.pull.ten'); await wait(300);
+  check(await st(page, () => window.__app.state.currencies.diamond) === 9700, '10連はステージ10前はロック（消費なし）');
+  // 10連解放
+  await st(page, () => { window.__app.state.progress.maxStage = 10; window.__app.state.pendingUnlocks = []; window.__app.refresh(); });
+  await wait(300);
+  await page.click('.btn.pull.ten'); await wait(300);
+  check(await st(page, () => window.__app.state.currencies.diamond) === 6700, '10連で3000消費');
+  await wait(2600);
+  await shot(page, '32-gacha10');
+  await page.click('.gfx-skip'); await wait(500);
+  check((await page.$$('.gfx-row')).length === 10, '10件の結果');
+  await shot(page, '33-gacha10-result');
+  const hist = await st(page, () => window.__app.state.gacha.history.length);
+  check(hist === 2, '履歴に記録');
+  // ダイヤ不足
+  await page.evaluate(() => { const b = [...document.querySelectorAll('.gfx button')].find((x) => x.innerText.includes('閉じる')); if (b) b.click(); });
+  await wait(300);
+  await st(page, () => { window.__app.state.currencies.diamond = 100; window.__app.refresh(); });
+  await wait(200);
+  await page.click('.btn.pull.single'); await wait(300);
+  check(await st(page, () => window.__app.state.currencies.diamond) === 100, 'ダイヤ不足では消費されない');
+  check(await st(page, () => (document.querySelector('#overlay') || {}).innerText.includes('不足')), 'ダイヤ不足の案内');
+  await shot(page, '34-gacha-short');
+  allErrors = allErrors.concat(page.errors);
+  await ctx.close();
+});
+
+await section('セーブ：永続化・破損復旧・書き出し/読み込み', async () => {
+  const { ctx, page } = await newPage(browser, BASE, iphone);
+  await enterHome(page);
+  await st(page, () => { window.__app.state.currencies.diamond = 4242; window.__app.save(true); });
+  await page.reload(); await page.waitForFunction(() => window.__app && window.__app.curName === 'title');
+  check(await st(page, () => window.__app.state.currencies.diamond) === 4242, 'リロード後も保持');
+  // 2回保存してバックアップを作り、本体を破損させる
+  await st(page, () => { window.__app.save(true); window.__app.state.currencies.diamond = 5000; window.__app.save(true); });
+  // 書き込み途中でアプリが落ちた想定（終了時の自動セーブが走らないようにメモリ上の状態を外す）
+  await st(page, () => { window.__app.state = null; localStorage.setItem('astral_infinity_save', '{"broken'); });
+  await page.reload(); await page.waitForFunction(() => window.__app && window.__app.curName === 'title');
+  await wait(900);
+  const dia = await st(page, () => window.__app.state.currencies.diamond);
+  check(dia === 4242, `破損時にバックアップ（1つ前のセーブ）から復旧 (diamond=${dia})`);
+  check(await st(page, () => document.body.innerText.includes('バックアップから復元')), '復旧の通知');
+  // 書き出し → 初期化 → 読み込み
+  const text = await st(page, () => import('./js/core/storage.js').then((m) => m.exportSave(window.__app.state)));
+  check(text.startsWith('ASTRAL-INFINITY-SAVE:'), '書き出しテキスト');
+  await st(page, () => { window.__app.state = null; localStorage.clear(); });
+  await page.reload(); await page.waitForFunction(() => window.__app && window.__app.curName === 'title');
+  check(await st(page, () => window.__app.state.currencies.diamond) === 3000, '初期化で新規データ');
+  await enterHome(page);
+  await go(page, 'settings'); await wait(300);
+  await page.evaluate(() => { const b = [...document.querySelectorAll('#screen button')].find((x) => x.innerText.includes('読み込み')); b.click(); });
+  await wait(300);
+  await page.fill('.modal textarea', text);
+  await page.evaluate(() => { const b = [...document.querySelectorAll('.modal button')].find((x) => /読み込/.test(x.innerText)); b.click(); });
+  await wait(300);
+  const conf = await page.$('.modal-buttons .btn.danger, .modal-buttons .btn.gold'); if (conf) await conf.click();
+  await page.waitForFunction((d) => window.__app && window.__app.state && window.__app.state.currencies.diamond === d, dia, { timeout: 5000 }).catch(() => {});
+  check(await st(page, () => window.__app.state.currencies.diamond) === dia, '読み込みで復元');
+  allErrors = allErrors.concat(page.errors);
+  await ctx.close();
+});
+
+await section('パフォーマンス：大量の敵・長時間', async () => {
+  const { ctx, page } = await newPage(browser, BASE, iphone);
+  await enterHome(page);
+  await st(page, () => { window.__app.state.tutorial.battleHint = true; window.__app.state.progress.maxStage = 19; });
+  await go(page, 'battle', { stageId: 20 });
+  await page.waitForFunction(() => window.__battle && window.__battle.b); await wait(500);
+  await st(page, () => {
+    const c = window.__battle, b = c.b;
+    window.__god = setInterval(() => { b.player.iframes = 9; b.player.hp = b.player.maxHp; if (b.awaitingChoice) b.choose(0); if (b.chestOpen) { b.closeChest(); } document.querySelectorAll('.levelup, .chest').forEach((x) => x.remove()); }, 100);
+    for (let i = 0; i < 6; i++) b.gainXp(2000);
+    for (let i = 0; i < 300; i++) { const a = Math.random() * 6.28, d = 120 + Math.random() * 400; b.spawnEnemy(['slime', 'bat', 'goblin', 'skeleton', 'wisp'][i % 5] || 'slime', b.player.x + Math.cos(a) * d, b.player.y + Math.sin(a) * d, { force: true }); }
+  });
+  const mem0 = await st(page, () => (performance.memory ? performance.memory.usedJSHeapSize : 0));
+  const end = await touchDrag(page, [[150, 600], [220, 600]]);
+  await wait(6000);
+  const m = await st(page, () => ({ fps: window.__battle.fps, ms: window.__battle.frameMs, enemies: window.__battle.b.enemies.length, parts: window.__battle.b.parts.length }));
+  await shot(page, '40-many-enemies');
+  info(`敵 ${m.enemies} 体 / パーティクル ${m.parts} / FPS ${m.fps.toFixed(1)} / 1フレーム処理 ${m.ms.toFixed(2)}ms（ヘッドレス Chromium・GPU なし）`);
+  check(m.ms < 16, '大量の敵でも1フレームの処理が16ms未満');
+  check(m.enemies <= 260 + 100, '敵数が絶対上限以内');
+  // 長時間（実時間 25 秒 + 早送り）
+  await wait(19000);
+  await end();
+  const mem1 = await st(page, () => (performance.memory ? performance.memory.usedJSHeapSize : 0));
+  if (mem0) info(`JS ヒープ ${(mem0 / 1048576).toFixed(1)}MB → ${(mem1 / 1048576).toFixed(1)}MB`);
+  check(!mem0 || mem1 < mem0 * 2 + 30 * 1048576, 'メモリが大きく増え続けない');
+  const ms2 = await st(page, () => window.__battle.frameMs);
+  check(ms2 < 16, `長時間後も処理時間を維持 (${ms2.toFixed(2)}ms)`);
+  // 低画質設定
+  await st(page, () => { window.__app.state.settings.quality = 'low'; window.__app.state.settings.effects = 0.5; window.__battle.renderer.applySettings(window.__app.state.settings); window.__battle.renderer.resize(); });
+  await wait(3000);
+  info(`低画質：1フレーム処理 ${(await st(page, () => window.__battle.frameMs)).toFixed(2)}ms`);
+  allErrors = allErrors.concat(page.errors);
+  await ctx.close();
+});
+
+await section('PC：キーボード操作', async () => {
+  const { ctx, page } = await newPage(browser, BASE, { viewport: { width: 1280, height: 800 } });
+  await enterHome(page);
+  await st(page, () => { window.__app.state.tutorial.battleHint = true; });
+  await go(page, 'battle', { stageId: 1 });
+  await page.waitForFunction(() => window.__battle && window.__battle.b); await wait(600);
+  await st(page, () => { window.__battle.b.player.iframes = 999; });
+  const x0 = await st(page, () => window.__battle.b.player.x);
+  await page.keyboard.down('d'); await wait(800); await page.keyboard.up('d');
+  check((await st(page, () => window.__battle.b.player.x)) - x0 > 80, 'D キーで右移動');
+  const y0 = await st(page, () => window.__battle.b.player.y);
+  await page.keyboard.down('ArrowUp'); await wait(600); await page.keyboard.up('ArrowUp');
+  check(y0 - (await st(page, () => window.__battle.b.player.y)) > 60, '矢印キーで上移動');
+  await page.keyboard.press('Space'); await wait(100);
+  check(await st(page, () => window.__battle.b.dashes) === 1, 'Space で回避');
+  await page.keyboard.press('Escape'); await wait(100);
+  check(await st(page, () => window.__battle.b.paused), 'Esc で一時停止');
+  await shot(page, '50-pc');
+  allErrors = allErrors.concat(page.errors);
+  await ctx.close();
+});
+
+await section('JavaScript エラー', async () => {
+  check(allErrors.length === 0, 'コンソールエラー・未処理例外なし' + (allErrors.length ? '\n      ' + allErrors.slice(0, 10).join('\n      ') : ''));
+});
+
+await browser.close();
+srv.close();
+const fail = results.filter((r) => !r.ok);
+console.log(`\n結果: ${results.length - fail.length} / ${results.length} 成功`);
+if (fail.length) { console.log('失敗:\n' + fail.map((f) => '  - ' + f.name).join('\n')); process.exit(1); }

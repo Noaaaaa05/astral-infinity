@@ -158,8 +158,8 @@ export function stageScale(n) {
     gold: BigNum.fromNumber(1.14).pow(k),
   };
 }
-/** 推奨戦闘力 */
+/** 推奨戦闘力（進行シミュレーション tests/sim/progression.mjs の結果から較正） */
 export function recommendedPower(n) {
-  return BigNum.fromNumber(220).mul(BigNum.fromNumber(1.19).pow(Math.max(0, n - 1)));
+  return BigNum.fromNumber(260).mul(BigNum.fromNumber(1.225).pow(Math.max(0, n - 1))).floor();
 }
 export function worldOf(n) { return WORLDS.find((w) => n >= w.from && n <= w.to) || WORLDS[0]; }

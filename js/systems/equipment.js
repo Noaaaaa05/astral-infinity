@@ -19,6 +19,7 @@ function rollSub(stat, tier, rng) {
   return +(rng.range ? rng.range(s.min, s.max) : s.min + rng() * (s.max - s.min)) * subScale(tier);
 }
 
+let uidSeq = 0;
 /** 装備インスタンス生成 */
 export function createItem(baseId, rng = defaultRng, opts = {}) {
   const base = EQUIP_BY_ID[baseId];
@@ -35,7 +36,8 @@ export function createItem(baseId, rng = defaultRng, opts = {}) {
     subs.push({ stat: k, val: round4(rollSub(k, t, r)) });
   }
   const item = {
-    uid: 'e' + Date.now().toString(36) + Math.floor(r() * 1e9).toString(36),
+    // 時刻 + 連番 + 乱数（同一ミリ秒・固定シードでも重複しない）
+    uid: 'e' + Date.now().toString(36) + '_' + (uidSeq++).toString(36) + '_' + Math.floor(r() * 1e9).toString(36),
     baseId, lv: 0, subs,
     set: t >= 2 ? SET_IDS[Math.floor(r() * SET_IDS.length)] : null,
     unique: t >= 3 ? UNIQUE_IDS[Math.floor(r() * UNIQUE_IDS.length)] : null,
@@ -154,11 +156,13 @@ export function autoEquip(state, charId) {
     for (const s of SLOTS) {
       const cands = items.filter((i) => EQUIP_BY_ID[i.baseId].slot === s.id);
       if (!cands.length) continue;
-      let best = eq[s.id], bestP = null;
+      let best = eq[s.id], bestP = null, bestKey = -1;
       for (const c of [null].concat(cands)) {
         const trial = Object.assign({}, eq, { [s.id]: c ? c.uid : null });
         const p = powerOf(computeStats(state, charId, { equipped: trial }));
-        if (!bestP || p.gt(bestP)) { bestP = p; best = c ? c.uid : null; }
+        // 同戦闘力なら「装備あり > なし」「高レア > 低レア」「高強化 > 低強化」を優先
+        const key = c ? 1 + itemTier(c) * 1000 + (c.lv || 0) : 0;
+        if (!bestP || p.gt(bestP) || (p.eq(bestP) && key > bestKey)) { bestP = p; best = c ? c.uid : null; bestKey = key; }
       }
       eq[s.id] = best;
     }

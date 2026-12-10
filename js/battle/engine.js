@@ -179,7 +179,7 @@ export class Battle {
   setView(w, h) { this.view.w = w; this.view.h = h; }
   get viewR() { return Math.hypot(this.view.w, this.view.h) / 2; }
   setInput(x, y) { this.input.x = x; this.input.y = y; }
-  emit(type, data) { this.events.push(Object.assign({ type }, data)); }
+  emit(type, data) { this.events.push(Object.assign({}, data, { type })); }
   drainEvents() { const e = this.events; this.events = []; return e; }
   schedule(delay, fn) { this.sched.push({ t: this.t + delay, fn }); }
 
@@ -348,7 +348,7 @@ export class Battle {
     p.ult = 0;
     this.ults++;
     startUlt(this, this.charDef.ult);
-    this.emit('ult', { name: this.charDef.ult.name, type: this.charDef.ult.type });
+    this.emit('ult', { name: this.charDef.ult.name, ultType: this.charDef.ult.type });
     this.slowmo(0.35, 0.7);
     return true;
   }
@@ -517,6 +517,8 @@ export class Battle {
     const d = ENEMIES[type];
     if (!d) return null;
     if (this.enemies.length >= this.maxEnemies + 60 && !opts.elite && !opts.force) return null;
+    // 分裂・召喚（force）でも絶対上限は超えない（端末負荷の保護）
+    if (this.enemies.length >= this.maxEnemies + 100 && !opts.elite) return null;
     const e = this.enemyPool.pop() || {};
     const elite = !!opts.elite;
     const tHp = 1 + this.t / 150, tAtk = 1 + this.t / 400;
