@@ -14,6 +14,8 @@ import { charPower } from '../../systems/stats.js';
 import { hasFreeItem } from '../../systems/shop.js';
 import { charPortrait, rarityBadge, elemBadge, rewardChips } from '../components.js';
 import { icon } from '../../render/icons.js';
+import { assetCssUrl } from '../../render/assets.js';
+import { fieldArtOf } from '../../data/worldArt.js';
 
 function showLogin(app) {
   const st = app.state;
@@ -67,7 +69,9 @@ registerScreen('home', {
     const nextFeature = FEATURES.find((f) => f.stage > maxSt);
 
     const root = h('div.home');
-    root.appendChild(h('div.home-bg', [h('div.nebula'), h('div.stars'), h('div.home-ring')]));
+    // 背景：次に挑むステージのワールド選択背景（提供素材）を薄く敷く。無ければ星空のみ
+    const wbg = next ? assetCssUrl('worldsel', fieldArtOf(next).world) : '';
+    root.appendChild(h('div.home-bg' + (wbg ? '.has-art' : ''), { style: wbg ? { '--wbg': wbg } : {} }, [h('div.nebula'), h('div.stars'), h('div.home-ring')]));
     // 称号・進行
     root.appendChild(h('div.home-top', [
       h('div.home-title', st.titles.equipped ? '〈' + st.titles.equipped + '〉' : '〈駆け出しの冒険者〉'),

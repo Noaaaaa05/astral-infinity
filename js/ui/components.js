@@ -10,6 +10,8 @@ import { EQUIP_BY_ID, SLOT_BY_ID, SUBSTATS, UNIQUES, SETS, STAT_LABEL, MAIN_STAT
 import { heroArtURL } from '../render/charArt.js';
 import { equipArtURL } from '../render/equipArt.js';
 import { assetURL } from '../render/assets.js';
+import { enemyIconURL } from '../render/sprites.js';
+import { ENEMIES, BOSSES } from '../data/enemies.js';
 import { curIcon, CUR_NAME, icon } from '../render/icons.js';
 import { itemTier, maxEnhance } from '../systems/equipment.js';
 
@@ -28,23 +30,27 @@ const DPR = () => Math.min(2, Math.max(1, (typeof window !== 'undefined' && wind
 /**
  * キャラクターの肖像 <img>
  *   mode: full（全身イラスト）/ card（膝上）/ bust（胸から上）。未指定ならサイズで決める。
- *   画像素材（assets/characters/portraits・icons・cutins）があればそちらを使い、無ければ手続き描画。
+ *   提供素材の立ち絵（portrait/{キャラID}）があればそれを使い、bust では上半身を切り出す。
+ *   opts.asset で別の素材（cutin・chibi など）を優先できる。無ければ手続き描画。
  */
 export function charPortrait(id, size = 96, opts = {}) {
   const d = CHAR_BY_ID[id];
   const mode = opts.mode || (size <= 72 ? 'bust' : size <= 150 ? 'card' : 'full');
   let src = null, cls = 'img.portrait.pm-' + mode;
   if (opts.asset) src = assetURL(opts.asset, id);
-  if (!src && mode === 'full') src = assetURL('portrait', id);
-  if (!src && mode !== 'full') { src = assetURL('icon', id); if (!src) { src = assetURL('portrait', id); if (src) cls += '.asset-crop'; } }
+  if (!src) { src = assetURL('portrait', id); if (src && mode === 'bust') cls += '.asset-crop'; }
   if (src) cls += '.asset' + (opts.silhouette ? '.silhouette' : '');
   else src = heroArtURL(d, Math.min(640, Math.round(size * DPR())), mode, opts);
-  return h(cls, { src, alt: d.name, draggable: 'false', width: size, height: size });
+  return h(cls, { src, alt: d.name, draggable: 'false', width: size, height: size, decoding: 'async', loading: opts.eager ? 'eager' : 'lazy' });
 }
 
-/** 装備アイコンの画像 URL（素材があれば素材、無ければ手続き描画） */
+/** 装備アイコンの画像 URL（提供素材の装備イラスト iequip/{装備ID} があれば素材、無ければ手続き描画） */
 export function equipIconSrc(base, size = 72, stage = 0) {
-  return assetURL(base.slot === 'weapon' ? 'weapon' : 'equip', base.id) || equipArtURL(base, Math.min(320, Math.round(size * DPR())), stage);
+  return assetURL('iequip', base.id) || equipArtURL(base, Math.min(320, Math.round(size * DPR())), stage);
+}
+/** モンスター・ボスの絵の URL（提供素材 imon/{敵ID}・iboss/{ボスID}、無ければ手続き描画） */
+export function enemyArtSrc(id, boss = false, size = 64) {
+  return assetURL(boss ? 'iboss' : 'imon', id) || enemyIconURL(boss ? BOSSES[id] : ENEMIES[id], size, boss);
 }
 /** 強化段階（見た目の発光）：最大強化の半分で 1、最大で 2 */
 export function enhanceStage(item) {

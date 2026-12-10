@@ -10,8 +10,7 @@ import { EQUIP_BASES, SLOTS } from '../../data/equipment.js';
 import { ENEMIES, BOSSES } from '../../data/enemies.js';
 import { STAGES } from '../../data/stages.js';
 import { tierOf } from '../../data/rarity.js';
-import { charCard, baseIcon, rarityBadge, elemBadge } from '../components.js';
-import { enemyIconURL } from '../../render/sprites.js';
+import { charCard, baseIcon, rarityBadge, elemBadge, enemyArtSrc } from '../components.js';
 
 let tab = 'chars';
 
@@ -68,7 +67,7 @@ registerScreen('codex', {
         const d = src[k];
         const seen = rec[k];
         body.appendChild(h('div.ce-row' + (seen ? '' : '.unseen'), [
-          h('img', { src: enemyIconURL(d, 64, tab === 'bosses'), alt: '', style: seen ? {} : { filter: 'brightness(0)' } }),
+          h('img.ce-art', { src: enemyArtSrc(k, tab === 'bosses', 64), alt: '', loading: 'lazy', style: seen ? {} : { filter: 'brightness(0)' } }),
           h('div.ce-txt', [
             h('b', seen ? (d.title ? d.title + ' ' : '') + d.name : '？？？'),
             h('span', seen ? d.desc : '未遭遇'),

@@ -13,18 +13,38 @@ import { EQUIP_BY_ID, SLOT_BY_ID } from '../data/equipment.js';
 import { ELEMENTS } from '../data/elements.js';
 import { charPortrait, baseIcon, rarityBadge, elemBadge } from './components.js';
 import { rgba } from '../core/util.js';
+import { assetImage, assetsEnabled } from '../render/assets.js';
 
 const TAU = Math.PI * 2;
 
-/** 演出の段階色：tier → [主色, 副色, 名前] */
-function stageColor(t) {
-  if (t >= 7) return ['#ffffff', '#ffd65a', 'genesis'];
-  if (t >= 6) return ['#ff1f3d', '#200010', 'crimson'];
-  if (t >= 4) return ['rainbow', '#ffffff', 'rainbow'];
-  if (t >= 3) return ['#ffcf3f', '#fff3b0', 'gold'];
-  if (t >= 2) return ['#b47cff', '#e8d8ff', 'purple'];
-  return ['#4fb6ff', '#d0ecff', 'blue'];
-}
+/** 演出の段階色：tier（N=0 … EX=8）→ [主色, 副色, 名前]。9 段階すべて見た目を変える */
+const STAGES = [
+  ['#aab4c3', '#eef2f8', 'plain'],   // N（色はレアリティ枠の色に合わせる）
+  ['#4fb6ff', '#d0ecff', 'blue'],    // R
+  ['#b47cff', '#e8d8ff', 'purple'],  // SR
+  ['#ffcf3f', '#fff3b0', 'gold'],    // SSR
+  ['rainbow', '#ffffff', 'rainbow'], // UR
+  ['#ff3d6e', '#ffa0b8', 'legend'],  // LR：紅＋光の柱
+  ['#3df5ff', '#5a1fd1', 'mythic'],  // MR：氷青と紫
+  ['#ffffff', '#ffd65a', 'genesis'], // GR：白金
+  ['#ff1f3d', '#12000a', 'void'],    // EX：深紅と漆黒、画面反転
+];
+function stageColor(t) { return STAGES[Math.max(0, Math.min(8, t))]; }
+/** 段階ごとの昇格バナー */
+const BANNER = ['', '', '', '昇格！', '虹の輝き', '伝説の光', '神話降臨', '神域確定', '次元超越'];
+/** 段階ごとの閃光で重ねる提供エフェクト画像：[名前, 大きさ（魔法陣半径比）, 遅れ秒, 回転速度] */
+const BURST_FX = [
+  [],
+  [],
+  [['crystal_burst', 1.5, 0, 0]],
+  [['holy_burst', 1.9, 0, 0]],
+  [['holy_burst', 2.0, 0, 0], ['primordial_magic', 1.5, 0.1, 0.6]],
+  [['light_pillar', 2.4, 0, 0], ['heavenly_light', 1.6, 0.15, 0], ['holy_burst', 2.2, 0.05, 0]],
+  [['abyss_burst', 2.2, 0, 0], ['transcend_awaken', 2.0, 0.15, 0]],
+  [['supernova', 2.6, 0, 0.4], ['infinite_domain', 2.4, 0.12, 0], ['divine_domain', 1.8, 0.3, 0]],
+  [['black_hole', 2.4, 0, 1.2], ['dimension_rift', 2.0, 0.1, -0.8], ['galaxy_burst', 2.8, 0.25, 0.5], ['cosmic_collapse', 1.4, 0.4, 0.3]],
+];
+const GACHA_FX = ['summon_circle'].concat(...BURST_FX.map((l) => l.map((x) => x[0])));
 
 export function playGacha(results, opts = {}) {
   return new Promise((resolve) => {
@@ -44,12 +64,40 @@ export function playGacha(results, opts = {}) {
     window.addEventListener('resize', resize);
 
     // 昇格演出：表示上の色は低い段階から始め、途中で最終色へ昇格させる
-    const finalStage = maxT >= 7 ? 7 : maxT >= 6 ? 6 : maxT >= 4 ? 4 : maxT >= 3 ? 3 : maxT >= 2 ? 2 : 0;
+    const finalStage = Math.max(0, Math.min(8, maxT));
     const promote = finalStage >= 3 && Math.random() < 0.55;
-    let shown = promote ? (finalStage >= 6 ? 4 : finalStage >= 4 ? 3 : 2) : finalStage;
+    let shown = promote ? (finalStage >= 7 ? 5 : finalStage >= 6 ? 4 : finalStage >= 4 ? 3 : 2) : finalStage;
+    // 提供エフェクト画像（素材を使う設定のときだけ。読み込み前は手続き描画だけで進む）
+    const useArt = assetsEnabled();
+    const fxImg = (name) => (useArt ? assetImage('fx', name) : null);
+    GACHA_FX.forEach(fxImg);
+    const imgFx = [];
+    function burstFx(stage, cx, cy, R) {
+      for (const [name, size, delay, spin] of BURST_FX[stage] || []) {
+        imgFx.push({ name, x: cx, y: cy, size: R * size, life: 1.5 + stage * 0.08, t: -delay, spin, grow: 0.35 });
+      }
+    }
+    function drawImgFx(dt) {
+      if (!imgFx.length) return;
+      g.save(); g.globalCompositeOperation = 'lighter';
+      for (let i = imgFx.length - 1; i >= 0; i--) {
+        const f = imgFx[i];
+        f.t += dt;
+        if (f.t >= f.life) { imgFx.splice(i, 1); continue; }
+        const img = f.t > 0 ? fxImg(f.name) : null;
+        if (!img) continue;
+        const k = f.t / f.life;
+        const w = f.size * (0.7 + f.grow * Math.sqrt(k)), hh = w * img.naturalHeight / img.naturalWidth;
+        g.globalAlpha = Math.min(1, k * 8) * (1 - k * k) * (reduce ? 0.5 : 0.95);
+        g.save(); g.translate(f.x, f.y); g.rotate(f.spin * f.t);
+        g.drawImage(img, -w / 2, -hh / 2, w, hh);
+        g.restore();
+      }
+      g.restore();
+    }
     let phase = 'charge', t = 0, last = performance.now(), raf = 0, finished = false;
     const parts = [];
-    let flash = 0;
+    let flash = 0, invert = 0;
     let promoted = !promote;
 
     audio.sfx('gachaCharge');
@@ -102,6 +150,10 @@ export function playGacha(results, opts = {}) {
       const bg = g.createRadialGradient(W / 2, H * 0.45, 10, W / 2, H * 0.45, Math.max(W, H) * 0.8);
       if (name === 'crimson') { bg.addColorStop(0, '#3a0010'); bg.addColorStop(1, '#000000'); }
       else if (name === 'genesis') { bg.addColorStop(0, '#5a4a20'); bg.addColorStop(1, '#05040a'); }
+      else if (name === 'void') { bg.addColorStop(0, '#000000'); bg.addColorStop(0.35, '#2a0008'); bg.addColorStop(1, '#000000'); }
+      else if (name === 'legend') { bg.addColorStop(0, '#3a0a24'); bg.addColorStop(1, '#06030a'); }
+      else if (name === 'mythic') { bg.addColorStop(0, '#062a44'); bg.addColorStop(0.6, '#120632'); bg.addColorStop(1, '#020208'); }
+      else if (name === 'plain') { bg.addColorStop(0, '#16182a'); bg.addColorStop(1, '#040408'); }
       else { bg.addColorStop(0, '#1a1440'); bg.addColorStop(1, '#03020a'); }
       g.fillStyle = bg; g.fillRect(0, 0, W, H);
       // 星
@@ -114,6 +166,16 @@ export function playGacha(results, opts = {}) {
       g.globalAlpha = 1;
       const cx = W / 2, cy = H * 0.45, R = Math.min(W, H) * 0.34;
 
+      // 足元の召喚陣（提供画像・斜め視点の絵なので回さずに明滅させる）
+      const sc = fxImg('summon_circle');
+      if (sc) {
+        const k = phase === 'charge' ? Math.min(1, t / 2.2) : 1;
+        const w = R * (1.5 + 0.5 * k), hh = w * sc.naturalHeight / sc.naturalWidth;
+        g.save(); g.globalCompositeOperation = 'lighter';
+        g.globalAlpha = (phase === 'charge' ? Math.min(1, t * 2) * (0.55 + 0.3 * k + 0.1 * Math.sin(t * 9)) : 0.25);
+        g.drawImage(sc, cx - w / 2, cy + R * 0.98 - hh * 0.62, w, hh);
+        g.restore();
+      }
       if (phase === 'charge') {
         const k = Math.min(1, t / 2.2);
         drawCircle(cx, cy, R * (0.6 + 0.4 * k), t * (1 + k * 4), Math.min(1, t * 2));
@@ -127,14 +189,20 @@ export function playGacha(results, opts = {}) {
           promoted = true; shown = finalStage; flash = reduce ? 0.3 : 1;
           audio.sfx('gachaBurst', finalStage);
           for (let i = 0; i < 60; i++) { const a = Math.random() * TAU, v = 200 + Math.random() * 500; addPart(cx, cy, Math.cos(a) * v, Math.sin(a) * v, 0.9, 3, colorAt(Math.random())); }
-          banner(finalStage >= 6 ? '神域確定' : finalStage >= 4 ? '虹の輝き' : '昇格！', stageColor(finalStage)[0]);
+          banner(BANNER[finalStage] || '昇格！', stageColor(finalStage)[0], finalStage);
         }
         // 中心の光
         const glowR = R * 0.3 * (0.6 + k * 0.8 + Math.sin(t * 12) * 0.05);
         const gr = g.createRadialGradient(cx, cy, 0, cx, cy, glowR);
         gr.addColorStop(0, 'rgba(255,255,255,0.95)'); gr.addColorStop(0.5, rgba(c1 === 'rainbow' ? '#ffffff' : c1, 0.5)); gr.addColorStop(1, 'rgba(255,255,255,0)');
         g.fillStyle = gr; g.beginPath(); g.arc(cx, cy, glowR, 0, TAU); g.fill();
-        if (t > 2.2) { phase = 'burst'; t = 0; flash = reduce ? 0.35 : 1; audio.sfx('gachaBurst', maxT); if (maxT >= 4 && !reduce) shake(); startReveal(); }
+        if (t > 2.2) {
+          phase = 'burst'; t = 0; flash = reduce ? 0.35 : finalStage === 8 ? 0 : finalStage <= 1 ? 0.6 : 1;
+          if (finalStage === 8 && !reduce) invert = 1;
+          burstFx(finalStage, cx, cy, R);
+          if (!promote && finalStage >= 5) banner(BANNER[finalStage], stageColor(finalStage)[0], finalStage);
+          audio.sfx('gachaBurst', maxT); if (maxT >= 4 && !reduce) shake(); startReveal();
+        }
       } else {
         // 結果表示中：ゆっくり回る魔法陣
         drawCircle(cx, cy, R * 1.25, t * 0.3, 0.18);
@@ -149,13 +217,19 @@ export function playGacha(results, opts = {}) {
         g.beginPath(); g.arc(p.x, p.y, p.size, 0, TAU); g.fill();
       }
       g.globalAlpha = 1;
+      drawImgFx(dt);
       if (flash > 0) { g.fillStyle = 'rgba(255,255,255,' + flash + ')'; g.fillRect(0, 0, W, H); flash = Math.max(0, flash - dt * 2.2); }
+      if (invert > 0) { // EX：画面の色が一瞬反転する
+        g.save(); g.globalCompositeOperation = 'difference'; g.globalAlpha = Math.min(1, invert * 1.4);
+        g.fillStyle = '#ffffff'; g.fillRect(0, 0, W, H); g.restore();
+        invert = Math.max(0, invert - dt * 1.6);
+      }
       if (!finished) raf = requestAnimationFrame(frame);
     }
     raf = requestAnimationFrame(frame);
 
-    function banner(text, col) {
-      const b = h('div.gfx-banner', { text });
+    function banner(text, col, stage) {
+      const b = h('div.gfx-banner.st' + (stage || 0), { text });
       b.style.setProperty('--bc', col === 'rainbow' ? '#ffffff' : col);
       if (col === 'rainbow') b.classList.add('rainbow');
       layer.appendChild(b);
@@ -171,7 +245,7 @@ export function playGacha(results, opts = {}) {
       const rar = RARITY_BY_ID[r.rarity];
       const isChar = r.kind === 'char';
       const name = isChar ? CHAR_BY_ID[r.id].name : EQUIP_BY_ID[r.id].name;
-      const card = h('div.gcard.rarb-' + r.rarity + (big ? '.big' : '') + (t >= 4 ? '.hi' : '') + (t >= 6 ? '.ultra' : ''), [
+      const card = h('div.gcard.rarb-' + r.rarity + '.t' + t + (big ? '.big' : '') + (t >= 4 ? '.hi' : '') + (t >= 6 ? '.ultra' : ''), [
         h('div.gcard-inner', [
           h('div.gcard-back', [h('div.gcard-back-sigil')]),
           h('div.gcard-front', [
@@ -191,6 +265,13 @@ export function playGacha(results, opts = {}) {
       return card;
     }
 
+    /** めくったカードの背後に、そのレアリティのエフェクト画像を出す（SSR 以上） */
+    function cardBurst(card, t) {
+      if (t < 3 || !useArt) return;
+      const rc = card.getBoundingClientRect(), rr = root.getBoundingClientRect();
+      burstFx(t, rc.left - rr.left + rc.width / 2, rc.top - rr.top + rc.height / 2, rc.width * 0.62);
+    }
+
     function startReveal() {
       hint.classList.add('show');
       if (results.length === 1) { mode = 'single'; showSingle(); }
@@ -202,7 +283,10 @@ export function playGacha(results, opts = {}) {
       layer.innerHTML = '';
       const card = cardFor(r, true);
       layer.appendChild(h('div.gfx-single', [card]));
-      requestAnimationFrame(() => setTimeout(() => { card.classList.add('flip'); audio.sfx('cardFlip'); if (tierOf(r.rarity) >= 3) setTimeout(() => audio.sfx('gachaBurst', tierOf(r.rarity)), 250); }, 200));
+      requestAnimationFrame(() => setTimeout(() => {
+        card.classList.add('flip'); audio.sfx('cardFlip');
+        if (tierOf(r.rarity) >= 3) setTimeout(() => { audio.sfx('gachaBurst', tierOf(r.rarity)); cardBurst(card, tierOf(r.rarity)); }, 250);
+      }, 200));
       if (r.kind === 'char' && tierOf(r.rarity) >= 3 && r.isNew) setTimeout(() => { if (!finished && mode === 'single') showIntro(r); }, 1300);
       else mode = 'singleDone';
     }
@@ -242,6 +326,7 @@ export function playGacha(results, opts = {}) {
         const c = cards[revealIdx];
         const t = tierOf(r.rarity);
         c.classList.add('flip');
+        cardBurst(c, t);
         audio.sfx(t >= 3 ? 'gachaBurst' : 'cardFlip', t);
         if (t >= 4 && !reduce) { flash = 0.6; shake(); }
         revealIdx++;

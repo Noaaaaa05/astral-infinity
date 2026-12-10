@@ -531,7 +531,8 @@ table.rates td:last-child, table.rates th:last-child { text-align: right; font-w
 /* ガチャ演出 */
 .gfx { position: fixed; inset: 0; z-index: 150; background: #000; overflow: hidden; animation: fadeIn .25s; }
 .gfx.out { opacity: 0; transition: opacity .25s; }
-.gfx.shake { animation: shake .45s; }
+/* 揺れは中身だけに付ける（ルートの fadeIn を上書きすると、外したときに fadeIn がやり直され下の画面が透けるため） */
+.gfx.shake > .gfx-cv, .gfx.shake > .gfx-layer { animation: shake .45s; }
 @keyframes shake { 20% { transform: translate(-8px, 4px); } 40% { transform: translate(7px, -6px); } 60% { transform: translate(-5px, 3px); } 80% { transform: translate(3px, -2px); } }
 @keyframes fadeIn { from { opacity: 0; } }
 .gfx-cv { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -866,3 +867,78 @@ html.low-fx .nebula, html.low-fx .home-ring, html.low-fx .title-circle { animati
 .screen.has-bg { background-size: cover; background-position: center; }
 .ban-art.asset { position: absolute; inset: 0; overflow: hidden; }
 .ban-art.asset img { width: 100%; height: 100%; object-fit: cover; }
+
+/* =============================================================
+   提供素材（高品質イラスト・ドット絵）の表示
+   ============================================================= */
+/* ドット絵は拡大してもぼかさない */
+img.px, .px img { image-rendering: pixelated; image-rendering: crisp-edges; }
+img.portrait.asset { image-rendering: auto; }
+/* 戦闘 HUD：装備中の武器（キャラ画像に武器が描かれているため手元には重ねない） */
+.hud-weapon { position: relative; flex: none; width: 34px; height: 34px; border-radius: 8px; background: radial-gradient(circle at 50% 40%, rgba(255, 255, 255, .14), rgba(0, 0, 0, .6) 70%); border: 1px solid var(--rc, rgba(255, 255, 255, .3)); box-shadow: 0 0 8px var(--rc, transparent); display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.hud-weapon img { width: 30px; height: 30px; object-fit: contain; }
+.hud-weapon.rarb-SSR, .hud-weapon.rarb-UR { --rc: #ffcf3f; }
+.hud-weapon.rarb-LR, .hud-weapon.rarb-MR { --rc: #ff5ad8; }
+.hud-weapon.rarb-GR, .hud-weapon.rarb-EX { --rc: #7af0ff; }
+/* ボス出現：ボスのイラスト */
+.bw-art { position: relative; height: 0; }
+.bw-art img { position: absolute; left: 50%; bottom: -6px; transform: translateX(-50%); height: 150px; width: auto; max-width: 70vw; object-fit: contain; border-radius: 12px; border: 2px solid rgba(255, 60, 90, .8); box-shadow: 0 0 30px rgba(255, 0, 40, .6); animation: bwArt 2.9s ease-out both; }
+@keyframes bwArt { 0% { opacity: 0; transform: translateX(-50%) scale(1.25); filter: brightness(3); } 15% { opacity: 1; transform: translateX(-50%) scale(1); filter: brightness(1); } 85% { opacity: 1; } 100% { opacity: 0; } }
+/* 戦闘開始：ワールドの背景イラスト */
+.stage-curtain { position: absolute; inset: 0; z-index: 30; pointer-events: none; display: flex; flex-direction: column; align-items: center; justify-content: center; background: linear-gradient(180deg, rgba(5, 4, 16, .35), rgba(5, 4, 16, .75)), var(--wbg) center / cover no-repeat, #05040f; animation: curtain 1.5s ease-in forwards; }
+.stc-num { font-size: 14px; font-weight: 900; letter-spacing: .3em; color: var(--gold2, #ffd65a); text-shadow: 0 2px 0 #000; }
+.stc-name { font-size: 26px; font-weight: 900; color: #fff; text-shadow: 0 0 16px rgba(0, 0, 0, .9), 0 2px 0 #000; }
+@keyframes curtain { 0%, 45% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1.06); } }
+/* ステージ選択：ワールドの背景イラスト */
+.world-head.has-art { background: linear-gradient(90deg, rgba(8, 7, 24, .92), rgba(8, 7, 24, .55) 60%, rgba(8, 7, 24, .25)), var(--wbg) center / cover no-repeat; min-height: 120px; }
+.world-head.has-art .wh-name { text-shadow: 0 2px 6px #000; }
+.sd-head.has-art { margin: -4px -4px 10px; padding: 26px 10px 12px; border-radius: 12px; background: linear-gradient(180deg, rgba(8, 7, 24, .25), rgba(8, 7, 24, .85)), var(--wbg) center / cover no-repeat; }
+.sd-head.has-art .sd-name { text-shadow: 0 2px 6px #000; }
+.wl-row.has-art { position: relative; overflow: hidden; padding-left: 74px; min-height: 56px; }
+.wl-row .wl-art { position: absolute; left: 0; top: 0; bottom: 0; width: 66px; height: 100%; object-fit: cover; -webkit-mask-image: linear-gradient(90deg, #000 60%, transparent); mask-image: linear-gradient(90deg, #000 60%, transparent); opacity: .9; }
+/* 図鑑・ステージ詳細：モンスター/ボスのイラスト */
+.ce-row img.ce-art { object-fit: contain; border-radius: 8px; background: radial-gradient(circle, rgba(255, 255, 255, .08), transparent 70%); }
+.sd-enemy img, .sd-boss img { object-fit: contain; }
+.wn-circle img, .hs-ico img { object-fit: cover; border-radius: 50%; }
+/* ホーム：ワールド選択背景を薄く敷く（キャラと文字を読みやすく上下を暗く） */
+.home-bg.has-art::before { content: ''; position: absolute; inset: 0; background: var(--wbg) center 30% / cover no-repeat; opacity: .42; filter: saturate(.9); }
+.home-bg.has-art::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(6,6,18,.75) 0%, rgba(6,6,18,.15) 30%, rgba(6,6,18,.35) 62%, rgba(6,6,18,.9) 100%); }
+.home-bg.has-art .nebula { opacity: .35; }
+/* ---- ガチャ：レアリティ 9 段階の見た目の差（N … EX） ---- */
+.gcard.t0 .gcard-front { box-shadow: 0 0 6px rgba(200, 210, 225, .35); border-color: #9aa3b2; }
+.gcard.t0 .gcard-shine { display: none; }
+.gcard.t1 .gcard-front { box-shadow: 0 0 12px var(--rc); }
+.gcard.t2 .gcard-front { box-shadow: 0 0 18px var(--rc), inset 0 0 14px rgba(180, 124, 255, .35); }
+.gcard.t3.flip .gcard-shine { animation: cardShine 1.2s .4s ease-out, cardShine 1.6s 2.2s ease-out infinite; }
+/* UR 以上：枠に色の流れる縁取り */
+.gcard.t4 .gcard-front::after, .gcard.t5 .gcard-front::after, .gcard.t7 .gcard-front::after, .gcard.t8 .gcard-front::after {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 2px; pointer-events: none; z-index: 3;
+  background: conic-gradient(from var(--ang, 0deg), #ff7a7a, #ffd36a, #7aff9a, #7ad8ff, #c07aff, #ff7a7a);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+  animation: hueRun 2.4s linear infinite;
+}
+.gcard.t7 .gcard-front::after { background: conic-gradient(from 0deg, #fff, #ffd65a, #fff8d8, #ffd65a, #fff); }
+.gcard.t8 .gcard-front::after { background: conic-gradient(from 0deg, #000, #ff1f3d, #fff, #6a00ff, #000); }
+.gcard.t5 .gcard-front::after { background: conic-gradient(from 0deg, #ff3d6e, #ffa0b8, #fff, #ffa0b8, #ff3d6e); }
+@keyframes hueRun { to { filter: hue-rotate(360deg); } }
+/* LR・GR・EX：カードの背後に回る光条 */
+.gcard.t5::before, .gcard.t6::before, .gcard.t7::before, .gcard.t8::before {
+  content: ''; position: absolute; inset: -22%; z-index: -1; border-radius: 50%; pointer-events: none; opacity: 0; transition: opacity .5s .35s;
+  background: repeating-conic-gradient(from 0deg, var(--rg) 0 5deg, transparent 5deg 20deg);
+  -webkit-mask: radial-gradient(circle, #000 28%, transparent 68%); mask: radial-gradient(circle, #000 28%, transparent 68%);
+  animation: spin 9s linear infinite;
+}
+.gcard.flip.t5::before, .gcard.flip.t6::before, .gcard.flip.t7::before, .gcard.flip.t8::before { opacity: .75; }
+.gcard.t6::before { background: repeating-conic-gradient(from 0deg, rgba(61, 245, 255, .75) 0 4deg, rgba(90, 31, 209, .5) 4deg 8deg, transparent 8deg 18deg); }
+.gcard.t8::before { background: repeating-conic-gradient(from 0deg, rgba(255, 31, 61, .9) 0 3deg, rgba(0, 0, 0, .7) 3deg 9deg, transparent 9deg 22deg); animation-direction: reverse; }
+.gcard.t6 .gcard-front { background: radial-gradient(80% 60% at 50% 40%, rgba(61, 245, 255, .4), transparent 75%), linear-gradient(180deg, #0a1440, #04020e); }
+.gcard.t5 .gcard-front { background: radial-gradient(80% 60% at 50% 40%, rgba(255, 61, 110, .45), transparent 75%), linear-gradient(180deg, #2a0a24, #06030a); }
+.gcard.t7 .gcard-front { background: radial-gradient(80% 60% at 50% 40%, rgba(255, 240, 190, .65), transparent 75%), linear-gradient(180deg, #3a3018, #08060a); box-shadow: 0 0 30px #fff3c0, 0 0 70px #ffd65a; }
+.gcard.t8 .gcard-front { background: radial-gradient(70% 55% at 50% 42%, rgba(255, 31, 61, .5), transparent 72%), radial-gradient(circle at 50% 42%, #000 0 30%, transparent 31%), linear-gradient(180deg, #14000a, #000); box-shadow: 0 0 26px #ff1f3d, 0 0 60px #6a00ff, inset 0 0 22px #000; }
+.gfx-grid .gcard.t5::before, .gfx-grid .gcard.t6::before, .gfx-grid .gcard.t7::before, .gfx-grid .gcard.t8::before { inset: -14%; }
+/* 昇格バナーの段階差 */
+.gfx-banner.st5 { font-size: 38px; }
+.gfx-banner.st6 { font-size: 40px; color: #e0feff; letter-spacing: .3em; }
+.gfx-banner.st7 { font-size: 42px; color: #fff8e0; text-shadow: 0 0 20px #ffd65a, 0 0 50px #fff, 0 0 90px #ffd65a; }
+.gfx-banner.st8 { font-size: 44px; color: #fff; text-shadow: 0 0 12px #ff1f3d, 0 0 40px #6a00ff, 0 0 80px #000; letter-spacing: .35em; }
+@media (prefers-reduced-motion: reduce) { .gcard::before, .gcard .gcard-front::after { animation: none !important; } }

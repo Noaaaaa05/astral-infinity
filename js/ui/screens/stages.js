@@ -9,9 +9,13 @@ import { ENEMIES, BOSSES } from '../../data/enemies.js';
 import { FEATURE_BY_ID, phaseText } from '../../data/unlocks.js';
 import { REWARD, repeatDiamonds } from '../../systems/rewards.js';
 import { charPower } from '../../systems/stats.js';
-import { enemyIconURL } from '../../render/sprites.js';
+import { assetURL, assetCssUrl } from '../../render/assets.js';
 import { icon, curIcon } from '../../render/icons.js';
-import { devTag } from '../components.js';
+import { devTag, enemyArtSrc } from '../components.js';
+import { fieldArtOf } from '../../data/worldArt.js';
+
+/** ワールド選択用の背景（提供素材 worldsel/{ワールドID}）を CSS 変数で渡す */
+function worldBg(worldId) { const u = assetCssUrl('worldsel', worldId); return u ? { '--wbg': u } : {}; }
 
 function stageOpen(st, s) {
   if (s.hidden) return !!st.progress.hiddenUnlocked[s.id];
@@ -39,7 +43,7 @@ function stageDetail(app, s) {
   const ratio = pw.div(rp).toNumber();
   const danger = ratio >= 1.15 ? ['余裕', 'ok'] : ratio >= 0.85 ? ['適正', 'mid'] : ratio >= 0.6 ? ['苦戦', 'hard'] : ['危険', 'danger'];
   const body = h('div.sd', [
-    h('div.sd-head', [
+    h('div.sd-head' + (assetURL('worldsel', fieldArtOf(s).world) ? '.has-art' : ''), { style: worldBg(fieldArtOf(s).world) }, [
       h('div.sd-num', s.hidden ? '隠しステージ' : 'STAGE ' + s.num),
       h('div.sd-name', s.name),
       h('div.sd-desc', s.desc || ''),
@@ -52,8 +56,8 @@ function stageDetail(app, s) {
       h('div.sd-danger.' + danger[1], danger[0]),
     ]),
     h('div.sd-sub', '出現する敵'),
-    h('div.sd-enemies', Array.from(enemies).filter((k) => ENEMIES[k]).map((k) => h('div.sd-enemy', { title: ENEMIES[k].name }, [h('img', { src: enemyIconURL(ENEMIES[k], 44), alt: '' }), h('span', ENEMIES[k].name)]))),
-    bossId ? h('div.sd-boss', [h('img', { src: enemyIconURL(BOSSES[bossId], 64, true), alt: '' }), h('div', [h('small', 'BOSS ' + BOSSES[bossId].title), h('b', BOSSES[bossId].name), h('span', BOSSES[bossId].desc)])]) : null,
+    h('div.sd-enemies', Array.from(enemies).filter((k) => ENEMIES[k]).map((k) => h('div.sd-enemy', { title: ENEMIES[k].name }, [h('img', { src: enemyArtSrc(k, false, 44), alt: '', loading: 'lazy' }), h('span', ENEMIES[k].name)]))),
+    bossId ? h('div.sd-boss', [h('img', { src: enemyArtSrc(bossId, true, 64), alt: '' }), h('div', [h('small', 'BOSS ' + BOSSES[bossId].title), h('b', BOSSES[bossId].name), h('span', BOSSES[bossId].desc)])]) : null,
     h('div.sd-sub', '報酬'),
     h('div.sd-rewards', [
       h('div', { html: '初回クリア：' + curIcon('diamond') + '<b>' + (rec ? '受取済み' : (s.hidden ? REWARD.hiddenFirstClear : REWARD.firstClear)) + '</b>' }),
@@ -82,7 +86,7 @@ registerScreen('stages', {
     const W = Math.min(window.innerWidth, 560) - 24;
     // ワールド見出し
     const w1 = WORLDS[0];
-    root.appendChild(h('div.world-head', { style: { '--wc': w1.color } }, [
+    root.appendChild(h('div.world-head' + (assetURL('worldsel', 1) ? '.has-art' : ''), { style: Object.assign({ '--wc': w1.color }, worldBg(1)) }, [
       h('div.wh-num', 'WORLD 1'),
       h('div.wh-name', w1.name),
       h('div.wh-desc', w1.desc),
@@ -114,7 +118,7 @@ registerScreen('stages', {
       const node = h('button.wnode' + (open ? '' : '.locked') + (rec ? '.cleared' : '') + (isBoss ? '.boss' : '') + (isCur ? '.current' : ''), {
         type: 'button', style: { left: p.x + 'px', top: p.y + 'px' },
       }, [
-        h('div.wn-circle', isBoss && open ? [h('img', { src: enemyIconURL(BOSSES[s.boss], 48, true), alt: '' })] : [h('span', String(s.num))]),
+        h('div.wn-circle', isBoss && open ? [h('img', { src: enemyArtSrc(s.boss, true, 48), alt: '', loading: 'lazy' })] : [h('span', String(s.num))]),
         h('div.wn-label', open ? s.name : '???'),
         rec ? h('div.wn-star', { html: icon('star') }) : null,
         (s.gimmicks || []).length && open ? h('div.wn-gim', s.gimmicks.map((g) => GIMMICKS[g].name).join('・')) : null,
@@ -133,7 +137,7 @@ registerScreen('stages', {
       const open = stageOpen(st, s);
       const rec = st.progress.cleared[String(s.id)];
       const card = h('button.hs-card' + (open ? '' : '.locked'), { type: 'button' }, [
-        h('div.hs-ico', open ? [h('img', { src: enemyIconURL(BOSSES[s.boss], 56, true), alt: '' })] : [h('span', '?')]),
+        h('div.hs-ico', open ? [h('img', { src: enemyArtSrc(s.boss, true, 56), alt: '', loading: 'lazy' })] : [h('span', '?')]),
         h('div.hs-txt', [h('b', open ? s.name : '？？？'), h('span', open ? s.desc : '発見条件：' + s.unlockHint)]),
         rec ? h('div.wn-star', { html: icon('star') }) : null,
       ]);
@@ -144,7 +148,9 @@ registerScreen('stages', {
     // 未実装ワールド
     const worlds = h('div.worlds-locked', [h('div.sec-title', 'ワールド一覧')]);
     for (const w of WORLDS.slice(1)) {
-      worlds.appendChild(h('div.wl-row', { style: { '--wc': w.color } }, [
+      const thumb = w.id <= 20 ? assetURL('worldsel', w.id) : null;
+      worlds.appendChild(h('div.wl-row' + (thumb ? '.has-art' : ''), { style: { '--wc': w.color } }, [
+        thumb ? h('img.wl-art', { src: thumb, alt: '', loading: 'lazy', decoding: 'async' }) : null,
         h('div.wl-n', w.id <= 20 ? 'W' + w.id : '∞'),
         h('div.wl-txt', [h('b', w.name), h('span', w.id <= 20 ? 'ステージ ' + w.from + '〜' + w.to : 'ステージ401〜（無限）')]),
         devTag(w.id <= 20 ? '第2段階以降で実装予定' : phaseText('infinite')),
