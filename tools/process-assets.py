@@ -6,7 +6,8 @@
 #
 # 提供された画像そのものを使い、次の後処理だけを行う（絵を描き直すことはしない）：
 #   戦闘用スプライト … 隣の枠へはみ出した部分を元の素材に戻す（木の枝葉が枯れ木の枠に入っていた等）、
-#                      白いフチ（背景透過の残り）を外周 1〜2px だけ除去、輪郭のアルファを二値化して
+#                      白いフチ（背景透過の残り）を外周 1〜2px だけ除去、キャラの両足のあいだの影の残りを除去、
+#                      輪郭のアルファを二値化して
 #                      ドット絵の輪郭をくっきりさせる、足元に焼き込まれた灰色の影を除去、
 #                      敵・ボス・地形の内側に残った純白の穴を透明化（キャラの白い髪・翼・服は対象外）
 #   戦闘用の地面     … 外周の数 px（切り出しの境目）を落とし、上下左右の継ぎ目をなじませて
@@ -100,6 +101,32 @@ def remove_baked_shadow(rgb, a):
             greyshare = (comp & (sat <= 16) & (L >= 110)).sum() / max(1, comp.sum())
             if greyshare > 0.8 and yy.mean() > y0 + h * 0.7:
                 a[comp] = 0; removed += int(comp.sum())
+    return removed
+
+
+def remove_foot_patch(rgb, a, zone=0.32):
+    """キャラの両足のあいだに閉じ込められた影の残り（無彩色の明るい灰色）を除去する。
+    下 32% の範囲・横方向の中央 40% に重心があり、平均彩度 5.5 以下・60px 以上の塊だけが対象
+    （左右に持つ武器の刃・骸骨などの白い描き込みは中央から外れるので残る）"""
+    solid = a > 0
+    ys = np.where(solid)[0]
+    if not len(ys):
+        return 0
+    y0, y1 = ys.min(), ys.max(); h = y1 - y0 + 1
+    xs = np.where(solid.any(0))[0]; x0, x1 = xs.min(), xs.max(); wd = x1 - x0 + 1
+    mn = rgb.min(2); sat = rgb.max(2) - mn
+    cand = solid & (sat <= 10) & (lum(rgb) >= 150)
+    cand[:int(y1 - h * zone)] = False
+    lab, n = ndi.label(cand, structure=N4)
+    removed = 0
+    for i in range(1, n + 1):
+        comp = lab == i
+        area = int(comp.sum())
+        if area < 60 or float(sat[comp].mean()) > 5.5:
+            continue
+        cx = np.argwhere(comp)[:, 1].mean()
+        if x0 + wd * 0.3 <= cx <= x0 + wd * 0.7:
+            a[comp] = 0; removed += area
     return removed
 
 
@@ -211,6 +238,8 @@ def process_sprite(src, rel, cat, key=''):
     info['fringe'] = defringe(rgb, a)
     if cat in ('battle/characters', 'battle/monsters', 'battle/elites', 'battle/bosses', 'battle/hidden_bosses'):
         info['shadow'] = remove_baked_shadow(rgb, a)
+    if cat == 'battle/characters':
+        info['shadow'] += remove_foot_patch(rgb, a)
     if cat in ('battle/monsters', 'battle/elites', 'battle/bosses', 'battle/hidden_bosses', 'battle/props'):
         info['holes'] = punch_white_holes(rgb, a)
     if key in STRONG_HOLES:
