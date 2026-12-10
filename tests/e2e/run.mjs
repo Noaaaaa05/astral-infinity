@@ -430,36 +430,61 @@ await section('PC：キーボード操作', async () => {
   await ctx.close();
 });
 
-await section('画像素材：ID 対応・優先表示・フォールバック', async () => {
-  // 既存の PNG を「素材」として登録したマニフェストを返し、ゲームが素材を優先して使うか確かめる
+await section('画像素材：ID 対応・優先表示・遅延読み込み・フォールバック', async () => {
+  // 実際の assets/manifest.json（提供素材 663 点を変換したもの）で、各画面が素材を使うか確かめる
   const ctx = await browser.newContext(Object.assign({}, iphone, { deviceScaleFactor: 1 }));
-  const entry = { f: 'icon-512.png', w: 512, h: 512 };
-  await ctx.route('**/assets/manifest.json', (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ version: 1, entries: { 'portrait/n_lio': entry, 'sprite/n_lio': entry, 'monster/slime': entry, 'bg/home': entry } }) }));
   const page = await ctx.newPage();
   page.errors = [];
+  const imgReq = [];
   page.on('console', (m) => { if (m.type() === 'error') page.errors.push('console: ' + m.text()); });
   page.on('pageerror', (e) => page.errors.push('pageerror: ' + e.message));
+  page.on('request', (r) => { if (/\/assets\/(battle|illustrations|worlds)\//.test(r.url())) imgReq.push(r.url()); });
+  page.on('response', (r) => { if (r.status() >= 400) page.errors.push('HTTP ' + r.status() + ' ' + r.url()); });
   await page.goto(BASE + '/index.html');
   await page.waitForFunction(() => window.__app && window.__app.curName === 'title', null, { timeout: 15000 });
+  check(imgReq.length < 40, '起動時に素材を一括で読み込まない（タイトルまでの画像要求 ' + imgReq.length + ' 件）');
   await enterHome(page);
   const src = await st(page, () => { const i = document.querySelector('.home-hero .portrait'); return i ? i.getAttribute('src') : ''; });
-  check(src === 'assets/icon-512.png', 'ホームの全身イラストに素材を使う (' + src.slice(0, 30) + ')');
-  check(await st(page, () => document.getElementById('screen').classList.contains('has-bg')), '画面背景の素材を使う');
+  check(src.indexOf('assets/illustrations/portraits/') === 0, 'ホームの立ち絵に提供イラストを使う (' + src.slice(0, 44) + ')');
+  check(await st(page, () => !!document.querySelector('.home-bg.has-art')), 'ホーム背景にワールド選択背景を使う');
+  await go(page, 'stages'); await wait(400);
+  check(await st(page, () => !!document.querySelector('.world-head.has-art')), 'ステージ選択にワールド選択背景を使う');
+  await go(page, 'codex', { tab: 'enemies' }); await wait(300);
+  const ce = await st(page, () => { const i = document.querySelector('.ce-art'); return i ? i.getAttribute('src') : ''; });
+  check(ce.indexOf('assets/illustrations/monsters/') === 0, '図鑑のモンスターに提供イラストを使う');
   await st(page, () => { window.__app.state.tutorial.battleHint = true; });
+  // 武器を 1 本装備して出撃（HUD の武器表示を確かめる）
+  await page.evaluate(async () => {
+    const Eq = await import('/js/systems/equipment.js');
+    const s = window.__app.state;
+    const it = Eq.createItem('w_sword_2');
+    s.equipment.items.push(it);
+    Eq.equip(s, it.uid);
+  });
   await go(page, 'battle', { stageId: 1 });
-  await page.waitForFunction(() => window.__battle && window.__battle.b); await wait(1500);
+  await page.waitForFunction(() => window.__battle && window.__battle.b); await wait(1800);
   const used = await page.evaluate(async () => {
     const A = await import('/js/render/assets.js');
-    return { hero: !!A.heroAssetSprite('n_lio', 'run', 0, 80, 2, 0), slime: !!A.assetSprite('monster', 'slime', 30, 2), mina: !!A.heroAssetSprite('n_mina', 'idle', 0, 80, 2, 0) };
+    const hs = A.heroAssetSprite('n_lio', 'run', 0, 78, 2, 0);
+    return {
+      hero: !!hs, heroFormal: hs ? hs[2] : null,
+      slime: !!A.assetSpriteFit('bmon', 'slime', 42, 2), ground: !!A.assetImage('ground', 1),
+      weapon: !!document.querySelector('.hud-weapon img'), unknown: A.assetSprite('bmon', '__none__', 30, 2),
+    };
   });
-  check(used.hero && used.slime, '戦闘で主人公・モンスターの素材を使う（run は代わりの素材で表示）');
-  check(!used.mina, '素材の無いキャラは手続き描画のまま');
+  check(used.hero && used.heroFormal === false, '戦闘で主人公のドット絵を使う（正式アニメ未提供のため静止画＋仮アニメ）');
+  check(used.slime && used.ground, '戦闘でモンスターのドット絵と、ワールドの地面を使う');
+  check(used.weapon, 'HUD に装備武器のドット絵を表示');
+  check(used.unknown === null, '素材の無い ID は null（手続き描画に戻る）');
+  const battleReq = imgReq.filter((u) => /\/battle\/characters\//.test(u)).length;
+  check(battleReq <= 2, '戦闘ではそのステージに必要なキャラ素材だけ読む（' + battleReq + ' 件）');
   await shot(page, '60-assets');
   // 設定で「使わない」にすると手続き描画へ戻る
   await st(page, () => { window.__app.state.settings.useAssets = false; window.__app.applySettings(); });
   await go(page, 'home'); await wait(300);
   const src2 = await st(page, () => { const i = document.querySelector('.home-hero .portrait'); return i ? i.getAttribute('src') : ''; });
   check(src2.startsWith('data:image'), '設定で素材を切ると手続き描画に戻る');
+  await st(page, () => { window.__app.state.settings.useAssets = true; window.__app.applySettings(); });
   allErrors = allErrors.concat(page.errors);
   await ctx.close();
 });
