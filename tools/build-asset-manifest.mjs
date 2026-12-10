@@ -1,44 +1,57 @@
 // =============================================================
 // 画像素材マニフェスト生成（依存ライブラリなし）
 //   node tools/build-asset-manifest.mjs          … assets/manifest.json を更新
-//   node tools/build-asset-manifest.mjs --check  … 更新せず検証のみ（不明な ID があれば終了コード 1）
+//   node tools/build-asset-manifest.mjs --check  … 更新せず検証のみ（問題があれば終了コード 1）
 //
-// assets/ 以下の決められたフォルダに「ゲーム内 ID と同じファイル名」で画像を置くと、
-// このスクリプトが一覧（マニフェスト）を作り、ゲームが自動で読み込む。
-// 同じ ID の .webp と .png があれば .webp を優先する。
+// 1) 提供素材：assets/_source/manifest.json（素材パックの一覧）を tools/asset-mapping.mjs の
+//    対応表でゲーム内 ID に変換して登録する（ファイルは tools/process-assets.py で整えたもの）。
+// 2) 追加素材：下の DIRECT_DIRS のフォルダに「ゲーム内 ID と同じファイル名」で置いた画像を登録する
+//    （正式アニメーション・カットイン・UI 素材など、今後追加される素材の差し込み口）。
+// 3) 差し替え：assets/overrides/{カテゴリ}/{ID}.webp|png を置くと 1) より優先される。
+// 同じキーで .webp と .png があれば .webp を優先する。
 // =============================================================
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import {
+  CHAR_SLOTS, MONSTER_MAP, BOSS_MAP, BOSS_UNASSIGNED, WEAPON_TYPE_MAP, ARMOR_TYPE_MAP, RARITY_SUFFIX, WORLD_SLOTS, PACK_CATEGORIES,
+} from './asset-mapping.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ASSETS = path.join(ROOT, 'assets');
 const CHECK = process.argv.includes('--check');
 
-const { ASSET_DIRS, ANIMS } = await import('../js/render/assets.js');
+const { ANIMS } = await import('../js/render/assets.js');
 const { CHARACTERS } = await import('../js/data/characters.js');
 const { EQUIP_BASES } = await import('../js/data/equipment.js');
 const { ENEMIES, BOSSES } = await import('../js/data/enemies.js');
-const { BANNERS } = await import('../js/systems/gacha.js');
-const { THEMES, THEME_PARTS } = await import('../js/data/themes.js');
+const { WORLDS } = await import('../js/data/stages.js');
 
 // ---- 有効な ID ----
 const charIds = new Set(CHARACTERS.map((c) => c.id));
+const equipIds = new Set(EQUIP_BASES.map((e) => e.id));
 const weaponIds = new Set(EQUIP_BASES.filter((e) => e.slot === 'weapon').map((e) => e.id));
-const equipIds = new Set(EQUIP_BASES.filter((e) => e.slot !== 'weapon').map((e) => e.id));
-const VALID = {
-  portrait: (id) => charIds.has(id),
-  icon: (id) => charIds.has(id),
-  sprite: (id) => charIds.has(id),
-  cutin: (id) => charIds.has(id),
-  anim: (id) => { const m = id.match(/^(.+)_([a-z]+)$/); return !!m && charIds.has(m[1]) && ANIMS.includes(m[2]); },
-  weapon: (id) => weaponIds.has(id),
-  equip: (id) => equipIds.has(id),
-  monster: (id) => !!ENEMIES[id],
-  boss: (id) => !!BOSSES[id],
-  tile: (id) => { const m = id.match(/^([a-z]+)_(.+)$/); return !!m && !!THEMES[m[1]] && THEME_PARTS.some((p) => m[2] === p || m[2].startsWith(p + '_')); },
-  bg: () => true, effect: () => true, uiicon: () => true,
-  gacha: (id) => id === 'bg' || BANNERS.some((b) => id === 'banner_' + b.id),
+const worldIds = new Set(WORLDS.map((w) => String(w.id)));
+const isAnim = (ok) => (id) => { const m = id.match(/^(.+)_([a-z]+)$/); return !!m && ok(m[1]) && ANIMS.includes(m[2]); };
+const anyName = (id) => /^[a-z0-9_]+$/.test(id);
+
+/** 追加素材のフォルダ（assets/ からの相対パス → カテゴリ, ID の検証, 横並びコマか） */
+const DIRECT_DIRS = {
+  'battle/animations': { cat: 'banim', ok: isAnim((c) => charIds.has(c)), strip: true },
+  'battle/monster_animations': { cat: 'manim', ok: isAnim((c) => !!ENEMIES[c] || !!BOSSES[c]), strip: true },
+  'battle/effect_sheets': { cat: 'fxsheet', ok: anyName, strip: true },
+  'illustrations/cutins': { cat: 'cutin', ok: (id) => charIds.has(id) },
+  'ui/backgrounds': { cat: 'bg', ok: anyName },
+  'ui/gacha': { cat: 'gacha', ok: anyName },
+  'ui/items': { cat: 'item', ok: anyName },
+  'ui/icons': { cat: 'uiicon', ok: anyName },
+  'ui/title': { cat: 'title', ok: anyName },
+};
+/** 差し替え（overrides）でゲーム内 ID を検証するカテゴリ */
+const ID_CHECK = {
+  bchar: (id) => charIds.has(id), portrait: (id) => charIds.has(id), chibi: (id) => charIds.has(id), card: (id) => charIds.has(id),
+  bmon: (id) => !!ENEMIES[id], imon: (id) => !!ENEMIES[id], bboss: (id) => !!BOSSES[id], iboss: (id) => !!BOSSES[id],
+  bweapon: (id) => weaponIds.has(id), iequip: (id) => equipIds.has(id), ground: (id) => worldIds.has(id), worldsel: (id) => worldIds.has(id),
 };
 
 // ---- 画像サイズの読み取り（PNG / JPEG / WebP） ----
@@ -66,50 +79,136 @@ function imageSize(file) {
 const EXT_RANK = { '.webp': 3, '.png': 2, '.jpg': 1, '.jpeg': 1 };
 const entries = {};
 const warnings = [];
-for (const [dir, cat] of Object.entries(ASSET_DIRS)) {
+const errors = [];
+const future = {}; // 将来用（ゲームにまだ存在しない敵・ボス・汎用素材）の件数
+
+function fileEntry(rel) {
+  const full = path.join(ASSETS, rel);
+  if (!fs.existsSync(full)) { errors.push('ファイルがありません：assets/' + rel); return null; }
+  const size = imageSize(full);
+  if (!size) { errors.push('画像として読めません：assets/' + rel); return null; }
+  return { f: rel, w: size.w, h: size.h };
+}
+
+// ---- 1) 提供素材 ----
+const PACK_FILE = path.join(ASSETS, '_source', 'manifest.json');
+const PROC_FILE = path.join(ASSETS, '_source', 'processing.json');
+const pack = fs.existsSync(PACK_FILE) ? JSON.parse(fs.readFileSync(PACK_FILE, 'utf8')) : { assets: [] };
+const proc = fs.existsSync(PROC_FILE) ? JSON.parse(fs.readFileSync(PROC_FILE, 'utf8')).items || {} : {};
+const byPath = new Map(); // 'battle/monsters/gold_slime' → entry
+const mapped = new Set();
+
+function resolveId(kind, a) {
+  const n = a.provisional_name;
+  if (kind === 'char') return CHAR_SLOTS[a.slot - 1] || null;
+  if (kind === 'monster') return MONSTER_MAP[n] || null;
+  if (kind === 'world') { const i = WORLD_SLOTS.indexOf(n); return i >= 0 ? String(i + 1) : null; }
+  if (kind === 'equip') {
+    const m = n.match(/^([a-z]+)_([a-z]+)$/);
+    if (!m) return null;
+    const r = RARITY_SUFFIX.indexOf(m[2]);
+    if (r < 0) return null;
+    if (WEAPON_TYPE_MAP[m[1]]) return 'w_' + WEAPON_TYPE_MAP[m[1]] + '_' + r;
+    if (ARMOR_TYPE_MAP[m[1]]) return 'a_' + ARMOR_TYPE_MAP[m[1]] + '_' + r;
+    return null;
+  }
+  return n;
+}
+for (const a of pack.assets || []) {
+  const spec = PACK_CATEGORIES[a.category];
+  if (!spec) { warnings.push('未対応のカテゴリ：' + a.category + '/' + a.provisional_name); continue; }
+  const rel = a.path.replace(/^assets\//, '');
+  const e = fileEntry(rel);
+  if (!e) continue;
+  if (spec.px) e.px = 1;
+  const pr = proc[a.asset_key];
+  if (a.category === 'worlds/ground' && pr && typeof pr.dim === 'number') e.dim = pr.dim;
+  e.src = a.category + '/' + a.provisional_name;
+  byPath.set(e.src, e);
+  const id = resolveId(spec.map, a);
+  if (!id) { warnings.push('ゲーム内 ID に対応しません：' + e.src); continue; }
+  if (spec.map === 'char' && !charIds.has(id)) { errors.push('不明なキャラ ID：' + id); continue; }
+  if (spec.map === 'monster' && !ENEMIES[id]) { errors.push('不明な敵 ID：' + id); continue; }
+  if (spec.map === 'equip' && !equipIds.has(id)) { errors.push('不明な装備 ID：' + id); continue; }
+  if (spec.map === 'world' && !worldIds.has(id)) { errors.push('不明なワールド ID：' + id); continue; }
+  if (!spec.map) future[spec.cat] = (future[spec.cat] || 0) + 1;
+  const key = spec.cat + '/' + id;
+  if (entries[key]) errors.push('ID が重複しています：' + key);
+  entries[key] = e;
+  mapped.add(e.src);
+}
+// 既存ボス（同じ画像を別キーでも参照する）
+for (const [bossId, m] of Object.entries(BOSS_MAP)) {
+  if (!BOSSES[bossId]) { errors.push('不明なボス ID：' + bossId); continue; }
+  for (const [kind, src] of [['bboss', m.battle], ['iboss', m.illust]]) {
+    const e = byPath.get(src);
+    if (!e) { errors.push('ボス素材がありません：' + src); continue; }
+    entries[kind + '/' + bossId] = { ...e };
+  }
+}
+
+// ---- 2) 追加素材 ----
+function scanDir(dir, cat, ok, strip, isOverride) {
   const full = path.join(ASSETS, dir);
-  if (!fs.existsSync(full)) continue;
+  if (!fs.existsSync(full)) return;
   for (const name of fs.readdirSync(full).sort()) {
     const ext = path.extname(name).toLowerCase();
     if (!EXT_RANK[ext] || name.startsWith('_') || name.startsWith('.')) continue;
     const id = path.basename(name, path.extname(name));
+    if (!ok(id)) { warnings.push(`不明な ID：assets/${dir}/${name}（このファイルはゲームで使われません）`); continue; }
+    const e = fileEntry(dir + '/' + name);
+    if (!e) continue;
     const key = cat + '/' + id;
-    if (!VALID[cat](id)) { warnings.push(`不明な ID：${dir}/${name}（このファイルはゲームで使われません）`); continue; }
-    const size = imageSize(path.join(full, name));
-    if (!size) { warnings.push(`画像として読めません：${dir}/${name}`); continue; }
     const prev = entries[key];
-    if (prev && EXT_RANK[path.extname(prev.f)] >= EXT_RANK[ext]) continue;
-    const e = { f: dir + '/' + name, w: size.w, h: size.h };
-    // 横並びアニメーション：正方形コマ数
-    if (cat === 'anim') e.frames = Math.max(1, Math.round(size.w / size.h));
-    // 戦闘スプライト・モンスター・ボス：横幅が高さの 2 倍以上なら正方形コマの横並びとみなす
-    else if ((cat === 'sprite' || cat === 'monster' || cat === 'boss') && size.w >= size.h * 2) e.frames = Math.round(size.w / size.h);
+    if (prev && prev.direct && EXT_RANK[path.extname(prev.f)] >= EXT_RANK[ext]) continue;
+    if (strip && e.w >= e.h * 1.5) e.frames = Math.max(1, Math.round(e.w / e.h));
+    if (prev && prev.px) e.px = 1;
+    if (prev && prev.dim !== undefined) e.dim = prev.dim;
+    e.direct = 1;
+    if (isOverride) e.override = 1;
     entries[key] = e;
   }
 }
+for (const [dir, d] of Object.entries(DIRECT_DIRS)) scanDir(dir, d.cat, d.ok, d.strip, false);
+const OV = path.join(ASSETS, 'overrides');
+if (fs.existsSync(OV)) {
+  for (const cat of fs.readdirSync(OV).sort()) {
+    if (!fs.statSync(path.join(OV, cat)).isDirectory()) continue;
+    scanDir('overrides/' + cat, cat, ID_CHECK[cat] || anyName, cat === 'banim' || cat === 'manim' || cat === 'fxsheet', true);
+  }
+}
+for (const e of Object.values(entries)) delete e.direct;
 
+// ---- 書き出し ----
 const sorted = Object.fromEntries(Object.keys(entries).sort().map((k) => [k, entries[k]]));
-const manifest = { version: 1, note: 'tools/build-asset-manifest.mjs が自動生成。手で編集しないでください。', entries: sorted };
-const text = JSON.stringify(manifest, null, 1) + '\n';
+const manifest = { version: 2, note: 'tools/build-asset-manifest.mjs が自動生成。手で編集しないでください。', entries: sorted };
+const text = JSON.stringify(manifest) .replace(/\},"/g, '},\n"') + '\n';
 const out = path.join(ASSETS, 'manifest.json');
 const old = fs.existsSync(out) ? fs.readFileSync(out, 'utf8') : '';
 
 // ---- レポート ----
 const count = (cat) => Object.keys(sorted).filter((k) => k.startsWith(cat + '/')).length;
 const rows = [
-  ['キャラ全身イラスト', 'portrait', charIds.size], ['キャラアイコン', 'icon', charIds.size], ['キャラ戦闘スプライト', 'sprite', charIds.size],
-  ['キャラアニメーション', 'anim', charIds.size * ANIMS.length], ['必殺技カットイン', 'cutin', charIds.size],
-  ['武器アイコン', 'weapon', weaponIds.size], ['防具・装飾アイコン', 'equip', equipIds.size],
-  ['モンスター', 'monster', Object.keys(ENEMIES).length], ['ボス', 'boss', Object.keys(BOSSES).length],
-  ['ガチャ', 'gacha', BANNERS.length + 1], ['背景', 'bg', null], ['地面・装飾', 'tile', null], ['エフェクト', 'effect', null], ['UIアイコン', 'uiicon', null],
+  ['戦闘キャラ（ドット絵）', 'bchar', charIds.size], ['キャラ立ち絵', 'portrait', charIds.size], ['キャラSD参考', 'chibi', charIds.size], ['キャラカード', 'card', charIds.size],
+  ['戦闘モンスター', 'bmon', Object.keys(ENEMIES).length], ['モンスター絵', 'imon', Object.keys(ENEMIES).length],
+  ['戦闘ボス', 'bboss', Object.keys(BOSSES).length], ['ボス絵', 'iboss', Object.keys(BOSSES).length],
+  ['戦闘武器', 'bweapon', weaponIds.size], ['装備イラスト', 'iequip', equipIds.size],
+  ['地面', 'ground', WORLDS.length - 1], ['ワールド選択背景', 'worldsel', WORLDS.length - 1],
+  ['フィールド配置物', 'prop', null], ['エフェクト', 'fx', null],
+  ['将来用エリート（戦闘/絵）', 'belite', null], ['将来用エリート絵', 'ielite', null], ['将来用巨大ボス', 'bgiant', null], ['将来用巨大ボス絵', 'igiant', null],
+  ['将来用隠しボス', 'bhidden', null], ['将来用隠しボス絵', 'ihidden', null],
+  ['正式アニメーション', 'banim', charIds.size * ANIMS.length], ['敵アニメーション', 'manim', null], ['カットイン', 'cutin', charIds.size],
 ];
-console.log('画像素材の登録状況');
-for (const [label, cat, total] of rows) console.log(`  ${label.padEnd(12, '　')} ${String(count(cat)).padStart(4)}${total ? ' / ' + total : ''}`);
+console.log('画像素材の登録状況（提供素材 ' + (pack.assets || []).length + ' 点）');
+for (const [label, cat, total] of rows) console.log(`  ${label.padEnd(14, '　')} ${String(count(cat)).padStart(4)}${total ? ' / ' + total : ''}`);
+for (const [id, why] of Object.entries(BOSS_UNASSIGNED)) console.log('  ・ボス ' + id + ' は素材未割り当て：' + why);
 for (const w of warnings) console.log('  ⚠ ' + w);
+for (const w of errors) console.log('  ✖ ' + w);
 
 if (CHECK) {
   if (text !== old) console.log('manifest.json が最新ではありません（node tools/build-asset-manifest.mjs を実行してください）');
-  process.exit(warnings.some((w) => w.startsWith('不明')) || text !== old ? 1 : 0);
+  process.exit(errors.length || warnings.some((w) => w.startsWith('不明')) || text !== old ? 1 : 0);
 }
+if (errors.length) { console.log('エラーがあるため manifest.json を更新しません'); process.exit(1); }
 if (text !== old) { fs.writeFileSync(out, text); console.log('assets/manifest.json を更新しました（' + Object.keys(sorted).length + '件）'); }
 else console.log('assets/manifest.json は最新です');

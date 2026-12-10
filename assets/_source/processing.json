@@ -1,0 +1,5867 @@
+{
+ "version": 1,
+ "note": "tools/process-assets.py の処理記録。",
+ "items": {
+  "battle.characters.rio": {
+   "fringe": 539,
+   "shadow": 345,
+   "size": [
+    172,
+    171
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.characters.mina": {
+   "fringe": 606,
+   "shadow": 0,
+   "size": [
+    166,
+    182
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.characters.kuro": {
+   "fringe": 533,
+   "shadow": 0,
+   "size": [
+    162,
+    172
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.characters.tetra": {
+   "fringe": 622,
+   "shadow": 0,
+   "size": [
+    175,
+    182
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.characters.garo": {
+   "fringe": 582,
+   "shadow": 405,
+   "size": [
+    182,
+    175
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.characters.pom": {
+   "fringe": 629,
+   "shadow": 0,
+   "size": [
+    171,
+    176
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.characters.seira": {
+   "fringe": 597,
+   "shadow": 201,
+   "size": [
+    172,
+    178
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.characters.dante": {
+   "fringe": 513,
+   "shadow": 290,
+   "size": [
+    177,
+    178
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.characters.yuki": {
+   "fringe": 628,
+   "shadow": 0,
+   "size": [
+    179,
+    178
+   ],
+   "flags": []
+  },
+  "battle.characters.sieg": {
+   "fringe": 862,
+   "shadow": 0,
+   "size": [
+    183,
+    185
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.characters.fey": {
+   "fringe": 674,
+   "shadow": 0,
+   "size": [
+    159,
+    178
+   ],
+   "flags": []
+  },
+  "battle.characters.borg": {
+   "fringe": 714,
+   "shadow": 236,
+   "size": [
+    191,
+    177
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.characters.aria": {
+   "fringe": 679,
+   "shadow": 0,
+   "size": [
+    185,
+    174
+   ],
+   "flags": []
+  },
+  "battle.characters.gale": {
+   "fringe": 801,
+   "shadow": 0,
+   "size": [
+    177,
+    177
+   ],
+   "flags": []
+  },
+  "battle.characters.nox": {
+   "fringe": 500,
+   "shadow": 0,
+   "size": [
+    184,
+    178
+   ],
+   "flags": []
+  },
+  "battle.characters.rin": {
+   "fringe": 499,
+   "shadow": 0,
+   "size": [
+    173,
+    174
+   ],
+   "flags": []
+  },
+  "battle.characters.mel": {
+   "fringe": 672,
+   "shadow": 0,
+   "size": [
+    183,
+    173
+   ],
+   "flags": []
+  },
+  "battle.characters.kait": {
+   "fringe": 594,
+   "shadow": 467,
+   "size": [
+    177,
+    178
+   ],
+   "flags": []
+  },
+  "battle.characters.lucia": {
+   "fringe": 818,
+   "shadow": 0,
+   "size": [
+    191,
+    186
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.characters.valdo": {
+   "fringe": 756,
+   "shadow": 0,
+   "size": [
+    190,
+    177
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.characters.sylphy": {
+   "fringe": 734,
+   "shadow": 0,
+   "size": [
+    183,
+    183
+   ],
+   "flags": []
+  },
+  "battle.characters.ignis": {
+   "fringe": 741,
+   "shadow": 0,
+   "size": [
+    191,
+    179
+   ],
+   "flags": []
+  },
+  "battle.characters.glacies": {
+   "fringe": 744,
+   "shadow": 0,
+   "size": [
+    197,
+    183
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.characters.chronoa": {
+   "fringe": 591,
+   "shadow": 0,
+   "size": [
+    176,
+    180
+   ],
+   "flags": []
+  },
+  "battle.characters.raizel": {
+   "fringe": 890,
+   "shadow": 0,
+   "size": [
+    186,
+    183
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.characters.noir": {
+   "fringe": 744,
+   "shadow": 222,
+   "size": [
+    191,
+    176
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.characters.seraphina": {
+   "fringe": 875,
+   "shadow": 0,
+   "size": [
+    189,
+    186
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.characters.abyss": {
+   "fringe": 700,
+   "shadow": 0,
+   "size": [
+    189,
+    180
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.characters.xenova": {
+   "fringe": 751,
+   "shadow": 0,
+   "size": [
+    185,
+    176
+   ],
+   "flags": []
+  },
+  "battle.characters.arcadia": {
+   "fringe": 663,
+   "shadow": 0,
+   "size": [
+    195,
+    186
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.characters.void_zero": {
+   "fringe": 1068,
+   "shadow": 0,
+   "size": [
+    192,
+    186
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.monsters.slime": {
+   "fringe": 1003,
+   "shadow": 73,
+   "holes": 1118,
+   "size": [
+    279,
+    271
+   ],
+   "flags": []
+  },
+  "battle.monsters.bat": {
+   "fringe": 1372,
+   "shadow": 0,
+   "holes": 2410,
+   "size": [
+    303,
+    274
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.monsters.goblin": {
+   "fringe": 1005,
+   "shadow": 0,
+   "holes": 1085,
+   "size": [
+    285,
+    276
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.monsters.mushroom": {
+   "fringe": 1332,
+   "shadow": 46,
+   "holes": 2349,
+   "size": [
+    295,
+    293
+   ],
+   "flags": []
+  },
+  "battle.monsters.boar": {
+   "fringe": 1005,
+   "shadow": 0,
+   "holes": 883,
+   "size": [
+    317,
+    282
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.monsters.skeleton_archer": {
+   "fringe": 1114,
+   "shadow": 96,
+   "holes": 7248,
+   "size": [
+    297,
+    301
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.monsters.wraith": {
+   "fringe": 917,
+   "shadow": 0,
+   "holes": 220,
+   "size": [
+    292,
+    318
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.monsters.treant": {
+   "fringe": 1450,
+   "shadow": 0,
+   "holes": 2590,
+   "size": [
+    325,
+    310
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.monsters.lava_beetle": {
+   "fringe": 931,
+   "shadow": 0,
+   "holes": 3423,
+   "size": [
+    311,
+    267
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.monsters.goblin_mage": {
+   "fringe": 1246,
+   "shadow": 0,
+   "holes": 1078,
+   "size": [
+    277,
+    289
+   ],
+   "flags": []
+  },
+  "battle.monsters.mana_jelly": {
+   "fringe": 450,
+   "shadow": 0,
+   "holes": 5377,
+   "size": [
+    293,
+    283
+   ],
+   "flags": []
+  },
+  "battle.monsters.crystal_slime": {
+   "fringe": 432,
+   "shadow": 43,
+   "holes": 2963,
+   "size": [
+    278,
+    213
+   ],
+   "flags": []
+  },
+  "battle.monsters.ice_wolf": {
+   "fringe": 705,
+   "shadow": 0,
+   "holes": 7306,
+   "size": [
+    293,
+    296
+   ],
+   "flags": []
+  },
+  "battle.monsters.treasure_goblin": {
+   "fringe": 1147,
+   "shadow": 57,
+   "holes": 524,
+   "size": [
+    286,
+    294
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.monsters.gold_slime": {
+   "fringe": 882,
+   "shadow": 107,
+   "holes": 1484,
+   "size": [
+    290,
+    291
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.monsters.demon_dragon": {
+   "fringe": 1620,
+   "shadow": 70,
+   "holes": 4702,
+   "size": [
+    334,
+    282
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.elites.dark_knight": {
+   "fringe": 1837,
+   "shadow": 0,
+   "holes": 83,
+   "size": [
+    307,
+    295
+   ],
+   "flags": [
+    "match_by_appearance_not_slot"
+   ]
+  },
+  "battle.elites.frost_werewolf": {
+   "fringe": 2318,
+   "shadow": 0,
+   "holes": 812,
+   "size": [
+    297,
+    289
+   ],
+   "flags": [
+    "match_by_appearance_not_slot"
+   ]
+  },
+  "battle.elites.lava_golem": {
+   "fringe": 888,
+   "shadow": 0,
+   "holes": 657,
+   "size": [
+    301,
+    291
+   ],
+   "flags": [
+    "match_by_appearance_not_slot"
+   ]
+  },
+  "battle.elites.hydra": {
+   "fringe": 2116,
+   "shadow": 0,
+   "holes": 1059,
+   "size": [
+    301,
+    307
+   ],
+   "flags": [
+    "match_by_appearance_not_slot"
+   ]
+  },
+  "battle.elites.medusa": {
+   "fringe": 2742,
+   "shadow": 0,
+   "holes": 2215,
+   "size": [
+    300,
+    302
+   ],
+   "flags": [
+    "match_by_appearance_not_slot"
+   ]
+  },
+  "battle.elites.minotaur": {
+   "fringe": 2366,
+   "shadow": 0,
+   "holes": 1078,
+   "size": [
+    300,
+    296
+   ],
+   "flags": [
+    "match_by_appearance_not_slot"
+   ]
+  },
+  "battle.elites.lich": {
+   "fringe": 1938,
+   "shadow": 0,
+   "holes": 327,
+   "size": [
+    304,
+    306
+   ],
+   "flags": [
+    "match_by_appearance_not_slot"
+   ]
+  },
+  "battle.elites.angel_knight": {
+   "fringe": 3665,
+   "shadow": 0,
+   "holes": 2859,
+   "size": [
+    302,
+    303
+   ],
+   "flags": [
+    "match_by_appearance_not_slot"
+   ]
+  },
+  "battle.elites.crystal_scorpion": {
+   "fringe": 2829,
+   "shadow": 0,
+   "holes": 41,
+   "size": [
+    300,
+    300
+   ],
+   "flags": [
+    "match_by_appearance_not_slot"
+   ]
+  },
+  "battle.elites.ice_golem": {
+   "fringe": 2063,
+   "shadow": 0,
+   "holes": 454,
+   "size": [
+    304,
+    298
+   ],
+   "flags": [
+    "match_by_appearance_not_slot"
+   ]
+  },
+  "battle.elites.phoenix": {
+   "fringe": 1820,
+   "shadow": 0,
+   "holes": 398,
+   "size": [
+    311,
+    309
+   ],
+   "flags": [
+    "match_by_appearance_not_slot",
+    "edge_contact_review"
+   ]
+  },
+  "battle.elites.abyss_octopus": {
+   "fringe": 2213,
+   "shadow": 0,
+   "holes": 2526,
+   "size": [
+    301,
+    303
+   ],
+   "flags": [
+    "match_by_appearance_not_slot"
+   ]
+  },
+  "battle.elites.mechanical_golem": {
+   "fringe": 1786,
+   "shadow": 0,
+   "holes": 4416,
+   "size": [
+    306,
+    303
+   ],
+   "flags": [
+    "match_by_appearance_not_slot",
+    "edge_contact_review"
+   ]
+  },
+  "battle.elites.ancient_treant": {
+   "fringe": 3140,
+   "shadow": 0,
+   "holes": 3914,
+   "size": [
+    307,
+    305
+   ],
+   "flags": [
+    "match_by_appearance_not_slot"
+   ]
+  },
+  "battle.elites.purple_dragon": {
+   "fringe": 2337,
+   "shadow": 0,
+   "holes": 4374,
+   "size": [
+    310,
+    309
+   ],
+   "flags": [
+    "match_by_appearance_not_slot",
+    "edge_contact_review"
+   ]
+  },
+  "battle.elites.crimson_lord": {
+   "fringe": 1298,
+   "shadow": 0,
+   "holes": 5253,
+   "size": [
+    308,
+    308
+   ],
+   "flags": [
+    "match_by_appearance_not_slot",
+    "edge_contact_review"
+   ]
+  },
+  "battle.bosses.fire_dragon": {
+   "fringe": 1264,
+   "shadow": 0,
+   "holes": 832,
+   "size": [
+    311,
+    303
+   ],
+   "flags": []
+  },
+  "battle.bosses.ice_dragon": {
+   "fringe": 1913,
+   "shadow": 0,
+   "holes": 2511,
+   "size": [
+    305,
+    302
+   ],
+   "flags": []
+  },
+  "battle.bosses.gold_dragon": {
+   "fringe": 1761,
+   "shadow": 0,
+   "holes": 8647,
+   "size": [
+    306,
+    298
+   ],
+   "flags": []
+  },
+  "battle.bosses.sea_god": {
+   "fringe": 1587,
+   "shadow": 0,
+   "holes": 1741,
+   "size": [
+    304,
+    297
+   ],
+   "flags": []
+  },
+  "battle.bosses.hydra": {
+   "fringe": 2631,
+   "shadow": 0,
+   "holes": 2044,
+   "size": [
+    309,
+    302
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.bosses.ancient_golem": {
+   "fringe": 3014,
+   "shadow": 0,
+   "holes": 2298,
+   "size": [
+    307,
+    304
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.bosses.undead_king": {
+   "fringe": 1933,
+   "shadow": 0,
+   "holes": 643,
+   "size": [
+    309,
+    304
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.bosses.fallen_angel": {
+   "fringe": 5250,
+   "shadow": 0,
+   "holes": 1506,
+   "size": [
+    307,
+    302
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.bosses.inferno_king": {
+   "fringe": 1518,
+   "shadow": 0,
+   "holes": 1807,
+   "size": [
+    310,
+    303
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.bosses.time_lord": {
+   "fringe": 1262,
+   "shadow": 0,
+   "holes": 6648,
+   "size": [
+    311,
+    302
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.bosses.leviathan": {
+   "fringe": 1567,
+   "shadow": 0,
+   "holes": 5237,
+   "size": [
+    307,
+    305
+   ],
+   "flags": []
+  },
+  "battle.bosses.astral_dragon": {
+   "fringe": 1935,
+   "shadow": 0,
+   "holes": 1953,
+   "size": [
+    306,
+    302
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.bosses.void_god": {
+   "fringe": 2479,
+   "shadow": 4,
+   "holes": 1553,
+   "size": [
+    308,
+    303
+   ],
+   "flags": []
+  },
+  "battle.bosses.lava_titan": {
+   "fringe": 955,
+   "shadow": 0,
+   "holes": 2596,
+   "size": [
+    310,
+    300
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.bosses.cosmic_lord": {
+   "fringe": 2249,
+   "shadow": 0,
+   "holes": 2670,
+   "size": [
+    313,
+    297
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.bosses.sky_citadel": {
+   "fringe": 4718,
+   "shadow": 0,
+   "holes": 897,
+   "size": [
+    307,
+    301
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.hidden_bosses.absolute_void": {
+   "fringe": 2156,
+   "shadow": 1,
+   "holes": 8098,
+   "size": [
+    381,
+    369
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.hidden_bosses.creation_goddess": {
+   "fringe": 2192,
+   "shadow": 0,
+   "holes": 11670,
+   "size": [
+    383,
+    382
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.hidden_bosses.chaos_entity": {
+   "fringe": 2846,
+   "shadow": 0,
+   "holes": 5623,
+   "size": [
+    381,
+    375
+   ],
+   "flags": []
+  },
+  "battle.hidden_bosses.astral_dragon": {
+   "fringe": 2792,
+   "shadow": 0,
+   "holes": 15771,
+   "size": [
+    384,
+    376
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.hidden_bosses.time_emperor": {
+   "fringe": 1802,
+   "shadow": 0,
+   "holes": 8650,
+   "size": [
+    379,
+    375
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.hidden_bosses.observer": {
+   "fringe": 3906,
+   "shadow": 0,
+   "holes": 5864,
+   "size": [
+    382,
+    383
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.hidden_bosses.supreme_god": {
+   "fringe": 4895,
+   "shadow": 0,
+   "holes": 8681,
+   "size": [
+    380,
+    384
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.hidden_bosses.void_omega": {
+   "fringe": 7772,
+   "shadow": 4,
+   "holes": 2411,
+   "size": [
+    380,
+    376
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.weapons.sword_n": {
+   "fringe": 317,
+   "size": [
+    123,
+    127
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.weapons.sword_r": {
+   "fringe": 358,
+   "size": [
+    120,
+    126
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.weapons.sword_sr": {
+   "fringe": 332,
+   "size": [
+    124,
+    132
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.weapons.sword_ssr": {
+   "fringe": 257,
+   "size": [
+    131,
+    138
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.weapons.sword_ur": {
+   "fringe": 204,
+   "size": [
+    123,
+    138
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.weapons.sword_lr": {
+   "fringe": 661,
+   "size": [
+    134,
+    138
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.weapons.sword_mr": {
+   "fringe": 402,
+   "size": [
+    129,
+    133
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.weapons.sword_gr": {
+   "fringe": 496,
+   "size": [
+    124,
+    136
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.weapons.sword_ex": {
+   "fringe": 392,
+   "size": [
+    132,
+    137
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.weapons.greatsword_n": {
+   "fringe": 313,
+   "size": [
+    137,
+    138
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.weapons.greatsword_r": {
+   "fringe": 458,
+   "size": [
+    133,
+    140
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.weapons.greatsword_sr": {
+   "fringe": 336,
+   "size": [
+    138,
+    147
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.weapons.greatsword_ssr": {
+   "fringe": 242,
+   "size": [
+    141,
+    144
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.weapons.greatsword_ur": {
+   "fringe": 260,
+   "size": [
+    132,
+    141
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.weapons.greatsword_lr": {
+   "fringe": 688,
+   "size": [
+    144,
+    142
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.weapons.greatsword_mr": {
+   "fringe": 626,
+   "size": [
+    136,
+    139
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.weapons.greatsword_gr": {
+   "fringe": 578,
+   "size": [
+    134,
+    143
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.weapons.greatsword_ex": {
+   "fringe": 331,
+   "size": [
+    134,
+    146
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.weapons.dagger_n": {
+   "fringe": 249,
+   "size": [
+    110,
+    107
+   ],
+   "flags": []
+  },
+  "battle.weapons.dagger_r": {
+   "fringe": 291,
+   "size": [
+    101,
+    111
+   ],
+   "flags": []
+  },
+  "battle.weapons.dagger_sr": {
+   "fringe": 341,
+   "size": [
+    114,
+    112
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.weapons.dagger_ssr": {
+   "fringe": 321,
+   "size": [
+    114,
+    114
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.weapons.dagger_ur": {
+   "fringe": 181,
+   "size": [
+    111,
+    111
+   ],
+   "flags": []
+  },
+  "battle.weapons.dagger_lr": {
+   "fringe": 424,
+   "size": [
+    113,
+    114
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.weapons.dagger_mr": {
+   "fringe": 263,
+   "size": [
+    106,
+    113
+   ],
+   "flags": []
+  },
+  "battle.weapons.dagger_gr": {
+   "fringe": 351,
+   "size": [
+    111,
+    114
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.weapons.dagger_ex": {
+   "fringe": 221,
+   "size": [
+    114,
+    111
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.weapons.spear_n": {
+   "fringe": 335,
+   "size": [
+    129,
+    124
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.weapons.spear_r": {
+   "fringe": 344,
+   "size": [
+    125,
+    120
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.weapons.spear_sr": {
+   "fringe": 406,
+   "size": [
+    132,
+    131
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.weapons.spear_ssr": {
+   "fringe": 452,
+   "size": [
+    127,
+    132
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.weapons.spear_ur": {
+   "fringe": 156,
+   "size": [
+    131,
+    132
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.weapons.spear_lr": {
+   "fringe": 515,
+   "size": [
+    138,
+    133
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.weapons.spear_mr": {
+   "fringe": 362,
+   "size": [
+    130,
+    132
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.weapons.spear_gr": {
+   "fringe": 449,
+   "size": [
+    130,
+    133
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.weapons.spear_ex": {
+   "fringe": 297,
+   "size": [
+    132,
+    136
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.weapons.bow_n": {
+   "fringe": 510,
+   "size": [
+    122,
+    114
+   ],
+   "flags": []
+  },
+  "battle.weapons.bow_r": {
+   "fringe": 700,
+   "size": [
+    126,
+    117
+   ],
+   "flags": []
+  },
+  "battle.weapons.bow_sr": {
+   "fringe": 763,
+   "size": [
+    126,
+    120
+   ],
+   "flags": []
+  },
+  "battle.weapons.bow_ssr": {
+   "fringe": 602,
+   "size": [
+    128,
+    116
+   ],
+   "flags": []
+  },
+  "battle.weapons.bow_ur": {
+   "fringe": 505,
+   "size": [
+    123,
+    124
+   ],
+   "flags": []
+  },
+  "battle.weapons.bow_lr": {
+   "fringe": 841,
+   "size": [
+    132,
+    119
+   ],
+   "flags": []
+  },
+  "battle.weapons.bow_mr": {
+   "fringe": 735,
+   "size": [
+    130,
+    125
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.weapons.bow_gr": {
+   "fringe": 939,
+   "size": [
+    129,
+    115
+   ],
+   "flags": []
+  },
+  "battle.weapons.bow_ex": {
+   "fringe": 649,
+   "size": [
+    124,
+    118
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.weapons.staff_n": {
+   "fringe": 323,
+   "size": [
+    114,
+    128
+   ],
+   "flags": []
+  },
+  "battle.weapons.staff_r": {
+   "fringe": 376,
+   "size": [
+    116,
+    128
+   ],
+   "flags": []
+  },
+  "battle.weapons.staff_sr": {
+   "fringe": 528,
+   "size": [
+    123,
+    134
+   ],
+   "flags": []
+  },
+  "battle.weapons.staff_ssr": {
+   "fringe": 318,
+   "size": [
+    125,
+    135
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.weapons.staff_ur": {
+   "fringe": 255,
+   "size": [
+    118,
+    128
+   ],
+   "flags": []
+  },
+  "battle.weapons.staff_lr": {
+   "fringe": 682,
+   "size": [
+    128,
+    134
+   ],
+   "flags": []
+  },
+  "battle.weapons.staff_mr": {
+   "fringe": 428,
+   "size": [
+    115,
+    134
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.weapons.staff_gr": {
+   "fringe": 496,
+   "size": [
+    128,
+    135
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.weapons.staff_ex": {
+   "fringe": 461,
+   "size": [
+    117,
+    137
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.weapons.grimoire_n": {
+   "fringe": 279,
+   "size": [
+    120,
+    111
+   ],
+   "flags": []
+  },
+  "battle.weapons.grimoire_r": {
+   "fringe": 287,
+   "size": [
+    128,
+    111
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.weapons.grimoire_sr": {
+   "fringe": 373,
+   "size": [
+    133,
+    114
+   ],
+   "flags": []
+  },
+  "battle.weapons.grimoire_ssr": {
+   "fringe": 271,
+   "size": [
+    128,
+    116
+   ],
+   "flags": []
+  },
+  "battle.weapons.grimoire_ur": {
+   "fringe": 260,
+   "size": [
+    128,
+    111
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.weapons.grimoire_lr": {
+   "fringe": 504,
+   "size": [
+    141,
+    116
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.weapons.grimoire_mr": {
+   "fringe": 376,
+   "size": [
+    130,
+    106
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.weapons.grimoire_gr": {
+   "fringe": 315,
+   "size": [
+    123,
+    114
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.weapons.grimoire_ex": {
+   "fringe": 330,
+   "size": [
+    126,
+    116
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.weapons.scythe_n": {
+   "fringe": 388,
+   "size": [
+    115,
+    128
+   ],
+   "flags": []
+  },
+  "battle.weapons.scythe_r": {
+   "fringe": 397,
+   "size": [
+    127,
+    138
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.weapons.scythe_sr": {
+   "fringe": 445,
+   "size": [
+    124,
+    142
+   ],
+   "flags": []
+  },
+  "battle.weapons.scythe_ssr": {
+   "fringe": 512,
+   "size": [
+    133,
+    139
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.weapons.scythe_ur": {
+   "fringe": 285,
+   "size": [
+    123,
+    138
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.weapons.scythe_lr": {
+   "fringe": 611,
+   "size": [
+    132,
+    142
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.weapons.scythe_mr": {
+   "fringe": 567,
+   "size": [
+    131,
+    142
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.weapons.scythe_gr": {
+   "fringe": 651,
+   "size": [
+    122,
+    143
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.weapons.scythe_ex": {
+   "fringe": 365,
+   "size": [
+    127,
+    143
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.weapons.arcane_n": {
+   "fringe": 282,
+   "size": [
+    116,
+    119
+   ],
+   "flags": []
+  },
+  "battle.weapons.arcane_r": {
+   "fringe": 312,
+   "size": [
+    129,
+    125
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.weapons.arcane_sr": {
+   "fringe": 387,
+   "size": [
+    139,
+    129
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.weapons.arcane_ssr": {
+   "fringe": 307,
+   "size": [
+    132,
+    131
+   ],
+   "flags": []
+  },
+  "battle.weapons.arcane_ur": {
+   "fringe": 219,
+   "size": [
+    124,
+    127
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.weapons.arcane_lr": {
+   "fringe": 544,
+   "size": [
+    144,
+    140
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.weapons.arcane_mr": {
+   "fringe": 536,
+   "size": [
+    134,
+    126
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.weapons.arcane_gr": {
+   "fringe": 402,
+   "size": [
+    126,
+    140
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.weapons.arcane_ex": {
+   "fringe": 204,
+   "size": [
+    127,
+    134
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.props.tree": {
+   "fringe": 516,
+   "holes": 0,
+   "size": [
+    138,
+    151
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.props.dead_tree": {
+   "fringe": 1133,
+   "holes": 0,
+   "size": [
+    144,
+    143
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.props.pine": {
+   "fringe": 502,
+   "holes": 56,
+   "size": [
+    125,
+    151
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.props.snow_tree": {
+   "fringe": 558,
+   "holes": 1125,
+   "size": [
+    128,
+    148
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.props.magic_tree": {
+   "fringe": 341,
+   "holes": 772,
+   "size": [
+    145,
+    150
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.props.bush": {
+   "fringe": 380,
+   "holes": 0,
+   "size": [
+    131,
+    110
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.props.grass": {
+   "fringe": 588,
+   "holes": 0,
+   "size": [
+    125,
+    97
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.props.flowers": {
+   "fringe": 393,
+   "holes": 380,
+   "size": [
+    116,
+    99
+   ],
+   "flags": []
+  },
+  "battle.props.mushroom": {
+   "fringe": 464,
+   "holes": 0,
+   "size": [
+    133,
+    137
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.props.alien_plant": {
+   "fringe": 594,
+   "holes": 386,
+   "size": [
+    136,
+    144
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.props.small_rock": {
+   "fringe": 258,
+   "holes": 0,
+   "size": [
+    120,
+    91
+   ],
+   "flags": []
+  },
+  "battle.props.large_rock": {
+   "fringe": 388,
+   "holes": 0,
+   "size": [
+    144,
+    128
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.props.blue_crystal": {
+   "fringe": 166,
+   "holes": 0,
+   "size": [
+    114,
+    126
+   ],
+   "flags": []
+  },
+  "battle.props.fire_crystal": {
+   "fringe": 308,
+   "holes": 12,
+   "size": [
+    129,
+    129
+   ],
+   "flags": []
+  },
+  "battle.props.ice_crystal": {
+   "fringe": 190,
+   "holes": 378,
+   "size": [
+    128,
+    128
+   ],
+   "flags": []
+  },
+  "battle.props.lightning_crystal": {
+   "fringe": 592,
+   "holes": 0,
+   "size": [
+    125,
+    118
+   ],
+   "flags": []
+  },
+  "battle.props.light_crystal": {
+   "fringe": 541,
+   "holes": 230,
+   "size": [
+    120,
+    125
+   ],
+   "flags": []
+  },
+  "battle.props.dark_crystal": {
+   "fringe": 449,
+   "holes": 134,
+   "size": [
+    134,
+    125
+   ],
+   "flags": []
+  },
+  "battle.props.astral_crystal": {
+   "fringe": 393,
+   "holes": 201,
+   "size": [
+    131,
+    130
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.props.void_crystal": {
+   "fringe": 796,
+   "holes": 0,
+   "size": [
+    143,
+    129
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.props.pillar": {
+   "fringe": 313,
+   "holes": 0,
+   "size": [
+    91,
+    136
+   ],
+   "flags": []
+  },
+  "battle.props.broken_pillar": {
+   "fringe": 387,
+   "holes": 0,
+   "size": [
+    137,
+    130
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.props.wall": {
+   "fringe": 341,
+   "holes": 0,
+   "size": [
+    135,
+    123
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.props.ruins": {
+   "fringe": 689,
+   "holes": 0,
+   "size": [
+    132,
+    138
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.props.altar": {
+   "fringe": 397,
+   "holes": 0,
+   "size": [
+    134,
+    105
+   ],
+   "flags": []
+  },
+  "battle.props.temple": {
+   "fringe": 316,
+   "holes": 0,
+   "size": [
+    137,
+    135
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.props.demon_gate": {
+   "fringe": 548,
+   "holes": 0,
+   "size": [
+    131,
+    139
+   ],
+   "flags": []
+  },
+  "battle.props.heaven_gate": {
+   "fringe": 430,
+   "holes": 390,
+   "size": [
+    136,
+    138
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.props.dragon_statue": {
+   "fringe": 543,
+   "holes": 0,
+   "size": [
+    124,
+    141
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.props.god_statue": {
+   "fringe": 564,
+   "holes": 0,
+   "size": [
+    124,
+    135
+   ],
+   "flags": []
+  },
+  "battle.props.crate": {
+   "fringe": 234,
+   "holes": 0,
+   "size": [
+    107,
+    109
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.props.barrel": {
+   "fringe": 199,
+   "holes": 0,
+   "size": [
+    96,
+    111
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.props.wood_fence": {
+   "fringe": 481,
+   "holes": 240,
+   "size": [
+    122,
+    111
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.props.log": {
+   "fringe": 458,
+   "holes": 0,
+   "size": [
+    135,
+    112
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.props.rubble": {
+   "fringe": 330,
+   "holes": 0,
+   "size": [
+    134,
+    96
+   ],
+   "flags": []
+  },
+  "battle.props.spikes": {
+   "fringe": 595,
+   "holes": 0,
+   "size": [
+    131,
+    102
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.props.bones": {
+   "fringe": 400,
+   "holes": 23,
+   "size": [
+    131,
+    101
+   ],
+   "flags": []
+  },
+  "battle.props.chains": {
+   "fringe": 282,
+   "holes": 0,
+   "size": [
+    131,
+    98
+   ],
+   "flags": []
+  },
+  "battle.props.iron_fence": {
+   "fringe": 594,
+   "holes": 1018,
+   "size": [
+    129,
+    106
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.props.broken_statue": {
+   "fringe": 338,
+   "holes": 0,
+   "size": [
+    127,
+    114
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.props.lava_pool": {
+   "fringe": 369,
+   "holes": 0,
+   "size": [
+    141,
+    120
+   ],
+   "flags": []
+  },
+  "battle.props.ice_pool": {
+   "fringe": 244,
+   "holes": 790,
+   "size": [
+    142,
+    116
+   ],
+   "flags": []
+  },
+  "battle.props.poison_pool": {
+   "fringe": 478,
+   "holes": 0,
+   "size": [
+    136,
+    117
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.props.puddle": {
+   "fringe": 366,
+   "holes": 0,
+   "size": [
+    131,
+    121
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.props.fissure": {
+   "fringe": 726,
+   "holes": 0,
+   "size": [
+    135,
+    132
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.props.lava_vent": {
+   "fringe": 325,
+   "holes": 13,
+   "size": [
+    132,
+    135
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.props.icicle": {
+   "fringe": 212,
+   "holes": 368,
+   "size": [
+    119,
+    135
+   ],
+   "flags": []
+  },
+  "battle.props.mana_vent": {
+   "fringe": 466,
+   "holes": 87,
+   "size": [
+    130,
+    134
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.props.floating_rock": {
+   "fringe": 611,
+   "holes": 0,
+   "size": [
+    131,
+    132
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.props.abyss_hole": {
+   "fringe": 358,
+   "holes": 0,
+   "size": [
+    144,
+    110
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.props.portal": {
+   "fringe": 264,
+   "holes": 30,
+   "size": [
+    133,
+    129
+   ],
+   "flags": []
+  },
+  "battle.props.fire_portal": {
+   "fringe": 396,
+   "holes": 11,
+   "size": [
+    130,
+    129
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.props.ice_portal": {
+   "fringe": 301,
+   "holes": 127,
+   "size": [
+    132,
+    128
+   ],
+   "flags": []
+  },
+  "battle.props.light_portal": {
+   "fringe": 340,
+   "holes": 134,
+   "size": [
+    128,
+    130
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.props.dark_portal": {
+   "fringe": 359,
+   "holes": 25,
+   "size": [
+    133,
+    129
+   ],
+   "flags": []
+  },
+  "battle.props.boss_circle": {
+   "fringe": 509,
+   "holes": 0,
+   "size": [
+    138,
+    119
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.props.heal_circle": {
+   "fringe": 669,
+   "holes": 268,
+   "size": [
+    134,
+    125
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.props.time_portal": {
+   "fringe": 466,
+   "holes": 39,
+   "size": [
+    130,
+    126
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.props.dimensional_rift": {
+   "fringe": 871,
+   "holes": 10,
+   "size": [
+    130,
+    129
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.props.divine_gate": {
+   "fringe": 313,
+   "holes": 138,
+   "size": [
+    132,
+    126
+   ],
+   "flags": []
+  },
+  "battle.props.chest": {
+   "fringe": 198,
+   "holes": 0,
+   "size": [
+    101,
+    89
+   ],
+   "flags": []
+  },
+  "battle.props.rare_chest": {
+   "fringe": 253,
+   "holes": 0,
+   "size": [
+    117,
+    97
+   ],
+   "flags": []
+  },
+  "battle.props.mythic_chest": {
+   "fringe": 331,
+   "holes": 0,
+   "size": [
+    123,
+    115
+   ],
+   "flags": []
+  },
+  "battle.props.healing_fountain": {
+   "fringe": 259,
+   "holes": 63,
+   "size": [
+    132,
+    118
+   ],
+   "flags": []
+  },
+  "battle.props.upgrade_altar": {
+   "fringe": 297,
+   "holes": 0,
+   "size": [
+    122,
+    118
+   ],
+   "flags": []
+  },
+  "battle.props.summon_altar": {
+   "fringe": 514,
+   "holes": 126,
+   "size": [
+    131,
+    118
+   ],
+   "flags": []
+  },
+  "battle.props.seal": {
+   "fringe": 249,
+   "holes": 0,
+   "size": [
+    123,
+    93
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.props.mana_device": {
+   "fringe": 359,
+   "holes": 146,
+   "size": [
+    118,
+    107
+   ],
+   "flags": []
+  },
+  "battle.props.ancient_clock": {
+   "fringe": 334,
+   "holes": 0,
+   "size": [
+    115,
+    116
+   ],
+   "flags": []
+  },
+  "battle.props.floating_relic": {
+   "fringe": 371,
+   "holes": 45,
+   "size": [
+    127,
+    111
+   ],
+   "flags": []
+  },
+  "battle.props.sky_island": {
+   "fringe": 672,
+   "holes": 0,
+   "size": [
+    142,
+    133
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.props.giant_gear": {
+   "fringe": 324,
+   "holes": 0,
+   "size": [
+    135,
+    132
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.props.floating_book": {
+   "fringe": 413,
+   "holes": 11,
+   "size": [
+    129,
+    123
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.props.planet": {
+   "fringe": 500,
+   "holes": 43,
+   "size": [
+    131,
+    121
+   ],
+   "flags": []
+  },
+  "battle.props.galaxy": {
+   "fringe": 649,
+   "holes": 70,
+   "size": [
+    138,
+    121
+   ],
+   "flags": []
+  },
+  "battle.props.black_hole": {
+   "fringe": 670,
+   "holes": 12,
+   "size": [
+    138,
+    127
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.props.halo": {
+   "fringe": 653,
+   "holes": 361,
+   "size": [
+    118,
+    128
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.props.creation_crystal": {
+   "fringe": 456,
+   "holes": 200,
+   "size": [
+    122,
+    132
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.props.dimensional_crack": {
+   "fringe": 755,
+   "holes": 28,
+   "size": [
+    130,
+    132
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.props.divine_pillar": {
+   "fringe": 578,
+   "holes": 1310,
+   "size": [
+    141,
+    129
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "battle.effects.slash": {
+   "fringe": 180,
+   "size": [
+    126,
+    125
+   ],
+   "flags": [
+    "static_effect",
+    "white_glow_may_need_alpha_review",
+    "edge_contact_review"
+   ]
+  },
+  "battle.effects.sweep": {
+   "fringe": 376,
+   "size": [
+    126,
+    125
+   ],
+   "flags": [
+    "static_effect",
+    "white_glow_may_need_alpha_review",
+    "edge_contact_review"
+   ]
+  },
+  "battle.effects.vertical_slash": {
+   "fringe": 149,
+   "size": [
+    127,
+    125
+   ],
+   "flags": [
+    "static_effect",
+    "white_glow_may_need_alpha_review"
+   ]
+  },
+  "battle.effects.cross_slash": {
+   "fringe": 307,
+   "size": [
+    125,
+    125
+   ],
+   "flags": [
+    "static_effect",
+    "white_glow_may_need_alpha_review"
+   ]
+  },
+  "battle.effects.circular_slash": {
+   "fringe": 162,
+   "size": [
+    126,
+    125
+   ],
+   "flags": [
+    "static_effect",
+    "white_glow_may_need_alpha_review",
+    "edge_contact_review"
+   ]
+  },
+  "battle.effects.combo_slash": {
+   "fringe": 239,
+   "size": [
+    126,
+    125
+   ],
+   "flags": [
+    "static_effect",
+    "white_glow_may_need_alpha_review"
+   ]
+  },
+  "battle.effects.giant_slash": {
+   "fringe": 209,
+   "size": [
+    127,
+    125
+   ],
+   "flags": [
+    "static_effect",
+    "white_glow_may_need_alpha_review",
+    "edge_contact_review"
+   ]
+  },
+  "battle.effects.thrust": {
+   "fringe": 155,
+   "size": [
+    126,
+    125
+   ],
+   "flags": [
+    "static_effect",
+    "white_glow_may_need_alpha_review",
+    "edge_contact_review"
+   ]
+  },
+  "battle.effects.impact": {
+   "fringe": 773,
+   "size": [
+    124,
+    125
+   ],
+   "flags": [
+    "static_effect",
+    "white_glow_may_need_alpha_review"
+   ]
+  },
+  "battle.effects.ground_smash": {
+   "fringe": 600,
+   "size": [
+    128,
+    125
+   ],
+   "flags": [
+    "static_effect",
+    "white_glow_may_need_alpha_review"
+   ]
+  },
+  "battle.effects.fireball": {
+   "fringe": 413,
+   "size": [
+    126,
+    125
+   ],
+   "flags": [
+    "static_effect",
+    "white_glow_may_need_alpha_review",
+    "edge_contact_review"
+   ]
+  },
+  "battle.effects.fire_arrow": {
+   "fringe": 302,
+   "size": [
+    126,
+    125
+   ],
+   "flags": [
+    "static_effect",
+    "white_glow_may_need_alpha_review",
+    "edge_contact_review"
+   ]
+  },
+  "battle.effects.flame_thrower": {
+   "fringe": 229,
+   "size": [
+    127,
+    125
+   ],
+   "flags": [
+    "static_effect",
+    "white_glow_may_need_alpha_review",
+    "edge_contact_review"
+   ]
+  },
+  "battle.effects.fire_pillar": {
+   "fringe": 294,
+   "size": [
+    125,
+    125
+   ],
+   "flags": [
+    "static_effect",
+    "white_glow_may_need_alpha_review",
+    "edge_contact_review"
+   ]
+  },
+  "battle.effects.fire_burst": {
+   "fringe": 394,
+   "size": [
+    126,
+    125
+   ],
+   "flags": [
+    "static_effect",
+    "white_glow_may_need_alpha_review"
+   ]
+  },
+  "battle.effects.fire_tornado": {
+   "fringe": 382,
+   "size": [
+    126,
+    125
+   ],
+   "flags": [
+    "static_effect",
+    "white_glow_may_need_alpha_review"
+   ]
+  },
+  "battle.effects.fire_dragon": {
+   "fringe": 355,
+   "size": [
+    127,
+    125
+   ],
+   "flags": [
+    "static_effect",
+    "white_glow_may_need_alpha_review"
+   ]
+  },
+  "battle.effects.lava_eruption": {
+   "fringe": 444,
+   "size": [
+    126,
+    125
+   ],
+   "flags": [
+    "static_effect",
+    "white_glow_may_need_alpha_review",
+    "edge_contact_review"
+   ]
+  },
+  "battle.effects.meteor": {
+   "fringe": 305,
+   "size": [
+    124,
+    125
+   ],
+   "flags": [
+    "static_effect",
+    "white_glow_may_need_alpha_review",
+    "edge_contact_review"
+   ]
+  },
+  "battle.effects.inferno": {
+   "fringe": 427,
+   "size": [
+    128,
+    125
+   ],
+   "flags": [
+    "static_effect",
+    "white_glow_may_need_alpha_review",
+    "edge_contact_review"
+   ]
+  },
+  "battle.effects.ice_ball": {
+   "fringe": 142,
+   "size": [
+    126,
+    127
+   ],
+   "flags": [
+    "static_effect",
+    "white_glow_may_need_alpha_review",
+    "edge_contact_review"
+   ]
+  },
+  "battle.effects.ice_arrow": {
+   "fringe": 177,
+   "size": [
+    126,
+    127
+   ],
+   "flags": [
+    "static_effect",
+    "white_glow_may_need_alpha_review"
+   ]
+  },
+  "battle.effects.icicle": {
+   "fringe": 207,
+   "size": [
+    127,
+    127
+   ],
+   "flags": [
+    "static_effect",
+    "white_glow_may_need_alpha_review",
+    "edge_contact_review"
+   ]
+  },
+  "battle.effects.ice_spear": {
+   "fringe": 138,
+   "size": [
+    125,
+    127
+   ],
+   "flags": [
+    "static_effect",
+    "white_glow_may_need_alpha_review"
+   ]
+  },
+  "battle.effects.ice_burst": {
+   "fringe": 311,
+   "size": [
+    126,
+    127
+   ],
+   "flags": [
+    "static_effect",
+    "white_glow_may_need_alpha_review",
+    "edge_contact_review"
+   ]
+  },
+  "battle.effects.blizzard": {
+   "fringe": 194,
+   "size": [
+    126,
+    127
+   ],
+   "flags": [
+    "static_effect",
+    "white_glow_may_need_alpha_review"
+   ]
+  },
+  "battle.effects.ice_tornado": {
+   "fringe": 293,
+   "size": [
+    127,
+    127
+   ],
+   "flags": [
+    "static_effect",
+    "white_glow_may_need_alpha_review",
+    "edge_contact_review"
+   ]
+  },
+  "battle.effects.ice_dragon": {
+   "fringe": 228,
+   "size": [
+    126,
+    127
+   ],
+   "flags": [
+    "static_effect",
+    "white_glow_may_need_alpha_review",
+    "edge_contact_review"
+   ]
+  },
+  "battle.effects.absolute_zero": {
+   "fringe": 184,
+   "size": [
+    124,
+    127
+   ],
+   "flags": [
+    "static_effect",
+    "white_glow_may_need_alpha_review",
+    "edge_contact_review"
+   ]
+  },
+  "battle.effects.area_freeze": {
+   "fringe": 300,
+   "size": [
+    128,
+    127
+   ],
+   "flags": [
+    "static_effect",
+    "white_glow_may_need_alpha_review",
+    "edge_contact_review"
+   ]
+  },
+  "battle.effects.lightning_ball": {
+   "fringe": 303,
+   "size": [
+    126,
+    127
+   ],
+   "flags": [
+    "static_effect",
+    "white_glow_may_need_alpha_review",
+    "edge_contact_review"
+   ]
+  },
+  "battle.effects.lightning": {
+   "fringe": 289,
+   "size": [
+    126,
+    127
+   ],
+   "flags": [
+    "static_effect",
+    "white_glow_may_need_alpha_review",
+    "edge_contact_review"
+   ]
+  },
+  "battle.effects.chain_lightning": {
+   "fringe": 480,
+   "size": [
+    127,
+    127
+   ],
+   "flags": [
+    "static_effect",
+    "white_glow_may_need_alpha_review",
+    "edge_contact_review"
+   ]
+  },
+  "battle.effects.lightning_spear": {
+   "fringe": 145,
+   "size": [
+    125,
+    127
+   ],
+   "flags": [
+    "static_effect",
+    "white_glow_may_need_alpha_review",
+    "edge_contact_review"
+   ]
+  },
+  "battle.effects.divine_lightning": {
+   "fringe": 309,
+   "size": [
+    126,
+    127
+   ],
+   "flags": [
+    "static_effect",
+    "white_glow_may_need_alpha_review"
+   ]
+  },
+  "battle.effects.wind_blade": {
+   "fringe": 408,
+   "size": [
+    126,
+    127
+   ],
+   "flags": [
+    "static_effect",
+    "white_glow_may_need_alpha_review"
+   ]
+  },
+  "battle.effects.tornado": {
+   "fringe": 467,
+   "size": [
+    127,
+    127
+   ],
+   "flags": [
+    "static_effect",
+    "white_glow_may_need_alpha_review"
+   ]
+  },
+  "battle.effects.windstorm": {
+   "fringe": 869,
+   "size": [
+    126,
+    127
+   ],
+   "flags": [
+    "static_effect",
+    "white_glow_may_need_alpha_review",
+    "edge_contact_review"
+   ]
+  },
+  "battle.effects.vacuum_slash": {
+   "fringe": 587,
+   "size": [
+    124,
+    127
+   ],
+   "flags": [
+    "static_effect",
+    "white_glow_may_need_alpha_review"
+   ]
+  },
+  "battle.effects.giant_storm": {
+   "fringe": 550,
+   "size": [
+    128,
+    127
+   ],
+   "flags": [
+    "static_effect",
+    "white_glow_may_need_alpha_review",
+    "edge_contact_review"
+   ]
+  },
+  "battle.effects.light_ball": {
+   "fringe": 389,
+   "size": [
+    126,
+    127
+   ],
+   "flags": [
+    "static_effect",
+    "white_glow_may_need_alpha_review"
+   ]
+  },
+  "battle.effects.holy_spear": {
+   "fringe": 415,
+   "size": [
+    126,
+    127
+   ],
+   "flags": [
+    "static_effect",
+    "white_glow_may_need_alpha_review",
+    "edge_contact_review"
+   ]
+  },
+  "battle.effects.light_pillar": {
+   "fringe": 624,
+   "size": [
+    127,
+    127
+   ],
+   "flags": [
+    "static_effect",
+    "white_glow_may_need_alpha_review",
+    "edge_contact_review"
+   ]
+  },
+  "battle.effects.holy_burst": {
+   "fringe": 462,
+   "size": [
+    125,
+    127
+   ],
+   "flags": [
+    "static_effect",
+    "white_glow_may_need_alpha_review"
+   ]
+  },
+  "battle.effects.divine_punishment": {
+   "fringe": 316,
+   "size": [
+    126,
+    127
+   ],
+   "flags": [
+    "static_effect",
+    "white_glow_may_need_alpha_review",
+    "edge_contact_review"
+   ]
+  },
+  "battle.effects.dark_ball": {
+   "fringe": 653,
+   "size": [
+    126,
+    127
+   ],
+   "flags": [
+    "static_effect",
+    "white_glow_may_need_alpha_review"
+   ]
+  },
+  "battle.effects.dark_slash": {
+   "fringe": 436,
+   "size": [
+    127,
+    127
+   ],
+   "flags": [
+    "static_effect",
+    "white_glow_may_need_alpha_review",
+    "edge_contact_review"
+   ]
+  },
+  "battle.effects.dark_pillar": {
+   "fringe": 496,
+   "size": [
+    126,
+    127
+   ],
+   "flags": [
+    "static_effect",
+    "white_glow_may_need_alpha_review",
+    "edge_contact_review"
+   ]
+  },
+  "battle.effects.curse": {
+   "fringe": 702,
+   "size": [
+    124,
+    127
+   ],
+   "flags": [
+    "static_effect",
+    "white_glow_may_need_alpha_review",
+    "edge_contact_review"
+   ]
+  },
+  "battle.effects.abyss_burst": {
+   "fringe": 701,
+   "size": [
+    128,
+    127
+   ],
+   "flags": [
+    "static_effect",
+    "white_glow_may_need_alpha_review",
+    "edge_contact_review"
+   ]
+  },
+  "battle.effects.poison_ball": {
+   "fringe": 470,
+   "size": [
+    126,
+    120
+   ],
+   "flags": [
+    "static_effect",
+    "white_glow_may_need_alpha_review"
+   ]
+  },
+  "battle.effects.poison_mist": {
+   "fringe": 381,
+   "size": [
+    126,
+    120
+   ],
+   "flags": [
+    "static_effect",
+    "white_glow_may_need_alpha_review"
+   ]
+  },
+  "battle.effects.poison_pool": {
+   "fringe": 499,
+   "size": [
+    127,
+    120
+   ],
+   "flags": [
+    "static_effect",
+    "white_glow_may_need_alpha_review",
+    "edge_contact_review"
+   ]
+  },
+  "battle.effects.vines": {
+   "fringe": 441,
+   "size": [
+    125,
+    120
+   ],
+   "flags": [
+    "static_effect",
+    "white_glow_may_need_alpha_review"
+   ]
+  },
+  "battle.effects.flower_storm": {
+   "fringe": 626,
+   "size": [
+    126,
+    120
+   ],
+   "flags": [
+    "static_effect",
+    "white_glow_may_need_alpha_review"
+   ]
+  },
+  "battle.effects.water_ball": {
+   "fringe": 244,
+   "size": [
+    126,
+    120
+   ],
+   "flags": [
+    "static_effect",
+    "white_glow_may_need_alpha_review"
+   ]
+  },
+  "battle.effects.water_wave": {
+   "fringe": 210,
+   "size": [
+    127,
+    120
+   ],
+   "flags": [
+    "static_effect",
+    "white_glow_may_need_alpha_review",
+    "edge_contact_review"
+   ]
+  },
+  "battle.effects.rock_projectile": {
+   "fringe": 704,
+   "size": [
+    126,
+    120
+   ],
+   "flags": [
+    "static_effect",
+    "white_glow_may_need_alpha_review",
+    "edge_contact_review"
+   ]
+  },
+  "battle.effects.earthquake": {
+   "fringe": 505,
+   "size": [
+    124,
+    120
+   ],
+   "flags": [
+    "static_effect",
+    "white_glow_may_need_alpha_review",
+    "edge_contact_review"
+   ]
+  },
+  "battle.effects.crystal_burst": {
+   "fringe": 347,
+   "size": [
+    128,
+    120
+   ],
+   "flags": [
+    "static_effect",
+    "white_glow_may_need_alpha_review",
+    "edge_contact_review"
+   ]
+  },
+  "battle.effects.time_stop": {
+   "fringe": 431,
+   "size": [
+    126,
+    123
+   ],
+   "flags": [
+    "static_effect",
+    "white_glow_may_need_alpha_review",
+    "edge_contact_review"
+   ]
+  },
+  "battle.effects.time_acceleration": {
+   "fringe": 401,
+   "size": [
+    126,
+    123
+   ],
+   "flags": [
+    "static_effect",
+    "white_glow_may_need_alpha_review",
+    "edge_contact_review"
+   ]
+  },
+  "battle.effects.space_cut": {
+   "fringe": 581,
+   "size": [
+    127,
+    123
+   ],
+   "flags": [
+    "static_effect",
+    "white_glow_may_need_alpha_review",
+    "edge_contact_review"
+   ]
+  },
+  "battle.effects.dimension_rift": {
+   "fringe": 370,
+   "size": [
+    125,
+    123
+   ],
+   "flags": [
+    "static_effect",
+    "white_glow_may_need_alpha_review",
+    "edge_contact_review"
+   ]
+  },
+  "battle.effects.gravity_field": {
+   "fringe": 505,
+   "size": [
+    126,
+    123
+   ],
+   "flags": [
+    "static_effect",
+    "white_glow_may_need_alpha_review",
+    "edge_contact_review"
+   ]
+  },
+  "battle.effects.black_hole": {
+   "fringe": 428,
+   "size": [
+    126,
+    123
+   ],
+   "flags": [
+    "static_effect",
+    "white_glow_may_need_alpha_review",
+    "edge_contact_review"
+   ]
+  },
+  "battle.effects.galaxy_burst": {
+   "fringe": 472,
+   "size": [
+    127,
+    123
+   ],
+   "flags": [
+    "static_effect",
+    "white_glow_may_need_alpha_review",
+    "edge_contact_review"
+   ]
+  },
+  "battle.effects.meteor_shower": {
+   "fringe": 877,
+   "size": [
+    126,
+    123
+   ],
+   "flags": [
+    "static_effect",
+    "white_glow_may_need_alpha_review",
+    "edge_contact_review"
+   ]
+  },
+  "battle.effects.supernova": {
+   "fringe": 625,
+   "size": [
+    124,
+    123
+   ],
+   "flags": [
+    "static_effect",
+    "white_glow_may_need_alpha_review",
+    "edge_contact_review"
+   ]
+  },
+  "battle.effects.cosmic_collapse": {
+   "fringe": 537,
+   "size": [
+    128,
+    123
+   ],
+   "flags": [
+    "static_effect",
+    "white_glow_may_need_alpha_review"
+   ]
+  },
+  "battle.effects.judgment": {
+   "fringe": 462,
+   "size": [
+    126,
+    124
+   ],
+   "flags": [
+    "static_effect",
+    "white_glow_may_need_alpha_review"
+   ]
+  },
+  "battle.effects.divine_domain": {
+   "fringe": 577,
+   "size": [
+    126,
+    124
+   ],
+   "flags": [
+    "static_effect",
+    "white_glow_may_need_alpha_review"
+   ]
+  },
+  "battle.effects.heavenly_light": {
+   "fringe": 423,
+   "size": [
+    127,
+    124
+   ],
+   "flags": [
+    "static_effect",
+    "white_glow_may_need_alpha_review",
+    "edge_contact_review"
+   ]
+  },
+  "battle.effects.fallen_wave": {
+   "fringe": 607,
+   "size": [
+    125,
+    124
+   ],
+   "flags": [
+    "static_effect",
+    "white_glow_may_need_alpha_review",
+    "edge_contact_review"
+   ]
+  },
+  "battle.effects.primordial_magic": {
+   "fringe": 232,
+   "size": [
+    126,
+    124
+   ],
+   "flags": [
+    "static_effect",
+    "white_glow_may_need_alpha_review"
+   ]
+  },
+  "battle.effects.creation_magic": {
+   "fringe": 334,
+   "size": [
+    126,
+    124
+   ],
+   "flags": [
+    "static_effect",
+    "white_glow_may_need_alpha_review",
+    "edge_contact_review"
+   ]
+  },
+  "battle.effects.void_erase": {
+   "fringe": 728,
+   "size": [
+    127,
+    124
+   ],
+   "flags": [
+    "static_effect",
+    "white_glow_may_need_alpha_review",
+    "edge_contact_review"
+   ]
+  },
+  "battle.effects.dimensional_collapse": {
+   "fringe": 388,
+   "size": [
+    126,
+    124
+   ],
+   "flags": [
+    "static_effect",
+    "white_glow_may_need_alpha_review",
+    "edge_contact_review"
+   ]
+  },
+  "battle.effects.world_end": {
+   "fringe": 469,
+   "size": [
+    124,
+    124
+   ],
+   "flags": [
+    "static_effect",
+    "white_glow_may_need_alpha_review",
+    "edge_contact_review"
+   ]
+  },
+  "battle.effects.infinite_domain": {
+   "fringe": 418,
+   "size": [
+    128,
+    124
+   ],
+   "flags": [
+    "static_effect",
+    "white_glow_may_need_alpha_review"
+   ]
+  },
+  "battle.effects.heal": {
+   "fringe": 492,
+   "size": [
+    126,
+    118
+   ],
+   "flags": [
+    "static_effect",
+    "white_glow_may_need_alpha_review"
+   ]
+  },
+  "battle.effects.shield": {
+   "fringe": 72,
+   "size": [
+    126,
+    118
+   ],
+   "flags": [
+    "static_effect",
+    "white_glow_may_need_alpha_review"
+   ]
+  },
+  "battle.effects.invincible_shield": {
+   "fringe": 97,
+   "size": [
+    127,
+    118
+   ],
+   "flags": [
+    "static_effect",
+    "white_glow_may_need_alpha_review"
+   ]
+  },
+  "battle.effects.attack_buff": {
+   "fringe": 194,
+   "size": [
+    125,
+    118
+   ],
+   "flags": [
+    "static_effect",
+    "white_glow_may_need_alpha_review"
+   ]
+  },
+  "battle.effects.defense_buff": {
+   "fringe": 111,
+   "size": [
+    126,
+    118
+   ],
+   "flags": [
+    "static_effect",
+    "white_glow_may_need_alpha_review"
+   ]
+  },
+  "battle.effects.speed_buff": {
+   "fringe": 342,
+   "size": [
+    126,
+    118
+   ],
+   "flags": [
+    "static_effect",
+    "white_glow_may_need_alpha_review"
+   ]
+  },
+  "battle.effects.critical_buff": {
+   "fringe": 389,
+   "size": [
+    127,
+    118
+   ],
+   "flags": [
+    "static_effect",
+    "white_glow_may_need_alpha_review"
+   ]
+  },
+  "battle.effects.awaken_aura": {
+   "fringe": 375,
+   "size": [
+    126,
+    118
+   ],
+   "flags": [
+    "static_effect",
+    "white_glow_may_need_alpha_review"
+   ]
+  },
+  "battle.effects.summon_circle": {
+   "fringe": 233,
+   "size": [
+    124,
+    118
+   ],
+   "flags": [
+    "static_effect",
+    "white_glow_may_need_alpha_review",
+    "edge_contact_review"
+   ]
+  },
+  "battle.effects.revive": {
+   "fringe": 401,
+   "size": [
+    128,
+    118
+   ],
+   "flags": [
+    "static_effect",
+    "white_glow_may_need_alpha_review"
+   ]
+  },
+  "battle.effects.hit": {
+   "fringe": 461,
+   "size": [
+    126,
+    131
+   ],
+   "flags": [
+    "static_effect",
+    "white_glow_may_need_alpha_review"
+   ]
+  },
+  "battle.effects.critical_hit": {
+   "fringe": 496,
+   "size": [
+    126,
+    131
+   ],
+   "flags": [
+    "static_effect",
+    "white_glow_may_need_alpha_review"
+   ]
+  },
+  "battle.effects.heavy_hit": {
+   "fringe": 521,
+   "size": [
+    127,
+    131
+   ],
+   "flags": [
+    "static_effect",
+    "white_glow_may_need_alpha_review"
+   ]
+  },
+  "battle.effects.enemy_defeat": {
+   "fringe": 752,
+   "size": [
+    125,
+    131
+   ],
+   "flags": [
+    "static_effect",
+    "white_glow_may_need_alpha_review"
+   ]
+  },
+  "battle.effects.boss_defeat": {
+   "fringe": 455,
+   "size": [
+    126,
+    131
+   ],
+   "flags": [
+    "static_effect",
+    "white_glow_may_need_alpha_review",
+    "edge_contact_review"
+   ]
+  },
+  "battle.effects.item_drop": {
+   "fringe": 442,
+   "size": [
+    126,
+    131
+   ],
+   "flags": [
+    "static_effect",
+    "white_glow_may_need_alpha_review"
+   ]
+  },
+  "battle.effects.xp_gain": {
+   "fringe": 339,
+   "size": [
+    127,
+    131
+   ],
+   "flags": [
+    "static_effect",
+    "white_glow_may_need_alpha_review"
+   ]
+  },
+  "battle.effects.level_up": {
+   "fringe": 403,
+   "size": [
+    126,
+    131
+   ],
+   "flags": [
+    "static_effect",
+    "white_glow_may_need_alpha_review"
+   ]
+  },
+  "battle.effects.dodge_afterimage": {
+   "fringe": 279,
+   "size": [
+    124,
+    131
+   ],
+   "flags": [
+    "static_effect",
+    "white_glow_may_need_alpha_review",
+    "edge_contact_review"
+   ]
+  },
+  "battle.effects.transcend_awaken": {
+   "fringe": 495,
+   "size": [
+    128,
+    131
+   ],
+   "flags": [
+    "static_effect",
+    "white_glow_may_need_alpha_review",
+    "edge_contact_review"
+   ]
+  },
+  "worlds.selection.forest": {
+   "copied": true,
+   "flags": []
+  },
+  "worlds.selection.crystal_cave": {
+   "copied": true,
+   "flags": []
+  },
+  "worlds.selection.ruined_capital": {
+   "copied": true,
+   "flags": []
+  },
+  "worlds.selection.lava_realm": {
+   "copied": true,
+   "flags": []
+  },
+  "worlds.selection.permafrost": {
+   "copied": true,
+   "flags": []
+  },
+  "worlds.selection.sky_islands": {
+   "copied": true,
+   "flags": []
+  },
+  "worlds.selection.underwater_city": {
+   "copied": true,
+   "flags": []
+  },
+  "worlds.selection.dragon_sanctuary": {
+   "copied": true,
+   "flags": []
+  },
+  "worlds.selection.chaos_wasteland": {
+   "copied": true,
+   "flags": []
+  },
+  "worlds.selection.abyss": {
+   "copied": true,
+   "flags": []
+  },
+  "worlds.selection.angel_paradise": {
+   "copied": true,
+   "flags": []
+  },
+  "worlds.selection.fallen_temple": {
+   "copied": true,
+   "flags": []
+  },
+  "worlds.selection.spacetime": {
+   "copied": true,
+   "flags": []
+  },
+  "worlds.selection.astral_corridor": {
+   "copied": true,
+   "flags": []
+  },
+  "worlds.selection.void": {
+   "copied": true,
+   "flags": []
+  },
+  "worlds.selection.gods_battlefield": {
+   "copied": true,
+   "flags": []
+  },
+  "worlds.selection.primordial_cosmos": {
+   "copied": true,
+   "flags": []
+  },
+  "worlds.selection.end_dimension": {
+   "copied": true,
+   "flags": []
+  },
+  "worlds.selection.creation_realm": {
+   "copied": true,
+   "flags": []
+  },
+  "worlds.selection.infinite_divine_realm": {
+   "copied": true,
+   "flags": []
+  },
+  "worlds.ground.forest": {
+   "size": [
+    266,
+    266
+   ],
+   "luma": 102.7,
+   "dim": 0.126,
+   "flags": [
+    "not_verified_seamless",
+    "decorations_baked_in"
+   ]
+  },
+  "worlds.ground.crystal_cave": {
+   "size": [
+    267,
+    266
+   ],
+   "luma": 71.4,
+   "dim": 0.005,
+   "flags": [
+    "not_verified_seamless",
+    "decorations_baked_in"
+   ]
+  },
+  "worlds.ground.ruined_capital": {
+   "size": [
+    267,
+    266
+   ],
+   "luma": 106.1,
+   "dim": 0.139,
+   "flags": [
+    "not_verified_seamless",
+    "decorations_baked_in"
+   ]
+  },
+  "worlds.ground.lava_realm": {
+   "size": [
+    266,
+    266
+   ],
+   "luma": 64.5,
+   "dim": 0.0,
+   "flags": [
+    "not_verified_seamless",
+    "decorations_baked_in"
+   ]
+  },
+  "worlds.ground.permafrost": {
+   "size": [
+    266,
+    267
+   ],
+   "luma": 147.2,
+   "dim": 0.297,
+   "flags": [
+    "not_verified_seamless",
+    "decorations_baked_in"
+   ]
+  },
+  "worlds.ground.sky_islands": {
+   "size": [
+    267,
+    267
+   ],
+   "luma": 136.6,
+   "dim": 0.256,
+   "flags": [
+    "not_verified_seamless",
+    "decorations_baked_in"
+   ]
+  },
+  "worlds.ground.underwater_city": {
+   "size": [
+    267,
+    267
+   ],
+   "luma": 76.3,
+   "dim": 0.024,
+   "flags": [
+    "not_verified_seamless",
+    "decorations_baked_in"
+   ]
+  },
+  "worlds.ground.dragon_sanctuary": {
+   "size": [
+    266,
+    267
+   ],
+   "luma": 110.3,
+   "dim": 0.155,
+   "flags": [
+    "not_verified_seamless",
+    "decorations_baked_in"
+   ]
+  },
+  "worlds.ground.chaos_wasteland": {
+   "size": [
+    266,
+    266
+   ],
+   "luma": 106.2,
+   "dim": 0.139,
+   "flags": [
+    "not_verified_seamless",
+    "decorations_baked_in"
+   ]
+  },
+  "worlds.ground.abyss": {
+   "size": [
+    267,
+    266
+   ],
+   "luma": 59.3,
+   "dim": 0.0,
+   "flags": [
+    "not_verified_seamless",
+    "decorations_baked_in"
+   ]
+  },
+  "worlds.ground.angel_paradise": {
+   "size": [
+    267,
+    266
+   ],
+   "luma": 187.5,
+   "dim": 0.45,
+   "flags": [
+    "not_verified_seamless",
+    "decorations_baked_in"
+   ]
+  },
+  "worlds.ground.fallen_temple": {
+   "size": [
+    266,
+    266
+   ],
+   "luma": 77.0,
+   "dim": 0.027,
+   "flags": [
+    "not_verified_seamless",
+    "decorations_baked_in"
+   ]
+  },
+  "worlds.ground.spacetime": {
+   "size": [
+    266,
+    267
+   ],
+   "luma": 94.4,
+   "dim": 0.094,
+   "flags": [
+    "not_verified_seamless",
+    "decorations_baked_in"
+   ]
+  },
+  "worlds.ground.astral_corridor": {
+   "size": [
+    267,
+    267
+   ],
+   "luma": 68.0,
+   "dim": 0.0,
+   "flags": [
+    "not_verified_seamless",
+    "decorations_baked_in"
+   ]
+  },
+  "worlds.ground.void": {
+   "size": [
+    267,
+    267
+   ],
+   "luma": 56.7,
+   "dim": 0.0,
+   "flags": [
+    "not_verified_seamless",
+    "decorations_baked_in"
+   ]
+  },
+  "worlds.ground.gods_battlefield": {
+   "size": [
+    266,
+    267
+   ],
+   "luma": 113.0,
+   "dim": 0.165,
+   "flags": [
+    "not_verified_seamless",
+    "decorations_baked_in"
+   ]
+  },
+  "worlds.ground.primordial_cosmos": {
+   "size": [
+    266,
+    266
+   ],
+   "luma": 76.0,
+   "dim": 0.023,
+   "flags": [
+    "not_verified_seamless",
+    "decorations_baked_in"
+   ]
+  },
+  "worlds.ground.end_dimension": {
+   "size": [
+    267,
+    266
+   ],
+   "luma": 63.0,
+   "dim": 0.0,
+   "flags": [
+    "not_verified_seamless",
+    "decorations_baked_in"
+   ]
+  },
+  "worlds.ground.creation_realm": {
+   "size": [
+    267,
+    266
+   ],
+   "luma": 205.0,
+   "dim": 0.45,
+   "flags": [
+    "not_verified_seamless",
+    "decorations_baked_in"
+   ]
+  },
+  "worlds.ground.infinite_divine_realm": {
+   "size": [
+    266,
+    266
+   ],
+   "luma": 124.2,
+   "dim": 0.208,
+   "flags": [
+    "not_verified_seamless",
+    "decorations_baked_in"
+   ]
+  },
+  "illustrations.portraits.rio": {
+   "fringe": 680,
+   "size": [
+    192,
+    192
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "illustrations.portraits.mina": {
+   "fringe": 792,
+   "size": [
+    192,
+    192
+   ],
+   "flags": []
+  },
+  "illustrations.portraits.kuro": {
+   "fringe": 813,
+   "size": [
+    192,
+    192
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "illustrations.portraits.tetra": {
+   "fringe": 869,
+   "size": [
+    195,
+    192
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "illustrations.portraits.garo": {
+   "fringe": 867,
+   "size": [
+    197,
+    192
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "illustrations.portraits.pom": {
+   "fringe": 713,
+   "size": [
+    183,
+    192
+   ],
+   "flags": []
+  },
+  "illustrations.portraits.seira": {
+   "fringe": 751,
+   "size": [
+    196,
+    192
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "illustrations.portraits.dante": {
+   "fringe": 742,
+   "size": [
+    189,
+    192
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "illustrations.portraits.yuki": {
+   "fringe": 958,
+   "size": [
+    192,
+    192
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "illustrations.portraits.sieg": {
+   "fringe": 1152,
+   "size": [
+    192,
+    192
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "illustrations.portraits.fey": {
+   "fringe": 849,
+   "size": [
+    192,
+    192
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "illustrations.portraits.borg": {
+   "fringe": 976,
+   "size": [
+    195,
+    192
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "illustrations.portraits.aria": {
+   "fringe": 1091,
+   "size": [
+    197,
+    192
+   ],
+   "flags": []
+  },
+  "illustrations.portraits.gale": {
+   "fringe": 923,
+   "size": [
+    183,
+    192
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "illustrations.portraits.nox": {
+   "fringe": 987,
+   "size": [
+    196,
+    192
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "illustrations.portraits.rin": {
+   "fringe": 868,
+   "size": [
+    189,
+    192
+   ],
+   "flags": []
+  },
+  "illustrations.portraits.mel": {
+   "fringe": 1062,
+   "size": [
+    192,
+    192
+   ],
+   "flags": []
+  },
+  "illustrations.portraits.kait": {
+   "fringe": 1178,
+   "size": [
+    192,
+    192
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "illustrations.portraits.lucia": {
+   "fringe": 1044,
+   "size": [
+    192,
+    192
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "illustrations.portraits.valdo": {
+   "fringe": 1153,
+   "size": [
+    195,
+    192
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "illustrations.portraits.sylphy": {
+   "fringe": 1139,
+   "size": [
+    197,
+    192
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "illustrations.portraits.ignis": {
+   "fringe": 821,
+   "size": [
+    183,
+    192
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "illustrations.portraits.glacies": {
+   "fringe": 1185,
+   "size": [
+    196,
+    192
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "illustrations.portraits.chronoa": {
+   "fringe": 1124,
+   "size": [
+    189,
+    192
+   ],
+   "flags": []
+  },
+  "illustrations.portraits.raizel": {
+   "fringe": 1362,
+   "size": [
+    192,
+    192
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "illustrations.portraits.noir": {
+   "fringe": 1376,
+   "size": [
+    192,
+    192
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "illustrations.portraits.seraphina": {
+   "fringe": 1179,
+   "size": [
+    192,
+    192
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "illustrations.portraits.abyss": {
+   "fringe": 1321,
+   "size": [
+    195,
+    192
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "illustrations.portraits.xenova": {
+   "fringe": 1216,
+   "size": [
+    197,
+    192
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "illustrations.portraits.arcadia": {
+   "fringe": 950,
+   "size": [
+    183,
+    192
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "illustrations.portraits.void_zero": {
+   "fringe": 1343,
+   "size": [
+    196,
+    192
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "illustrations.chibi_reference.rio": {
+   "fringe": 637,
+   "size": [
+    194,
+    192
+   ],
+   "flags": []
+  },
+  "illustrations.chibi_reference.mina": {
+   "fringe": 630,
+   "size": [
+    190,
+    192
+   ],
+   "flags": []
+  },
+  "illustrations.chibi_reference.kuro": {
+   "fringe": 676,
+   "size": [
+    183,
+    192
+   ],
+   "flags": []
+  },
+  "illustrations.chibi_reference.tetra": {
+   "fringe": 729,
+   "size": [
+    203,
+    192
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "illustrations.chibi_reference.garo": {
+   "fringe": 638,
+   "size": [
+    186,
+    192
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "illustrations.chibi_reference.pom": {
+   "fringe": 705,
+   "size": [
+    194,
+    192
+   ],
+   "flags": []
+  },
+  "illustrations.chibi_reference.seira": {
+   "fringe": 735,
+   "size": [
+    204,
+    192
+   ],
+   "flags": []
+  },
+  "illustrations.chibi_reference.dante": {
+   "fringe": 519,
+   "size": [
+    182,
+    192
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "illustrations.chibi_reference.yuki": {
+   "fringe": 845,
+   "size": [
+    194,
+    192
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "illustrations.chibi_reference.sieg": {
+   "fringe": 794,
+   "size": [
+    190,
+    192
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "illustrations.chibi_reference.fey": {
+   "fringe": 717,
+   "size": [
+    183,
+    192
+   ],
+   "flags": []
+  },
+  "illustrations.chibi_reference.borg": {
+   "fringe": 700,
+   "size": [
+    203,
+    192
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "illustrations.chibi_reference.aria": {
+   "fringe": 900,
+   "size": [
+    186,
+    192
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "illustrations.chibi_reference.gale": {
+   "fringe": 895,
+   "size": [
+    194,
+    192
+   ],
+   "flags": []
+  },
+  "illustrations.chibi_reference.nox": {
+   "fringe": 809,
+   "size": [
+    204,
+    192
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "illustrations.chibi_reference.rin": {
+   "fringe": 589,
+   "size": [
+    182,
+    192
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "illustrations.chibi_reference.mel": {
+   "fringe": 698,
+   "size": [
+    194,
+    192
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "illustrations.chibi_reference.kait": {
+   "fringe": 669,
+   "size": [
+    190,
+    192
+   ],
+   "flags": []
+  },
+  "illustrations.chibi_reference.lucia": {
+   "fringe": 598,
+   "size": [
+    183,
+    192
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "illustrations.chibi_reference.valdo": {
+   "fringe": 805,
+   "size": [
+    203,
+    192
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "illustrations.chibi_reference.sylphy": {
+   "fringe": 785,
+   "size": [
+    186,
+    192
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "illustrations.chibi_reference.ignis": {
+   "fringe": 546,
+   "size": [
+    194,
+    192
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "illustrations.chibi_reference.glacies": {
+   "fringe": 627,
+   "size": [
+    204,
+    192
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "illustrations.chibi_reference.chronoa": {
+   "fringe": 621,
+   "size": [
+    182,
+    192
+   ],
+   "flags": []
+  },
+  "illustrations.chibi_reference.raizel": {
+   "fringe": 964,
+   "size": [
+    194,
+    192
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "illustrations.chibi_reference.noir": {
+   "fringe": 1031,
+   "size": [
+    190,
+    192
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "illustrations.chibi_reference.seraphina": {
+   "fringe": 644,
+   "size": [
+    183,
+    192
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "illustrations.chibi_reference.abyss": {
+   "fringe": 865,
+   "size": [
+    203,
+    192
+   ],
+   "flags": []
+  },
+  "illustrations.chibi_reference.xenova": {
+   "fringe": 805,
+   "size": [
+    186,
+    192
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "illustrations.chibi_reference.arcadia": {
+   "fringe": 622,
+   "size": [
+    194,
+    192
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "illustrations.chibi_reference.void_zero": {
+   "fringe": 985,
+   "size": [
+    204,
+    192
+   ],
+   "flags": []
+  },
+  "illustrations.cards.rio": {
+   "copied": true,
+   "flags": [
+    "card_design_differs_from_primary_portrait",
+    "opaque_card_crop"
+   ]
+  },
+  "illustrations.cards.mina": {
+   "copied": true,
+   "flags": [
+    "card_design_differs_from_primary_portrait",
+    "opaque_card_crop"
+   ]
+  },
+  "illustrations.cards.kuro": {
+   "copied": true,
+   "flags": [
+    "card_design_differs_from_primary_portrait",
+    "opaque_card_crop"
+   ]
+  },
+  "illustrations.cards.tetra": {
+   "copied": true,
+   "flags": [
+    "card_design_differs_from_primary_portrait",
+    "opaque_card_crop"
+   ]
+  },
+  "illustrations.cards.garo": {
+   "copied": true,
+   "flags": [
+    "card_design_differs_from_primary_portrait",
+    "opaque_card_crop"
+   ]
+  },
+  "illustrations.cards.pom": {
+   "copied": true,
+   "flags": [
+    "card_design_differs_from_primary_portrait",
+    "opaque_card_crop"
+   ]
+  },
+  "illustrations.cards.seira": {
+   "copied": true,
+   "flags": [
+    "card_design_differs_from_primary_portrait",
+    "opaque_card_crop"
+   ]
+  },
+  "illustrations.cards.dante": {
+   "copied": true,
+   "flags": [
+    "card_design_differs_from_primary_portrait",
+    "opaque_card_crop"
+   ]
+  },
+  "illustrations.cards.yuki": {
+   "copied": true,
+   "flags": [
+    "card_design_differs_from_primary_portrait",
+    "opaque_card_crop"
+   ]
+  },
+  "illustrations.cards.sieg": {
+   "copied": true,
+   "flags": [
+    "card_design_differs_from_primary_portrait",
+    "opaque_card_crop"
+   ]
+  },
+  "illustrations.cards.fey": {
+   "copied": true,
+   "flags": [
+    "card_design_differs_from_primary_portrait",
+    "opaque_card_crop"
+   ]
+  },
+  "illustrations.cards.borg": {
+   "copied": true,
+   "flags": [
+    "card_design_differs_from_primary_portrait",
+    "opaque_card_crop"
+   ]
+  },
+  "illustrations.cards.aria": {
+   "copied": true,
+   "flags": [
+    "card_design_differs_from_primary_portrait",
+    "opaque_card_crop"
+   ]
+  },
+  "illustrations.cards.gale": {
+   "copied": true,
+   "flags": [
+    "card_design_differs_from_primary_portrait",
+    "opaque_card_crop"
+   ]
+  },
+  "illustrations.cards.nox": {
+   "copied": true,
+   "flags": [
+    "card_design_differs_from_primary_portrait",
+    "opaque_card_crop"
+   ]
+  },
+  "illustrations.cards.rin": {
+   "copied": true,
+   "flags": [
+    "card_design_differs_from_primary_portrait",
+    "opaque_card_crop"
+   ]
+  },
+  "illustrations.cards.mel": {
+   "copied": true,
+   "flags": [
+    "card_design_differs_from_primary_portrait",
+    "opaque_card_crop"
+   ]
+  },
+  "illustrations.cards.kait": {
+   "copied": true,
+   "flags": [
+    "card_design_differs_from_primary_portrait",
+    "opaque_card_crop"
+   ]
+  },
+  "illustrations.cards.lucia": {
+   "copied": true,
+   "flags": [
+    "card_design_differs_from_primary_portrait",
+    "opaque_card_crop"
+   ]
+  },
+  "illustrations.cards.valdo": {
+   "copied": true,
+   "flags": [
+    "card_design_differs_from_primary_portrait",
+    "opaque_card_crop"
+   ]
+  },
+  "illustrations.cards.sylphy": {
+   "copied": true,
+   "flags": [
+    "card_design_differs_from_primary_portrait",
+    "opaque_card_crop"
+   ]
+  },
+  "illustrations.cards.ignis": {
+   "copied": true,
+   "flags": [
+    "card_design_differs_from_primary_portrait",
+    "opaque_card_crop"
+   ]
+  },
+  "illustrations.cards.glacies": {
+   "copied": true,
+   "flags": [
+    "card_design_differs_from_primary_portrait",
+    "opaque_card_crop"
+   ]
+  },
+  "illustrations.cards.chronoa": {
+   "copied": true,
+   "flags": [
+    "card_design_differs_from_primary_portrait",
+    "opaque_card_crop"
+   ]
+  },
+  "illustrations.cards.raizel": {
+   "copied": true,
+   "flags": [
+    "card_design_differs_from_primary_portrait",
+    "opaque_card_crop"
+   ]
+  },
+  "illustrations.cards.noir": {
+   "copied": true,
+   "flags": [
+    "card_design_differs_from_primary_portrait",
+    "opaque_card_crop"
+   ]
+  },
+  "illustrations.cards.seraphina": {
+   "copied": true,
+   "flags": [
+    "card_design_differs_from_primary_portrait",
+    "opaque_card_crop"
+   ]
+  },
+  "illustrations.cards.abyss": {
+   "copied": true,
+   "flags": [
+    "card_design_differs_from_primary_portrait",
+    "opaque_card_crop"
+   ]
+  },
+  "illustrations.cards.xenova": {
+   "copied": true,
+   "flags": [
+    "card_design_differs_from_primary_portrait",
+    "opaque_card_crop"
+   ]
+  },
+  "illustrations.cards.arcadia": {
+   "copied": true,
+   "flags": [
+    "card_design_differs_from_primary_portrait",
+    "opaque_card_crop"
+   ]
+  },
+  "illustrations.cards.void_zero": {
+   "copied": true,
+   "flags": [
+    "card_design_differs_from_primary_portrait",
+    "opaque_card_crop"
+   ]
+  },
+  "illustrations.monsters.slime": {
+   "fringe": 1036,
+   "size": [
+    316,
+    308
+   ],
+   "flags": []
+  },
+  "illustrations.monsters.bat": {
+   "fringe": 1514,
+   "size": [
+    312,
+    308
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "illustrations.monsters.goblin": {
+   "fringe": 1552,
+   "size": [
+    320,
+    308
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "illustrations.monsters.mushroom": {
+   "fringe": 1775,
+   "size": [
+    314,
+    308
+   ],
+   "flags": []
+  },
+  "illustrations.monsters.boar": {
+   "fringe": 1382,
+   "size": [
+    316,
+    313
+   ],
+   "flags": []
+  },
+  "illustrations.monsters.skeleton_archer": {
+   "fringe": 2074,
+   "size": [
+    312,
+    313
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "illustrations.monsters.wraith": {
+   "fringe": 1532,
+   "size": [
+    320,
+    313
+   ],
+   "flags": []
+  },
+  "illustrations.monsters.treant": {
+   "fringe": 2253,
+   "size": [
+    314,
+    313
+   ],
+   "flags": []
+  },
+  "illustrations.monsters.lava_beetle": {
+   "fringe": 1492,
+   "size": [
+    316,
+    310
+   ],
+   "flags": []
+  },
+  "illustrations.monsters.goblin_mage": {
+   "fringe": 2093,
+   "size": [
+    312,
+    310
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "illustrations.monsters.mana_jelly": {
+   "fringe": 1927,
+   "size": [
+    320,
+    310
+   ],
+   "flags": []
+  },
+  "illustrations.monsters.crystal_slime": {
+   "fringe": 465,
+   "size": [
+    314,
+    310
+   ],
+   "flags": []
+  },
+  "illustrations.monsters.ice_wolf": {
+   "fringe": 1792,
+   "size": [
+    316,
+    315
+   ],
+   "flags": []
+  },
+  "illustrations.monsters.treasure_goblin": {
+   "fringe": 1257,
+   "size": [
+    312,
+    315
+   ],
+   "flags": []
+  },
+  "illustrations.monsters.gold_slime": {
+   "fringe": 588,
+   "size": [
+    320,
+    315
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "illustrations.monsters.demon_dragon": {
+   "fringe": 2239,
+   "size": [
+    314,
+    315
+   ],
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "illustrations.equipment.sword_n": {
+   "copied": true,
+   "flags": []
+  },
+  "illustrations.equipment.sword_r": {
+   "copied": true,
+   "flags": []
+  },
+  "illustrations.equipment.sword_sr": {
+   "copied": true,
+   "flags": []
+  },
+  "illustrations.equipment.sword_ssr": {
+   "copied": true,
+   "flags": []
+  },
+  "illustrations.equipment.sword_ur": {
+   "copied": true,
+   "flags": []
+  },
+  "illustrations.equipment.sword_lr": {
+   "copied": true,
+   "flags": []
+  },
+  "illustrations.equipment.sword_mr": {
+   "copied": true,
+   "flags": []
+  },
+  "illustrations.equipment.sword_gr": {
+   "copied": true,
+   "flags": []
+  },
+  "illustrations.equipment.sword_ex": {
+   "copied": true,
+   "flags": []
+  },
+  "illustrations.equipment.greatsword_n": {
+   "copied": true,
+   "flags": []
+  },
+  "illustrations.equipment.greatsword_r": {
+   "copied": true,
+   "flags": []
+  },
+  "illustrations.equipment.greatsword_sr": {
+   "copied": true,
+   "flags": []
+  },
+  "illustrations.equipment.greatsword_ssr": {
+   "copied": true,
+   "flags": []
+  },
+  "illustrations.equipment.greatsword_ur": {
+   "copied": true,
+   "flags": []
+  },
+  "illustrations.equipment.greatsword_lr": {
+   "copied": true,
+   "flags": []
+  },
+  "illustrations.equipment.greatsword_mr": {
+   "copied": true,
+   "flags": []
+  },
+  "illustrations.equipment.greatsword_gr": {
+   "copied": true,
+   "flags": []
+  },
+  "illustrations.equipment.greatsword_ex": {
+   "copied": true,
+   "flags": []
+  },
+  "illustrations.equipment.dagger_n": {
+   "copied": true,
+   "flags": []
+  },
+  "illustrations.equipment.dagger_r": {
+   "copied": true,
+   "flags": []
+  },
+  "illustrations.equipment.dagger_sr": {
+   "copied": true,
+   "flags": []
+  },
+  "illustrations.equipment.dagger_ssr": {
+   "copied": true,
+   "flags": []
+  },
+  "illustrations.equipment.dagger_ur": {
+   "copied": true,
+   "flags": []
+  },
+  "illustrations.equipment.dagger_lr": {
+   "copied": true,
+   "flags": []
+  },
+  "illustrations.equipment.dagger_mr": {
+   "copied": true,
+   "flags": []
+  },
+  "illustrations.equipment.dagger_gr": {
+   "copied": true,
+   "flags": []
+  },
+  "illustrations.equipment.dagger_ex": {
+   "copied": true,
+   "flags": []
+  },
+  "illustrations.equipment.spear_n": {
+   "copied": true,
+   "flags": []
+  },
+  "illustrations.equipment.spear_r": {
+   "copied": true,
+   "flags": []
+  },
+  "illustrations.equipment.spear_sr": {
+   "copied": true,
+   "flags": []
+  },
+  "illustrations.equipment.spear_ssr": {
+   "copied": true,
+   "flags": []
+  },
+  "illustrations.equipment.spear_ur": {
+   "copied": true,
+   "flags": []
+  },
+  "illustrations.equipment.spear_lr": {
+   "copied": true,
+   "flags": []
+  },
+  "illustrations.equipment.spear_mr": {
+   "copied": true,
+   "flags": []
+  },
+  "illustrations.equipment.spear_gr": {
+   "copied": true,
+   "flags": []
+  },
+  "illustrations.equipment.spear_ex": {
+   "copied": true,
+   "flags": []
+  },
+  "illustrations.equipment.bow_n": {
+   "copied": true,
+   "flags": []
+  },
+  "illustrations.equipment.bow_r": {
+   "copied": true,
+   "flags": []
+  },
+  "illustrations.equipment.bow_sr": {
+   "copied": true,
+   "flags": []
+  },
+  "illustrations.equipment.bow_ssr": {
+   "copied": true,
+   "flags": []
+  },
+  "illustrations.equipment.bow_ur": {
+   "copied": true,
+   "flags": []
+  },
+  "illustrations.equipment.bow_lr": {
+   "copied": true,
+   "flags": []
+  },
+  "illustrations.equipment.bow_mr": {
+   "copied": true,
+   "flags": []
+  },
+  "illustrations.equipment.bow_gr": {
+   "copied": true,
+   "flags": []
+  },
+  "illustrations.equipment.bow_ex": {
+   "copied": true,
+   "flags": []
+  },
+  "illustrations.equipment.staff_n": {
+   "copied": true,
+   "flags": []
+  },
+  "illustrations.equipment.staff_r": {
+   "copied": true,
+   "flags": []
+  },
+  "illustrations.equipment.staff_sr": {
+   "copied": true,
+   "flags": []
+  },
+  "illustrations.equipment.staff_ssr": {
+   "copied": true,
+   "flags": []
+  },
+  "illustrations.equipment.staff_ur": {
+   "copied": true,
+   "flags": []
+  },
+  "illustrations.equipment.staff_lr": {
+   "copied": true,
+   "flags": []
+  },
+  "illustrations.equipment.staff_mr": {
+   "copied": true,
+   "flags": []
+  },
+  "illustrations.equipment.staff_gr": {
+   "copied": true,
+   "flags": []
+  },
+  "illustrations.equipment.staff_ex": {
+   "copied": true,
+   "flags": []
+  },
+  "illustrations.equipment.grimoire_n": {
+   "copied": true,
+   "flags": []
+  },
+  "illustrations.equipment.grimoire_r": {
+   "copied": true,
+   "flags": []
+  },
+  "illustrations.equipment.grimoire_sr": {
+   "copied": true,
+   "flags": []
+  },
+  "illustrations.equipment.grimoire_ssr": {
+   "copied": true,
+   "flags": []
+  },
+  "illustrations.equipment.grimoire_ur": {
+   "copied": true,
+   "flags": []
+  },
+  "illustrations.equipment.grimoire_lr": {
+   "copied": true,
+   "flags": []
+  },
+  "illustrations.equipment.grimoire_mr": {
+   "copied": true,
+   "flags": []
+  },
+  "illustrations.equipment.grimoire_gr": {
+   "copied": true,
+   "flags": []
+  },
+  "illustrations.equipment.grimoire_ex": {
+   "copied": true,
+   "flags": []
+  },
+  "illustrations.equipment.scythe_n": {
+   "copied": true,
+   "flags": []
+  },
+  "illustrations.equipment.scythe_r": {
+   "copied": true,
+   "flags": []
+  },
+  "illustrations.equipment.scythe_sr": {
+   "copied": true,
+   "flags": []
+  },
+  "illustrations.equipment.scythe_ssr": {
+   "copied": true,
+   "flags": []
+  },
+  "illustrations.equipment.scythe_ur": {
+   "copied": true,
+   "flags": []
+  },
+  "illustrations.equipment.scythe_lr": {
+   "copied": true,
+   "flags": []
+  },
+  "illustrations.equipment.scythe_mr": {
+   "copied": true,
+   "flags": []
+  },
+  "illustrations.equipment.scythe_gr": {
+   "copied": true,
+   "flags": []
+  },
+  "illustrations.equipment.scythe_ex": {
+   "copied": true,
+   "flags": []
+  },
+  "illustrations.equipment.arcane_n": {
+   "copied": true,
+   "flags": []
+  },
+  "illustrations.equipment.arcane_r": {
+   "copied": true,
+   "flags": []
+  },
+  "illustrations.equipment.arcane_sr": {
+   "copied": true,
+   "flags": []
+  },
+  "illustrations.equipment.arcane_ssr": {
+   "copied": true,
+   "flags": []
+  },
+  "illustrations.equipment.arcane_ur": {
+   "copied": true,
+   "flags": []
+  },
+  "illustrations.equipment.arcane_lr": {
+   "copied": true,
+   "flags": []
+  },
+  "illustrations.equipment.arcane_mr": {
+   "copied": true,
+   "flags": []
+  },
+  "illustrations.equipment.arcane_gr": {
+   "copied": true,
+   "flags": []
+  },
+  "illustrations.equipment.arcane_ex": {
+   "copied": true,
+   "flags": []
+  },
+  "illustrations.equipment.helmet_n": {
+   "copied": true,
+   "flags": []
+  },
+  "illustrations.equipment.helmet_r": {
+   "copied": true,
+   "flags": []
+  },
+  "illustrations.equipment.helmet_sr": {
+   "copied": true,
+   "flags": []
+  },
+  "illustrations.equipment.helmet_ssr": {
+   "copied": true,
+   "flags": []
+  },
+  "illustrations.equipment.helmet_ur": {
+   "copied": true,
+   "flags": []
+  },
+  "illustrations.equipment.helmet_lr": {
+   "copied": true,
+   "flags": []
+  },
+  "illustrations.equipment.helmet_mr": {
+   "copied": true,
+   "flags": []
+  },
+  "illustrations.equipment.helmet_gr": {
+   "copied": true,
+   "flags": []
+  },
+  "illustrations.equipment.helmet_ex": {
+   "copied": true,
+   "flags": []
+  },
+  "illustrations.equipment.armor_n": {
+   "copied": true,
+   "flags": []
+  },
+  "illustrations.equipment.armor_r": {
+   "copied": true,
+   "flags": []
+  },
+  "illustrations.equipment.armor_sr": {
+   "copied": true,
+   "flags": []
+  },
+  "illustrations.equipment.armor_ssr": {
+   "copied": true,
+   "flags": []
+  },
+  "illustrations.equipment.armor_ur": {
+   "copied": true,
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "illustrations.equipment.armor_lr": {
+   "copied": true,
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "illustrations.equipment.armor_mr": {
+   "copied": true,
+   "flags": []
+  },
+  "illustrations.equipment.armor_gr": {
+   "copied": true,
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "illustrations.equipment.armor_ex": {
+   "copied": true,
+   "flags": []
+  },
+  "illustrations.equipment.gloves_n": {
+   "copied": true,
+   "flags": []
+  },
+  "illustrations.equipment.gloves_r": {
+   "copied": true,
+   "flags": []
+  },
+  "illustrations.equipment.gloves_sr": {
+   "copied": true,
+   "flags": []
+  },
+  "illustrations.equipment.gloves_ssr": {
+   "copied": true,
+   "flags": []
+  },
+  "illustrations.equipment.gloves_ur": {
+   "copied": true,
+   "flags": []
+  },
+  "illustrations.equipment.gloves_lr": {
+   "copied": true,
+   "flags": []
+  },
+  "illustrations.equipment.gloves_mr": {
+   "copied": true,
+   "flags": []
+  },
+  "illustrations.equipment.gloves_gr": {
+   "copied": true,
+   "flags": []
+  },
+  "illustrations.equipment.gloves_ex": {
+   "copied": true,
+   "flags": []
+  },
+  "illustrations.equipment.boots_n": {
+   "copied": true,
+   "flags": []
+  },
+  "illustrations.equipment.boots_r": {
+   "copied": true,
+   "flags": []
+  },
+  "illustrations.equipment.boots_sr": {
+   "copied": true,
+   "flags": []
+  },
+  "illustrations.equipment.boots_ssr": {
+   "copied": true,
+   "flags": []
+  },
+  "illustrations.equipment.boots_ur": {
+   "copied": true,
+   "flags": []
+  },
+  "illustrations.equipment.boots_lr": {
+   "copied": true,
+   "flags": []
+  },
+  "illustrations.equipment.boots_mr": {
+   "copied": true,
+   "flags": []
+  },
+  "illustrations.equipment.boots_gr": {
+   "copied": true,
+   "flags": []
+  },
+  "illustrations.equipment.boots_ex": {
+   "copied": true,
+   "flags": []
+  },
+  "illustrations.equipment.accessory_n": {
+   "copied": true,
+   "flags": []
+  },
+  "illustrations.equipment.accessory_r": {
+   "copied": true,
+   "flags": []
+  },
+  "illustrations.equipment.accessory_sr": {
+   "copied": true,
+   "flags": []
+  },
+  "illustrations.equipment.accessory_ssr": {
+   "copied": true,
+   "flags": []
+  },
+  "illustrations.equipment.accessory_ur": {
+   "copied": true,
+   "flags": []
+  },
+  "illustrations.equipment.accessory_lr": {
+   "copied": true,
+   "flags": []
+  },
+  "illustrations.equipment.accessory_mr": {
+   "copied": true,
+   "flags": [
+    "edge_contact_review"
+   ]
+  },
+  "illustrations.equipment.accessory_gr": {
+   "copied": true,
+   "flags": []
+  },
+  "illustrations.equipment.accessory_ex": {
+   "copied": true,
+   "flags": []
+  },
+  "illustrations.elites.dark_knight": {
+   "cutout": true,
+   "size": [
+    138,
+    163
+   ],
+   "flags": [
+    "illustration_card_crop",
+    "may_be_clipped",
+    "verify_mapping"
+   ]
+  },
+  "illustrations.elites.frost_werewolf": {
+   "cutout": true,
+   "size": [
+    134,
+    152
+   ],
+   "flags": [
+    "illustration_card_crop",
+    "may_be_clipped",
+    "verify_mapping"
+   ]
+  },
+  "illustrations.elites.crystal_spider": {
+   "cutout": true,
+   "size": [
+    137,
+    154
+   ],
+   "flags": [
+    "illustration_card_crop",
+    "may_be_clipped",
+    "verify_mapping"
+   ]
+  },
+  "illustrations.elites.lava_golem": {
+   "cutout": true,
+   "size": [
+    139,
+    157
+   ],
+   "flags": [
+    "illustration_card_crop",
+    "may_be_clipped",
+    "verify_mapping"
+   ]
+  },
+  "illustrations.elites.dark_angel": {
+   "cutout": true,
+   "size": [
+    138,
+    154
+   ],
+   "flags": [
+    "illustration_card_crop",
+    "may_be_clipped",
+    "verify_mapping"
+   ]
+  },
+  "illustrations.elites.medusa": {
+   "cutout": true,
+   "size": [
+    128,
+    156
+   ],
+   "flags": [
+    "illustration_card_crop",
+    "may_be_clipped",
+    "verify_mapping"
+   ]
+  },
+  "illustrations.elites.minotaur": {
+   "cutout": true,
+   "size": [
+    137,
+    154
+   ],
+   "flags": [
+    "illustration_card_crop",
+    "may_be_clipped",
+    "verify_mapping"
+   ]
+  },
+  "illustrations.elites.ice_mage": {
+   "cutout": true,
+   "size": [
+    134,
+    154
+   ],
+   "flags": [
+    "illustration_card_crop",
+    "may_be_clipped",
+    "verify_mapping"
+   ]
+  },
+  "illustrations.elites.frost_knight": {
+   "cutout": true,
+   "size": [
+    138,
+    148
+   ],
+   "flags": [
+    "illustration_card_crop",
+    "may_be_clipped",
+    "verify_mapping"
+   ]
+  },
+  "illustrations.elites.fire_demon": {
+   "cutout": true,
+   "size": [
+    133,
+    149
+   ],
+   "flags": [
+    "illustration_card_crop",
+    "may_be_clipped",
+    "verify_mapping"
+   ]
+  },
+  "illustrations.elites.ancient_treant": {
+   "cutout": true,
+   "size": [
+    140,
+    152
+   ],
+   "flags": [
+    "illustration_card_crop",
+    "may_be_clipped",
+    "verify_mapping"
+   ]
+  },
+  "illustrations.elites.dark_mage": {
+   "cutout": true,
+   "size": [
+    136,
+    153
+   ],
+   "flags": [
+    "illustration_card_crop",
+    "may_be_clipped",
+    "verify_mapping"
+   ]
+  },
+  "illustrations.elites.crystal_beast": {
+   "cutout": true,
+   "size": [
+    138,
+    161
+   ],
+   "flags": [
+    "illustration_card_crop",
+    "may_be_clipped",
+    "verify_mapping"
+   ]
+  },
+  "illustrations.elites.holy_knight": {
+   "cutout": true,
+   "size": [
+    133,
+    164
+   ],
+   "flags": [
+    "illustration_card_crop",
+    "may_be_clipped",
+    "verify_mapping"
+   ]
+  },
+  "illustrations.elites.griffin": {
+   "cutout": true,
+   "size": [
+    135,
+    165
+   ],
+   "flags": [
+    "illustration_card_crop",
+    "may_be_clipped",
+    "verify_mapping"
+   ]
+  },
+  "illustrations.elites.void_entity": {
+   "cutout": true,
+   "size": [
+    136,
+    163
+   ],
+   "flags": [
+    "illustration_card_crop",
+    "may_be_clipped",
+    "verify_mapping"
+   ]
+  },
+  "illustrations.bosses.fire_dragon": {
+   "copied": true,
+   "flags": [
+    "illustration_card_crop",
+    "may_be_clipped",
+    "verify_mapping"
+   ]
+  },
+  "illustrations.bosses.ice_dragon": {
+   "copied": true,
+   "flags": [
+    "illustration_card_crop",
+    "may_be_clipped",
+    "verify_mapping"
+   ]
+  },
+  "illustrations.bosses.gold_dragon": {
+   "copied": true,
+   "flags": [
+    "illustration_card_crop",
+    "may_be_clipped",
+    "verify_mapping"
+   ]
+  },
+  "illustrations.bosses.sea_god": {
+   "copied": true,
+   "flags": [
+    "illustration_card_crop",
+    "may_be_clipped",
+    "verify_mapping"
+   ]
+  },
+  "illustrations.bosses.hydra": {
+   "copied": true,
+   "flags": [
+    "illustration_card_crop",
+    "may_be_clipped",
+    "verify_mapping"
+   ]
+  },
+  "illustrations.bosses.ancient_golem": {
+   "copied": true,
+   "flags": [
+    "illustration_card_crop",
+    "may_be_clipped",
+    "verify_mapping"
+   ]
+  },
+  "illustrations.bosses.undead_king": {
+   "copied": true,
+   "flags": [
+    "illustration_card_crop",
+    "may_be_clipped",
+    "verify_mapping"
+   ]
+  },
+  "illustrations.bosses.fallen_angel": {
+   "copied": true,
+   "flags": [
+    "illustration_card_crop",
+    "may_be_clipped",
+    "verify_mapping"
+   ]
+  },
+  "illustrations.bosses.inferno_king": {
+   "copied": true,
+   "flags": [
+    "illustration_card_crop",
+    "may_be_clipped",
+    "verify_mapping"
+   ]
+  },
+  "illustrations.bosses.time_lord": {
+   "copied": true,
+   "flags": [
+    "illustration_card_crop",
+    "may_be_clipped",
+    "verify_mapping"
+   ]
+  },
+  "illustrations.bosses.leviathan": {
+   "copied": true,
+   "flags": [
+    "illustration_card_crop",
+    "may_be_clipped",
+    "verify_mapping"
+   ]
+  },
+  "illustrations.bosses.astral_dragon": {
+   "copied": true,
+   "flags": [
+    "illustration_card_crop",
+    "may_be_clipped",
+    "verify_mapping"
+   ]
+  },
+  "illustrations.bosses.void_god": {
+   "copied": true,
+   "flags": [
+    "illustration_card_crop",
+    "may_be_clipped",
+    "verify_mapping"
+   ]
+  },
+  "illustrations.bosses.lava_titan": {
+   "copied": true,
+   "flags": [
+    "illustration_card_crop",
+    "may_be_clipped",
+    "verify_mapping"
+   ]
+  },
+  "illustrations.bosses.cosmic_lord": {
+   "copied": true,
+   "flags": [
+    "illustration_card_crop",
+    "may_be_clipped",
+    "verify_mapping"
+   ]
+  },
+  "illustrations.bosses.sky_citadel": {
+   "copied": true,
+   "flags": [
+    "illustration_card_crop",
+    "may_be_clipped",
+    "verify_mapping"
+   ]
+  },
+  "illustrations.hidden_bosses.absolute_void": {
+   "copied": true,
+   "flags": [
+    "illustration_card_crop",
+    "may_be_clipped",
+    "verify_mapping"
+   ]
+  },
+  "illustrations.hidden_bosses.creation_goddess": {
+   "copied": true,
+   "flags": [
+    "illustration_card_crop",
+    "may_be_clipped",
+    "verify_mapping"
+   ]
+  },
+  "illustrations.hidden_bosses.chaos_entity": {
+   "copied": true,
+   "flags": [
+    "illustration_card_crop",
+    "may_be_clipped",
+    "verify_mapping"
+   ]
+  },
+  "illustrations.hidden_bosses.astral_dragon": {
+   "copied": true,
+   "flags": [
+    "illustration_card_crop",
+    "may_be_clipped",
+    "verify_mapping"
+   ]
+  },
+  "illustrations.hidden_bosses.time_emperor": {
+   "copied": true,
+   "flags": [
+    "illustration_card_crop",
+    "may_be_clipped",
+    "verify_mapping"
+   ]
+  },
+  "illustrations.hidden_bosses.observer": {
+   "copied": true,
+   "flags": [
+    "illustration_card_crop",
+    "may_be_clipped",
+    "verify_mapping"
+   ]
+  },
+  "illustrations.hidden_bosses.supreme_god": {
+   "copied": true,
+   "flags": [
+    "illustration_card_crop",
+    "may_be_clipped",
+    "verify_mapping"
+   ]
+  },
+  "illustrations.hidden_bosses.void_omega": {
+   "copied": true,
+   "flags": [
+    "illustration_card_crop",
+    "may_be_clipped",
+    "verify_mapping"
+   ]
+  }
+ },
+ "warnings": []
+}
