@@ -5,7 +5,8 @@
 #   python3 tools/process-assets.py <素材パックを展開したフォルダ> [--only カテゴリ] [--preview DIR]
 #
 # 提供された画像そのものを使い、次の後処理だけを行う（絵を描き直すことはしない）：
-#   戦闘用スプライト … 白いフチ（背景透過の残り）を外周 1〜2px だけ除去、輪郭のアルファを二値化して
+#   戦闘用スプライト … 隣の枠へはみ出した部分を元の素材に戻す（木の枝葉が枯れ木の枠に入っていた等）、
+#                      白いフチ（背景透過の残り）を外周 1〜2px だけ除去、輪郭のアルファを二値化して
 #                      ドット絵の輪郭をくっきりさせる、足元に焼き込まれた灰色の影を除去、
 #                      敵・ボス・地形の内側に残った純白の穴を透明化（キャラの白い髪・翼・服は対象外）
 #   戦闘用の地面     … 外周の数 px（切り出しの境目）を落とし、上下左右の継ぎ目をなじませて
@@ -120,7 +121,37 @@ def punch_white_holes(rgb, a, min_area=10):
 
 
 # 白い部分がデザインに含まれない素材：背景色（白〜明るい灰色）の取り残しを強めに抜く
-STRONG_HOLES = {'battle.elites.ancient_treant'}
+STRONG_HOLES = {'battle.elites.ancient_treant', 'battle.props.pine', 'battle.props.dead_tree'}
+
+# 切り出し枠からはみ出して隣の素材に入り込んだ部分を元の素材へ戻す（同じ原画シートの隣り合う枠）
+#   {はみ出した素材: 入り込まれた右隣の素材}。右隣の左端に接し、右隣の本体とつながっていない塊を移す
+STITCH_RIGHT = {'battle.props.tree': 'battle.props.dead_tree'}
+
+
+def stitch_right(a_img, b_img, dy):
+    """a の右端から b の左端へはみ出した塊を a の右に付け足し、b から消す。dy = b の上端 - a の上端"""
+    A = np.asarray(a_img.convert('RGBA')).copy(); B = np.asarray(b_img.convert('RGBA')).copy()
+    ab, bb = A[..., 3] > 0, B[..., 3] > 0
+    lab, n = ndi.label(bb, structure=np.ones((3, 3)))
+    if n < 2:
+        return a_img, b_img, 0
+    sizes = ndi.sum(bb, lab, range(1, n + 1)); big = int(np.argmax(sizes)) + 1
+    rows = np.arange(B.shape[0])
+    ar = rows + dy
+    ok = (ar >= 0) & (ar < A.shape[0])
+    touch = np.zeros(B.shape[0], bool)
+    touch[ok] = ab[ar[ok], -1] & bb[ok, 0]
+    ids = set(np.unique(lab[touch, 0])) - {0, big}
+    if not ids:
+        return a_img, b_img, 0
+    piece = np.isin(lab, list(ids))
+    ys, xs = np.where(piece)
+    W = A.shape[1] + xs.max() + 1
+    out = np.zeros((A.shape[0], W, 4), np.uint8); out[:, :A.shape[1]] = A
+    ty = ys + dy; keep = (ty >= 0) & (ty < A.shape[0])
+    out[ty[keep], A.shape[1] + xs[keep]] = B[ys[keep], xs[keep]]
+    B[piece] = 0
+    return Image.fromarray(out, 'RGBA'), Image.fromarray(B, 'RGBA'), int(piece.sum())
 
 
 def punch_light_holes(rgb, a, min_area=6):
@@ -173,7 +204,7 @@ def save(img, rel, lossless=False, q=92):
 
 
 def process_sprite(src, rel, cat, key=''):
-    im = Image.open(src).convert('RGBA')
+    im = (Image.open(src) if isinstance(src, str) else src).convert('RGBA')
     arr = np.asarray(im).astype(np.int32)
     rgb = arr[..., :3].astype(np.float32); a = arr[..., 3].copy()
     info = {}
@@ -280,6 +311,17 @@ def main():
             log['items'].update(json.load(open(os.path.join(ASSETS, '_source', 'processing.json'), encoding='utf-8'))['items'])
         except (OSError, ValueError, KeyError):
             pass
+    # はみ出しの付け直し（処理の前に元画像の段階で行う）
+    by_key = {a['asset_key']: a for a in m['assets']}
+    pre = {}
+    for ka, kb in STITCH_RIGHT.items():
+        A, B = by_key.get(ka), by_key.get(kb)
+        if not A or not B or A['crop_xyxy'][2] != B['crop_xyxy'][0]:
+            log['warnings'].append('stitch skipped: ' + ka + ' / ' + kb)
+            continue
+        ia, ib, moved = stitch_right(Image.open(os.path.join(SRC, A['path'])), Image.open(os.path.join(SRC, B['path'])), B['crop_xyxy'][1] - A['crop_xyxy'][1])
+        pre[ka], pre[kb] = ia, ib
+        log['warnings'].append('stitched %d px from %s back to %s' % (moved, kb, ka))
     for a in m['assets']:
         cat = a['category']
         if only and not cat.startswith(only):
@@ -287,7 +329,9 @@ def main():
         rel = a['path'][len('assets/'):] if a['path'].startswith('assets/') else a['path']
         src = os.path.join(SRC, a['path'])
         if cat.startswith('battle/') and cat != 'battle/effects':
-            info = process_sprite(src, rel, cat, a['asset_key'])
+            info = process_sprite(pre.get(a['asset_key'], src), rel, cat, a['asset_key'])
+            if a['asset_key'] in pre:
+                info['stitched'] = True
         elif cat == 'battle/effects':
             # エフェクトは光のにじみも表現の一部なので、外周の白い半透明だけ軽く除去
             info = process_illust(src, rel)

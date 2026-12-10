@@ -1734,30 +1734,32 @@
    ]
   },
   "battle.props.tree": {
-   "fringe": 516,
+   "fringe": 589,
    "holes": 0,
    "size": [
-    138,
+    156,
     151
    ],
+   "stitched": true,
    "flags": [
     "edge_contact_review"
    ]
   },
   "battle.props.dead_tree": {
-   "fringe": 1133,
-   "holes": 0,
+   "fringe": 1109,
+   "holes": 26,
    "size": [
-    144,
+    118,
     143
    ],
+   "stitched": true,
    "flags": [
     "edge_contact_review"
    ]
   },
   "battle.props.pine": {
-   "fringe": 502,
-   "holes": 56,
+   "fringe": 607,
+   "holes": 128,
    "size": [
     125,
     151
@@ -5863,5 +5865,7 @@
    ]
   }
  },
- "warnings": []
+ "warnings": [
+  "stitched 719 px from battle.props.dead_tree back to battle.props.tree"
+ ]
 }

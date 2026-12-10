@@ -11,7 +11,7 @@ import { fieldArtOf } from '../data/worldArt.js';
 import {
   heroPose, enemyPose, defeatPose, enemyVis, basePose, HERO_VIS_H,
 } from './motion.js';
-import { fxFor, FX_DIR, WEAPON_TYPE_FX, elemOfColor } from './fxArt.js';
+import { fxFor, FX_DIR, WEAPON_TYPE_FX, elemOfColor, ultFxFor } from './fxArt.js';
 import {
   setSpriteScale, enemySprite, bossSprite, projSprite, pickupSprite, gemTier, flashOf, sprite,
 } from './sprites.js';
@@ -564,7 +564,18 @@ export class BattleRenderer {
     const p = b.player;
     switch (e.type) {
       case 'levelup': this.addFxImg('level_up', 0, -44, 120, 0.9, 0, { follow: true, grow: 0.15 }); break;
-      case 'ult': this.addFxImg(b.charDef.rarity === 'EX' || b.charDef.rarity === 'GR' ? 'transcend_awaken' : 'awaken_aura', 0, -40, 150, 0.9, 0, { follow: true }); break;
+      case 'ult': {
+        this.addFxImg(b.charDef.rarity === 'EX' || b.charDef.rarity === 'GR' ? 'transcend_awaken' : 'awaken_aura', 0, -40, 150, 0.9, 0, { follow: true });
+        // 必殺技ごとの提供エフェクト。大きさは実際の範囲（基準半径 × 範囲倍率）に合わせる
+        const area = (b.st && b.st.area) || 1;
+        for (const [name, r, mul, life, pos, spin] of ultFxFor(b.charDef)) {
+          const size = r * area * mul;
+          // 大きいものほど薄く（キャラ・敵・予兆が隠れないように）
+          const alpha = pos === 'under' ? 0.9 : size > 260 ? 0.55 : size > 160 ? 0.72 : 0.9;
+          this.addFxImg(name, 0, pos === 'above' ? -70 - size * 0.25 : pos === 'under' ? 0 : -24, size, life, 0, { follow: true, under: pos === 'under', grow: 0.15, spin: spin || 0, alpha });
+        }
+        break;
+      }
       case 'evolution': this.addFxImg('transcend_awaken', 0, -40, 160, 1.2, 0, { follow: true }); break;
       case 'revive': this.addFxImg('revive', 0, -40, 140, 1.2, 0, { follow: true }); break;
       case 'chest': this.addFxImg('item_drop', 0, -30, 90, 0.8, 0, { follow: true }); break;
@@ -584,8 +595,9 @@ export class BattleRenderer {
   }
   /** 一時的な画像エフェクトを追加（follow＝プレイヤーに追従、under＝キャラより下に描く） */
   addFxImg(name, x, y, size, life, rot = 0, o = {}) {
-    if (!this.useArt || this.fxImgs.length > 48) return;
-    this.fxImgs.push({ name, x, y, size, life, t: 0, rot, grow: o.grow === undefined ? 0.25 : o.grow, follow: !!o.follow, under: !!o.under });
+    // 同時に出す画像エフェクトの上限（低画質・エフェクト少では 16）
+    if (!this.useArt || this.fxImgs.length >= (this.lowFx ? 16 : 48)) return;
+    this.fxImgs.push({ name, x, y, size, life, t: 0, rot, grow: o.grow === undefined ? 0.25 : o.grow, follow: !!o.follow, under: !!o.under, spin: o.spin || 0, alpha: o.alpha === undefined ? 1 : o.alpha });
   }
   drawFxImgs(g, b, under) {
     const dt = this.lastDt || 0.016;
@@ -598,7 +610,7 @@ export class BattleRenderer {
       if (k >= 1) { this.fxImgs.splice(i, 1); continue; }
       const a = k < 0.15 ? k / 0.15 : 1 - (k - 0.15) / 0.85;
       const x = f.follow ? p.x + f.x : f.x, y = f.follow ? p.y + f.y : f.y;
-      this.drawFxImage(g, f.name, x, y, f.size * (1 + f.grow * k), f.rot, a);
+      this.drawFxImage(g, f.name, x, y, f.size * (1 + f.grow * k), f.rot + f.spin * f.t, a * f.alpha);
     }
   }
   /** 主人公の状態からアニメーション・フレーム・進み具合（0..1）を決める（見た目のみ。判定は変えない） */
@@ -741,8 +753,9 @@ export class BattleRenderer {
           const fy = pr.y - (1 - k) * 340, fx = pr.x + (1 - k) * 120;
           const R = pr.sprite === 'star' ? 12 : pr.evo ? 26 : 16;
           if (this.useArt) { // 隕石・星の画像（落下方向へ向ける）
-            const nm = pr.sprite === 'star' ? 'light_ball' : 'meteor';
-            if (this.drawFxImage(g, nm, fx, fy, R * (nm === 'meteor' ? 4.2 : 3.2), this.dirRot(nm, Math.atan2(340, -120)), 1)) break;
+            // 星 → 光球、氷柱（吹雪）→ 氷の槍を下向きに、それ以外 → 隕石
+            const nm = pr.sprite === 'star' ? 'light_ball' : pr.sprite === 'icicle' ? 'ice_spear' : 'meteor';
+            if (this.drawFxImage(g, nm, fx, fy, R * (nm === 'meteor' ? 4.2 : nm === 'ice_spear' ? 3.6 : 3.2), this.dirRot(nm, Math.atan2(340, -120)), 1)) break;
           }
           this.drawSprite(g, this.glow(pr.color, 40), fx, fy, R / 18, 0.9);
           g.fillStyle = '#ffffff'; g.beginPath(); g.arc(fx, fy, R * 0.45, 0, TAU); g.fill();

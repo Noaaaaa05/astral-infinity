@@ -18,6 +18,7 @@ import { applyBattleResult } from '../../systems/rewards.js';
 import { skillIconURL, icon } from '../../render/icons.js';
 import { preloadAssets, assetURL, assetCssUrl, ANIMS } from '../../render/assets.js';
 import { ENEMIES } from '../../data/enemies.js';
+import { ultFxFor } from '../../render/fxArt.js';
 import { fieldArtOf, fieldPropNames } from '../../data/worldArt.js';
 import { charPortrait, equipIconSrc } from '../components.js';
 import { EQUIP_BY_ID } from '../../data/equipment.js';
@@ -85,6 +86,7 @@ function preloadBattleAssets(stage, charId, charDef) {
   for (const n of ['chest', 'rare_chest', 'mythic_chest', 'poison_pool']) list.push(['prop', n]);
   for (const n of COMMON_FX) list.push(['fx', n]);
   for (const n of SKILL_FX[charDef && charDef.weapon] || []) list.push(['fx', n]);
+  if (charDef) for (const x of ultFxFor(charDef)) list.push(['fx', x[0]]); // 必殺技の演出
   return preloadAssets(list);
 }
 

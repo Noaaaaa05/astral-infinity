@@ -66,3 +66,52 @@ export const WEAPON_TYPE_FX = {
   sword: 'slash', greatsword: 'giant_slash', dagger: 'combo_slash', spear: 'thrust', bow: 'wind_blade',
   staff: 'light_ball', tome: 'curse', scythe: 'dark_slash', circle: 'summon_circle',
 };
+
+// ---- 必殺技の発動時に重ねる提供エフェクト ----
+// [名前, 基準半径（範囲倍率をかける前・実際の必殺技の半径に合わせる）, 大きさ（半径に対する直径の倍率）, 寿命(秒), 位置, 回転速度]
+//   位置：'self' = 主人公の中心に追従 / 'under' = 足元（キャラの下に描く）/ 'above' = 頭上に追従
+//   基準半径は js/battle/ultimates.js の範囲と同じ（例：旋風乱舞 230、聖盾の衝撃波 280、狂化の衝撃波 180）
+export const ULT_FX = {
+  bladeStorm: [['circular_slash', 230, 2.0, 1.5, 'self', 5]],
+  meteor: [['meteor_shower', 110, 1.6, 1.4, 'above']],
+  blizzard: [['ice_tornado', 80, 1.6, 1.2, 'self'], ['area_freeze', 140, 2.0, 2.4, 'under']],
+  shadowStrike: [['space_cut', 80, 1.8, 0.6, 'self']],
+  arrowRain: [['wind_blade', 90, 1.6, 0.8, 'self', 3]],
+  summonSpirits: [['heavenly_light', 70, 1.6, 1.0, 'above']],
+  holyShield: [['divine_domain', 280, 1.4, 1.0, 'under']],
+  berserk: [['ground_smash', 180, 1.2, 0.8, 'under']],
+  netherGate: [['fallen_wave', 80, 1.6, 1.2, 'above']],
+  dragonBreath: [['giant_storm', 90, 1.8, 1.4, 'above']],
+  demonSwords: [['vertical_slash', 150, 1.4, 1.0, 'self']],
+  timeStop: [['time_stop', 150, 1.8, 1.6, 'self', 0.6]],
+  judgment: [['judgment', 80, 1.8, 1.2, 'above']],
+  blackHole: [['void_erase', 70, 1.6, 1.2, 'above', 1.5]],
+  genesis: [['creation_magic', 160, 2.0, 1.4, 'self', 0.4]],
+};
+/** 属性による差し替え（ult.type + ':' + 属性） */
+export const ULT_FX_ELEM = {
+  'bladeStorm:fire': [['fire_tornado', 120, 1.4, 1.5, 'self'], ['circular_slash', 230, 2.0, 1.5, 'self', 5]],
+  'berserk:fire': [['inferno', 90, 1.6, 1.0, 'self'], ['ground_smash', 180, 1.2, 0.8, 'under']],
+  'berserk:thunder': [['chain_lightning', 180, 1.4, 0.9, 'self'], ['ground_smash', 180, 1.2, 0.8, 'under']],
+  'berserk:dark': [['earthquake', 180, 1.4, 1.0, 'under'], ['fallen_wave', 70, 1.6, 1.0, 'above']],
+  'dragonBreath:ice': [['ice_dragon', 90, 1.8, 1.4, 'above']],
+  'judgment:thunder': [['chain_lightning', 150, 1.8, 1.0, 'self'], ['divine_lightning', 80, 1.6, 1.0, 'above']],
+  'summonSpirits:wind': [['flower_storm', 120, 2.0, 1.4, 'self']],
+  'shadowStrike:wind': [['time_acceleration', 80, 1.8, 0.8, 'self']],
+};
+/** キャラ固有の差し替え（上位レアリティの必殺技を個別に見せる） */
+export const ULT_FX_CHAR = {
+  sr_kaito: [['fire_dragon', 80, 1.8, 1.2, 'above'], ['inferno', 90, 1.6, 1.0, 'self']],
+  ssr_ignis: [['meteor_shower', 120, 1.8, 1.6, 'above'], ['lava_eruption', 90, 1.4, 1.2, 'under']],
+  lr_seraphina: [['divine_punishment', 90, 1.8, 1.3, 'above']],
+  lr_abyss: [['cross_slash', 150, 1.8, 1.2, 'self']],
+  ur_chronoa: [['time_stop', 150, 2.0, 1.8, 'self', 0.6], ['dimensional_collapse', 70, 1.6, 1.2, 'above']],
+  mr_zenova: [['world_end', 90, 1.6, 1.4, 'above', 0.5]],
+  ex_voidzero: [['void_erase', 80, 1.6, 1.4, 'above', 1.5], ['world_end', 70, 1.4, 1.6, 'above', -0.5]],
+};
+/** キャラの必殺技に重ねるエフェクトの一覧 */
+export function ultFxFor(charDef) {
+  const u = charDef.ult;
+  const elem = u.elem || charDef.element;
+  return ULT_FX_CHAR[charDef.id] || ULT_FX_ELEM[u.type + ':' + elem] || ULT_FX[u.type] || [];
+}
