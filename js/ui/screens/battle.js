@@ -17,6 +17,7 @@ import { computeStats } from '../../systems/stats.js';
 import { applyBattleResult } from '../../systems/rewards.js';
 import { skillIconURL, icon } from '../../render/icons.js';
 import { charPortrait } from '../components.js';
+import { preloadAssets, ANIMS } from '../../render/assets.js';
 import { ELEMENTS } from '../../data/elements.js';
 
 let ctx = null; // 実行中の戦闘コンテキスト
@@ -44,9 +45,23 @@ function startBattle(app, params) {
   const wUid = st.equipment.equipped.weapon;
   const wItem = wUid ? st.equipment.items.find((i) => i.uid === wUid) : null;
   b.visualWeaponId = wItem ? wItem.baseId : null;
+  preloadBattleAssets(stage, charId);
   st.battle.active = { battleId: b.battleId, stageId: stage.id, at: Date.now() };
   app.save(true);
   return b;
+}
+
+/** このステージで使う画像素材（登録されているものだけ）を先に読み込んでおく。表示の途中で画像が現れるのを防ぐ */
+function preloadBattleAssets(stage, charId) {
+  const list = [['sprite', charId]];
+  for (const a of ANIMS) list.push(['anim', charId + '_' + a]);
+  const enemies = new Set();
+  for (const w of stage.waves || []) for (const k in w.pool || {}) enemies.add(k);
+  for (const e of stage.events || []) if (e.enemy) enemies.add(e.enemy);
+  for (const k of enemies) list.push(['monster', k]);
+  if (stage.objective && stage.objective.boss) list.push(['boss', stage.objective.boss]);
+  for (const e of stage.events || []) if (e.boss) list.push(['boss', e.boss]);
+  preloadAssets(list);
 }
 
 // ------------------------------------------------------------
@@ -383,7 +398,7 @@ class BattleCtx {
   cutIn(name) {
     const d = this.b.charDef;
     const col = (ELEMENTS[d.element] || ELEMENTS.light).color;
-    const el = h('div.cutin', [h('div.cutin-band'), h('div.cutin-por', [charPortrait(d.id, 180)]), h('div.cutin-name', name), h('div.cutin-sub', d.name)]);
+    const el = h('div.cutin', [h('div.cutin-band'), h('div.cutin-por', [charPortrait(d.id, 180, { asset: 'cutin' })]), h('div.cutin-name', name), h('div.cutin-sub', d.name)]);
     el.style.setProperty('--c', col);
     this.ui.hud.appendChild(el);
     setTimeout(() => el.remove(), 1300);

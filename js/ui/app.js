@@ -9,6 +9,7 @@ import { FEATURE_BY_ID, isUnlocked, isImplemented, unlockConditionText, phaseTex
 import { claimableCount } from '../systems/missions.js';
 import { h, clear, onTap, modal, toast, closeAllModals } from './dom.js';
 import { icon, curIcon, CUR_NAME } from '../render/icons.js';
+import { setAssetsEnabled, assetsEnabled, assetURL } from '../render/assets.js';
 
 export const screens = {};
 export function registerScreen(name, def) { screens[name] = def; }
@@ -53,6 +54,7 @@ class App {
     audio.setVolumes(s.bgm, s.se);
     document.documentElement.classList.toggle('reduce-flash', !!s.flashReduce);
     document.documentElement.classList.toggle('low-fx', s.effects === 0);
+    if (assetsEnabled() !== (s.useAssets !== false)) setAssetsEnabled(s.useAssets !== false);
   }
 
   /** セーブ（force=false の場合は 1.5 秒デバウンス） */
@@ -92,6 +94,10 @@ class App {
     const mainScroll = keepScroll ? this.screenEl.scrollTop : 0;
     clear(this.screenEl);
     this.screenEl.className = 'screen screen-' + this.curName;
+    // 画面ごとの背景画像（assets/backgrounds/{画面名}）。無ければ CSS の背景のまま
+    const bg = assetURL('bg', this.curName);
+    this.screenEl.style.backgroundImage = bg ? 'linear-gradient(rgba(6,6,18,.35), rgba(6,6,18,.6)), url("' + bg + '")' : '';
+    this.screenEl.classList.toggle('has-bg', !!bg);
     const el = def.render(this, this.params || {});
     if (el) this.screenEl.appendChild(el);
     this.screenEl.scrollTop = mainScroll;

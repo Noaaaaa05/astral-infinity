@@ -8,6 +8,7 @@ import { checkLogin, refreshPeriods } from './systems/missions.js';
 import { refreshShop } from './systems/shop.js';
 import { app } from './ui/app.js';
 import { toast } from './ui/dom.js';
+import { loadAssetManifest, setAssetsEnabled } from './render/assets.js';
 import './ui/screens/title.js';
 import './ui/screens/home.js';
 import './ui/screens/stages.js';
@@ -63,6 +64,7 @@ function boot() {
   } else if (loaded.source === 'backup') {
     notice = 'セーブデータの破損を検出したため、<b>バックアップから復元</b>しました。';
   }
+  setAssetsEnabled(state.settings.useAssets !== false);
   refreshPeriods(state);
   refreshShop(state);
   checkLogin(state);
@@ -77,9 +79,16 @@ function boot() {
   document.getElementById('boot').remove();
 }
 
-try { boot(); }
-catch (e) {
-  console.error(e);
-  const b = document.getElementById('boot');
-  if (b) b.innerHTML = '<p>起動に失敗しました。</p><pre>' + String(e && e.stack || e) + '</pre>';
+// 画像素材の一覧（assets/manifest.json）を読み込んでから起動する。無い・遅い場合は手続き描画のみで起動。
+function start() {
+  try { boot(); }
+  catch (e) {
+    console.error(e);
+    const b = document.getElementById('boot');
+    if (b) b.innerHTML = '<p>起動に失敗しました。</p><pre>' + String(e && e.stack || e) + '</pre>';
+  }
 }
+let started = false;
+const startOnce = () => { if (!started) { started = true; start(); } };
+loadAssetManifest().then(startOnce, startOnce);
+setTimeout(startOnce, 1500);

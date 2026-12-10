@@ -430,6 +430,40 @@ await section('PC：キーボード操作', async () => {
   await ctx.close();
 });
 
+await section('画像素材：ID 対応・優先表示・フォールバック', async () => {
+  // 既存の PNG を「素材」として登録したマニフェストを返し、ゲームが素材を優先して使うか確かめる
+  const ctx = await browser.newContext(Object.assign({}, iphone, { deviceScaleFactor: 1 }));
+  const entry = { f: 'icon-512.png', w: 512, h: 512 };
+  await ctx.route('**/assets/manifest.json', (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ version: 1, entries: { 'portrait/n_lio': entry, 'sprite/n_lio': entry, 'monster/slime': entry, 'bg/home': entry } }) }));
+  const page = await ctx.newPage();
+  page.errors = [];
+  page.on('console', (m) => { if (m.type() === 'error') page.errors.push('console: ' + m.text()); });
+  page.on('pageerror', (e) => page.errors.push('pageerror: ' + e.message));
+  await page.goto(BASE + '/index.html');
+  await page.waitForFunction(() => window.__app && window.__app.curName === 'title', null, { timeout: 15000 });
+  await enterHome(page);
+  const src = await st(page, () => { const i = document.querySelector('.home-hero .portrait'); return i ? i.getAttribute('src') : ''; });
+  check(src === 'assets/icon-512.png', 'ホームの全身イラストに素材を使う (' + src.slice(0, 30) + ')');
+  check(await st(page, () => document.getElementById('screen').classList.contains('has-bg')), '画面背景の素材を使う');
+  await st(page, () => { window.__app.state.tutorial.battleHint = true; });
+  await go(page, 'battle', { stageId: 1 });
+  await page.waitForFunction(() => window.__battle && window.__battle.b); await wait(1500);
+  const used = await page.evaluate(async () => {
+    const A = await import('/js/render/assets.js');
+    return { hero: !!A.heroAssetSprite('n_lio', 'run', 0, 80, 2, 0), slime: !!A.assetSprite('monster', 'slime', 30, 2), mina: !!A.heroAssetSprite('n_mina', 'idle', 0, 80, 2, 0) };
+  });
+  check(used.hero && used.slime, '戦闘で主人公・モンスターの素材を使う（run は代わりの素材で表示）');
+  check(!used.mina, '素材の無いキャラは手続き描画のまま');
+  await shot(page, '60-assets');
+  // 設定で「使わない」にすると手続き描画へ戻る
+  await st(page, () => { window.__app.state.settings.useAssets = false; window.__app.applySettings(); });
+  await go(page, 'home'); await wait(300);
+  const src2 = await st(page, () => { const i = document.querySelector('.home-hero .portrait'); return i ? i.getAttribute('src') : ''; });
+  check(src2.startsWith('data:image'), '設定で素材を切ると手続き描画に戻る');
+  allErrors = allErrors.concat(page.errors);
+  await ctx.close();
+});
+
 await section('JavaScript エラー', async () => {
   check(allErrors.length === 0, 'コンソールエラー・未処理例外なし' + (allErrors.length ? '\n      ' + allErrors.slice(0, 10).join('\n      ') : ''));
 });

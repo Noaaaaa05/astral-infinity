@@ -355,6 +355,10 @@ body.chrome-hidden .screen { padding: 0; overflow: hidden; }
 .rarb-UR .ccard-bg, .rarb-UR.gcard .gcard-front { background: radial-gradient(80% 60% at 50% 40%, rgba(255, 160, 60, .5), transparent 70%), conic-gradient(from 0deg, rgba(255, 80, 80, .25), rgba(255, 220, 80, .25), rgba(80, 255, 140, .25), rgba(80, 200, 255, .25), rgba(180, 80, 255, .25), rgba(255, 80, 80, .25)), #12102e; }
 .ccard .portrait { position: absolute; left: 50%; bottom: 14%; transform: translateX(-50%); width: 100%; height: auto; }
 .ccard.unowned .portrait { opacity: .5; }
+/* 画像素材（assets/）の肖像：縦横比を保つ。全身画像を小さい枠に使うときは顔まわりを切り出す */
+img.portrait.asset { object-fit: contain; }
+img.portrait.asset-crop { object-fit: cover; object-position: 50% 8%; }
+img.portrait.asset.silhouette { filter: brightness(0) opacity(.55); }
 .ccard.unowned { filter: saturate(.3); }
 .ccard-rar { position: absolute; top: 4px; left: 4px; }
 .ccard-elem { position: absolute; top: 4px; right: 4px; }
@@ -789,6 +793,7 @@ html.reduce-flash .battle.hurt::after { box-shadow: inset 0 0 40px rgba(255, 30,
 @keyframes cutBand { 0% { transform: skewY(-6deg) scaleY(0); } 15% { transform: skewY(-6deg) scaleY(1); } 85% { opacity: 1; } 100% { opacity: 0; transform: skewY(-6deg) scaleY(.2); } }
 .cutin-por { position: absolute; left: 0; top: -10px; animation: cutPor 1.3s cubic-bezier(.2, 1, .3, 1) forwards; }
 .cutin-por img { width: 170px; height: 170px; filter: drop-shadow(0 0 12px var(--c)); }
+.cutin-por img.asset { width: 300px; height: 150px; object-fit: cover; object-position: 50% 30%; }
 @keyframes cutPor { 0% { transform: translateX(-120%); } 20% { transform: translateX(0); } 80% { transform: translateX(20px); opacity: 1; } 100% { transform: translateX(80px); opacity: 0; } }
 .cutin-name { position: absolute; right: 16px; top: 48px; font-size: 30px; font-weight: 900; font-style: italic; color: #fff; text-shadow: 0 0 12px var(--c), 0 2px 0 #000; animation: cutName 1.3s ease-out forwards; }
 .cutin-sub { position: absolute; right: 18px; top: 92px; font-size: 13px; font-weight: 800; color: var(--c); animation: cutName 1.3s ease-out forwards; }
@@ -856,3 +861,8 @@ html.low-fx .nebula, html.low-fx .home-ring, html.low-fx .title-circle { animati
   .lu-card { background: linear-gradient(90deg, #1f1b4e, #0c0a26); border: 1.5px solid var(--c); }
   .cutin-band { background: linear-gradient(90deg, transparent, rgba(0, 0, 0, .9) 15%, rgba(0, 0, 0, .85) 60%, transparent); }
 }
+
+/* 画像素材（assets/backgrounds・assets/gacha）があるときの表示 */
+.screen.has-bg { background-size: cover; background-position: center; }
+.ban-art.asset { position: absolute; inset: 0; overflow: hidden; }
+.ban-art.asset img { width: 100%; height: 100%; object-fit: cover; }

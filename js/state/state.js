@@ -43,7 +43,7 @@ export function createDefaultState() {
     tutorial: { intro: false, battleHint: false },
     settings: {
       quality: 'high', fps: 60, effects: 1, dmgNumbers: true, shake: true, flashReduce: false,
-      bgm: 0.55, se: 0.8, notation: 'jp', joystick: 'float', autoSkipGacha: false,
+      bgm: 0.55, se: 0.8, notation: 'jp', joystick: 'float', autoSkipGacha: false, useAssets: true,
     },
     pendingUnlocks: [],
   };

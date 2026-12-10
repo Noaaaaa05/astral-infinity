@@ -9,6 +9,7 @@ import {
 } from './sprites.js';
 import { heroSprite, heroSpriteKey, summonSprite, summonStyle } from './heroSprites.js';
 import { heroBox } from './charArt.js';
+import { heroAssetSprite, assetSprite, assetFrames } from './assets.js';
 import { fmtScaled } from '../core/format.js';
 import { rgba } from '../core/util.js';
 import { ENEMIES } from '../data/enemies.js';
@@ -279,7 +280,13 @@ export class BattleRenderer {
     const t = b.timeStop > 0 ? 0 : this.time;
     const frame = Math.floor((t * (e.boss ? 5 : 8) + e.phase) % 4);
     const flip = e.face < 0;
-    let sp;
+    let sp = this.enemyAsset(e, r, t);
+    if (sp) { // 画像素材（monsters/・bosses/）
+      if (e.hitFlash > 0) sp = flashOf('as_' + (e.boss ? e.bossId : e.type) + '_' + sp.c.width + '_' + this.assetFrame, sp);
+      this.drawHero(g, sp, e.x, e.y - jump + Math.sin(t * 6 + e.id) * r * 0.04, flip, 1, e.alpha);
+      this.drawEnemyStatus(g, b, e, r);
+      return;
+    }
     if (e.boss) sp = bossSprite(e.def.sprite, r, frame, flip, e.def.c1, e.def.c2);
     else {
       const d = e.def;
@@ -292,6 +299,19 @@ export class BattleRenderer {
     const fuseBlink = e.state === 'fuse' && Math.floor(this.time * 14) % 2;
     this.drawSprite(g, sp, e.x + ox, e.y - jump, 1, e.alpha);
     if (fuseBlink) this.drawSprite(g, flashOf('en_' + e.type + frame + flip + Math.round(r), sp), e.x + ox, e.y, 1, 0.7);
+    this.drawEnemyStatus(g, b, e, r);
+  }
+  /** 画像素材のモンスター・ボス（monsters/{敵ID}・bosses/{ボスID}）。無ければ null */
+  enemyAsset(e, r, t) {
+    const cat = e.boss ? 'boss' : 'monster';
+    const id = e.boss ? e.bossId : e.type;
+    if (!id) return null;
+    const n = assetFrames(cat, id);
+    if (!n) return null;
+    this.assetFrame = Math.floor(t * (e.boss ? 6 : 8) + e.phase) % n;
+    return assetSprite(cat, id, r * (e.boss ? 2.7 : 2.5), this.s, this.assetFrame, 0.72);
+  }
+  drawEnemyStatus(g, b, e, r) {
     if (e.frozenT > 0) { g.fillStyle = 'rgba(160,230,255,0.45)'; g.beginPath(); g.arc(e.x, e.y, r * 1.05, 0, TAU); g.fill(); g.strokeStyle = 'rgba(255,255,255,0.8)'; g.lineWidth = 1.5; g.stroke(); }
     else if (e.burnT > 0 && Math.floor(this.time * 10 + e.id) % 3 === 0) { g.fillStyle = 'rgba(255,120,40,0.8)'; g.beginPath(); g.arc(e.x + (Math.random() - 0.5) * r, e.y - r * 0.5, 2.5, 0, TAU); g.fill(); }
     if (e.curseT > 0) { g.fillStyle = 'rgba(176,107,255,0.25)'; g.beginPath(); g.arc(e.x, e.y, r * 0.9, 0, TAU); g.fill(); }
@@ -333,9 +353,12 @@ export class BattleRenderer {
     const [anim, frame] = this.heroAnim(b, this.lastDt || 0.016);
     const wid = b.visualWeaponId || null;
     const flip = p.face < 0;
+    const asset = heroAssetSprite(def.id, anim, frame, heroBox(def).h * HERO_SCALE, this.s, this.time);
+    const heroSp = () => (asset ? asset[0] : heroSprite(def, anim, frame, wid));
+    const spScale = asset ? 1 : HERO_SCALE;
     if (p.dead) {
       const t = Math.min(1, p.deadT / 1.6);
-      this.drawHero(g, heroSprite(def, anim, frame, wid), p.x, p.y, flip, HERO_SCALE, 1 - t * t);
+      this.drawHero(g, heroSp(), p.x, p.y, flip, spScale, 1 - t * t);
       return;
     }
     this.drawSprite(g, this.shadow(), p.x, p.y + 1, 0.9 * heroBox(def).w / 96);
@@ -343,10 +366,10 @@ export class BattleRenderer {
       const col = p.buffs.berserk ? '#ff2a2a' : L.aura;
       this.drawSprite(g, this.glow(col, 44), p.x, p.y - 24, 1 + Math.sin(this.time * 4) * 0.06, p.buffs.berserk ? 0.45 : 0.3);
     }
-    let sp = heroSprite(def, anim, frame, wid);
+    let sp = heroSp();
     const blink = p.iframes > 0 && p.iframes < 5 && Math.floor(this.time * 20) % 2 === 0 && b.phase === 'play';
-    if (p.hurtT > 0) sp = flashOf(heroSpriteKey(def, anim, frame, wid), sp);
-    this.drawHero(g, sp, p.x, p.y, flip, HERO_SCALE, blink ? 0.45 : 1);
+    if (p.hurtT > 0) sp = flashOf(asset ? 'as_' + asset[1] + '_' + sp.c.width : heroSpriteKey(def, anim, frame, wid), sp);
+    this.drawHero(g, sp, p.x, p.y, flip, spScale, blink ? 0.45 : 1);
     if (p.shield) {
       g.strokeStyle = 'rgba(255,243,176,' + (0.5 + Math.sin(this.time * 5) * 0.2) + ')'; g.lineWidth = 2;
       g.beginPath(); g.arc(p.x, p.y - 22, 30, 0, TAU); g.stroke();

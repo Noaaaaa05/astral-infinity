@@ -15,6 +15,7 @@ import {
 } from '../../systems/gacha.js';
 import { playGacha } from '../gachaFx.js';
 import { charPortrait, baseIcon, rarityBadge, devTag } from '../components.js';
+import { assetURL } from '../../render/assets.js';
 import { curIcon, icon } from '../../render/icons.js';
 
 let curBanner = 'char';
@@ -145,6 +146,8 @@ function exchangeModal(app) {
 }
 
 function bannerArt(b) {
+  const img = assetURL('gacha', 'banner_' + b.id); // 画像素材のバナー（assets/gacha/banner_{バナーID}）
+  if (img) return h('div.ban-art.asset', [h('img', { src: img, alt: b.name, draggable: 'false' })]);
   if (b.kind === 'char') {
     const feat = ['ex_voidzero', 'gr_arcadia', 'mr_zenova', 'lr_seraphina', 'ur_chronoa'].filter((id) => CHAR_BY_ID[id]);
     return h('div.ban-art.char', feat.slice(0, 3).map((id, i) => h('div.ban-por.p' + i, [charPortrait(id, i === 0 ? 200 : 150)])));

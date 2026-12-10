@@ -82,6 +82,8 @@ for (const [dir, cat] of Object.entries(ASSET_DIRS)) {
     const e = { f: dir + '/' + name, w: size.w, h: size.h };
     // 横並びアニメーション：正方形コマ数
     if (cat === 'anim') e.frames = Math.max(1, Math.round(size.w / size.h));
+    // 戦闘スプライト・モンスター・ボス：横幅が高さの 2 倍以上なら正方形コマの横並びとみなす
+    else if ((cat === 'sprite' || cat === 'monster' || cat === 'boss') && size.w >= size.h * 2) e.frames = Math.round(size.w / size.h);
     entries[key] = e;
   }
 }

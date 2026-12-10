@@ -37,7 +37,14 @@ export const ASSET_DIRS = {
   icons: 'uiicon',
   gacha: 'gacha',
 };
-export const ANIMS = ['idle', 'walk', 'attack', 'dash', 'hurt', 'death'];
+export const ANIMS = ['idle', 'walk', 'run', 'dash', 'dodge', 'attack', 'combo', 'cast', 'summon', 'ult', 'hurt', 'death', 'victory', 'awaken'];
+/** 戦闘中のアニメーションに素材が無いときの代わり（左から順に探す） */
+export const ANIM_FALLBACK = {
+  idle: ['idle'], walk: ['walk', 'run', 'idle'], run: ['run', 'walk', 'idle'], dash: ['dash', 'dodge', 'run', 'walk'],
+  dodge: ['dodge', 'dash'], attack: ['attack'], combo: ['combo', 'attack'], cast: ['cast', 'attack'],
+  summon: ['summon', 'cast', 'attack'], ult: ['ult', 'cast', 'attack'], hurt: ['hurt', 'idle'], death: ['death', 'hurt'],
+  victory: ['victory', 'idle'], awaken: ['awaken', 'ult', 'victory', 'idle'],
+};
 
 let manifest = { entries: {} };
 let enabled = true;
@@ -140,3 +147,36 @@ export function assetFrames(cat, id) { const e = assetEntry(cat, id); return e ?
 
 /** キャラクターのアニメーション素材（{charId}_{anim}）があればそのコマ数 */
 export function charAnimFrames(charId, anim) { return assetFrames('anim', charId + '_' + anim); }
+
+/**
+ * 戦闘用：素材をスプライト（{ c, w, h, ax, ay }。renderer.drawSprite で描ける形）として返す。
+ *   worldH … ワールド座標での高さ。scale … 画面の拡大率（sprites.js と同じ値）
+ *   anchorY … 足元の位置（0 = 上端、1 = 下端）。未読み込み・未登録なら null。
+ */
+const spriteRecs = new Map();
+export function assetSprite(cat, id, worldH, scale, frame = 0, anchorY = 1) {
+  const c = assetCanvas(cat, id, worldH * scale, frame);
+  if (!c) return null;
+  let sp = spriteRecs.get(c);
+  if (!sp) {
+    const w = c.width / scale, h = c.height / scale;
+    sp = { c, w, h, ax: w / 2, ay: h * anchorY };
+    spriteRecs.set(c, sp);
+    if (spriteRecs.size > 600) spriteRecs.delete(spriteRecs.keys().next().value);
+  }
+  return sp;
+}
+/** キャラクターの戦闘用素材：アニメーション → 単体スプライトの順に探す。[sprite, key] か null */
+export function heroAssetSprite(charId, anim, frame, worldH, scale, time) {
+  if (!enabled) return null;
+  for (const a of ANIM_FALLBACK[anim] || [anim]) {
+    const n = charAnimFrames(charId, a);
+    if (!n) continue;
+    const loop = a === 'idle' || a === 'walk' || a === 'run' || a === 'victory';
+    const f = loop ? Math.floor(time * (a === 'idle' ? 6 : 12)) % n : Math.min(n - 1, Math.floor(frame * n / 3));
+    const sp = assetSprite('anim', charId + '_' + a, worldH, scale, f, 1);
+    return sp ? [sp, 'anim/' + charId + '_' + a + '#' + f] : null;
+  }
+  const sp = assetSprite('sprite', charId, worldH, scale, frame % Math.max(1, assetFrames('sprite', charId)), 1);
+  return sp ? [sp, 'sprite/' + charId] : null;
+}

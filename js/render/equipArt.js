@@ -163,8 +163,10 @@ function glove(g, m, fingers = true, w = 18) {
   rr(g, w / 2 - 3, -7, 5, 9, 2.2, lg(g, m, 7, -7, 12, 2), OUT, 0.9);
 }
 const HANDS = [
-  (g) => { g.rotate(-0.2); glove(g, C.cloth); g.strokeStyle = '#7a6a50'; g.lineWidth = 0.7; g.beginPath(); g.moveTo(-8, 2); g.lineTo(6, 2); g.stroke(); rr(g, -11, 5, 20, 6, 2, '#a89878', OUT, 1); },
-  (g) => { g.rotate(-0.2); glove(g, C.leather); rr(g, -12, 4, 22, 11, 2, lg(g, C.leather, 0, 4, 0, 15), OUT, 1.1); g.strokeStyle = '#3a2214'; g.lineWidth = 1.4; for (const y of [7, 11]) { g.beginPath(); g.moveTo(-12, y); g.lineTo(10, y); g.stroke(); } },
+  (g) => { // 布の手袋：縫い目と折り返しの袖口
+    g.rotate(-0.2); glove(g, C.cloth); g.strokeStyle = '#7a6a50'; g.lineWidth = 0.7; g.beginPath(); g.moveTo(-8, 2); g.lineTo(6, 2); g.stroke(); rr(g, -11, 5, 20, 6, 2, '#a89878', OUT, 1); },
+  (g) => { // 革の小手：二本の締め革
+    g.rotate(-0.2); glove(g, C.leather); rr(g, -12, 4, 22, 11, 2, lg(g, C.leather, 0, 4, 0, 15), OUT, 1.1); g.strokeStyle = '#3a2214'; g.lineWidth = 1.4; for (const y of [7, 11]) { g.beginPath(); g.moveTo(-12, y); g.lineTo(10, y); g.stroke(); } },
   (g) => { // 騎士の籠手：板金と指の関節
     g.rotate(-0.2); glove(g, C.steel);
     for (let i = 0; i < 4; i++) { g.fillStyle = 'rgba(40,50,80,0.6)'; g.fillRect(-9 + i * 4.5, -14, 3.6, 1); }
@@ -226,7 +228,8 @@ const FEET = [
     P(g, [-7, -2, 4, -2, 5, 4, 14, 7, 15, 13, -7, 13]); fs(g, lg(g, C.cloth, -7, -2, 15, 13));
     g.strokeStyle = '#5a4a30'; g.lineWidth = 0.9; g.beginPath(); g.moveTo(-1, 0); g.lineTo(3, 5); g.moveTo(3, 0); g.lineTo(-1, 5); g.stroke(); g.fillStyle = '#7a6a50'; g.fillRect(-7, 11, 22, 2);
   },
-  (g) => { boot(g, C.leather); g.fillStyle = '#3a2214'; g.fillRect(-7, 10.5, 23, 2.5); g.beginPath(); g.moveTo(-7, -16); g.lineTo(5, -16); g.lineTo(6, -12); g.lineTo(-8, -12); g.closePath(); fs(g, lg(g, C.leather, 0, -16, 0, -12), 0.8); for (const y of [-8, -3]) { rr(g, -7, y, 12, 1.8, 0.6, '#3a2214'); rr(g, 2, y - 0.3, 2.4, 2.4, 0.4, '#c0c8d8'); } },
+  (g) => { // 革のブーツ：折り返しの履き口と金具のベルト
+    boot(g, C.leather); g.fillStyle = '#3a2214'; g.fillRect(-7, 10.5, 23, 2.5); g.beginPath(); g.moveTo(-7, -16); g.lineTo(5, -16); g.lineTo(6, -12); g.lineTo(-8, -12); g.closePath(); fs(g, lg(g, C.leather, 0, -16, 0, -12), 0.8); for (const y of [-8, -3]) { rr(g, -7, y, 12, 1.8, 0.6, '#3a2214'); rr(g, 2, y - 0.3, 2.4, 2.4, 0.4, '#c0c8d8'); } },
   (g) => { // 騎士の脚甲：膝当てと板金
     boot(g, C.steel, 15, -18); ell(g, -1, -12, 6, 4.4, lg(g, C.steel, -7, -16, 5, -8), OUT, 1);
     g.strokeStyle = 'rgba(40,50,80,0.6)'; g.lineWidth = 0.8; for (const y of [-4, 1, 6]) { g.beginPath(); g.moveTo(-6, y); g.lineTo(5, y); g.stroke(); }
@@ -283,8 +286,10 @@ const FEET = [
 // ---- 装飾 ----
 function ringBand(g, m, ry = 9) { g.strokeStyle = OUT; g.lineWidth = 6.4; g.beginPath(); g.ellipse(0, 5, 11, ry, 0, 0, TAU); g.stroke(); g.strokeStyle = lg(g, m, -11, -4, 11, 14); g.lineWidth = 4.2; g.stroke(); }
 const ACC = [
-  (g) => { ringBand(g, ['#c0783a', '#f0b880', '#6a3a12']); g.strokeStyle = 'rgba(60,30,10,0.5)'; g.lineWidth = 0.6; g.beginPath(); g.ellipse(0, 5, 11, 9, 0, 3.6, 5.8); g.stroke(); },
-  (g) => { ringBand(g, C.silver); ell(g, 0, -5, 4, 3, '#c8d0e0', OUT, 0.9); gem(g, 0, -6, 2.6, '#7ab8ff'); },
+  (g) => { // 銅の指輪：飾りのない銅の輪
+    ringBand(g, ['#c0783a', '#f0b880', '#6a3a12']); g.strokeStyle = 'rgba(60,30,10,0.5)'; g.lineWidth = 0.6; g.beginPath(); g.ellipse(0, 5, 11, 9, 0, 3.6, 5.8); g.stroke(); },
+  (g) => { // 銀の指輪：小さな青い宝石の台座
+    ringBand(g, C.silver); ell(g, 0, -5, 4, 3, '#c8d0e0', OUT, 0.9); gem(g, 0, -6, 2.6, '#7ab8ff'); },
   (g) => { // 魔石の首飾り
     g.strokeStyle = '#c8c0a0'; g.lineWidth = 1.2; g.beginPath(); g.arc(0, -8, 14, 0.3, Math.PI - 0.3); g.stroke();
     for (let i = 0; i < 9; i++) { const a = 0.35 + i * (Math.PI - 0.7) / 8; ell(g, Math.cos(a) * 14, -8 + Math.sin(a) * 14, 1, 1, '#d8d0b0'); }

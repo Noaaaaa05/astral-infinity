@@ -9,6 +9,7 @@ import { migrate, createDefaultState } from '../../state/state.js';
 import { fmt } from '../../core/format.js';
 import { BigNum } from '../../core/bignum.js';
 import { clearSpriteCache } from '../../render/sprites.js';
+import { assetCount } from '../../render/assets.js';
 
 export const GAME_VERSION = '0.1.0 (第1段階)';
 
@@ -22,6 +23,7 @@ function seg(app, label, key, opts, desc) {
       st.settings[key] = v;
       app.applySettings(); app.save();
       if (key === 'quality') clearSpriteCache();
+      if (key === 'useAssets') clearSpriteCache();
       app.refresh();
     });
     g.appendChild(b);
@@ -104,6 +106,8 @@ registerScreen('settings', {
       seg(app, 'ダメージ数値', 'dmgNumbers', [[true, '表示'], [false, '非表示']]),
       seg(app, '画面の揺れ', 'shake', [[true, 'ON'], [false, 'OFF']]),
       seg(app, 'フラッシュ軽減', 'flashReduce', [[false, 'OFF'], [true, 'ON']], '強い光の点滅を抑えます'),
+      seg(app, '画像素材', 'useAssets', [[true, '使う'], [false, '使わない']],
+        assetCount() ? '登録済みの画像素材：' + assetCount() + '点（無いものは手続き描画）' : '画像素材は未登録です（すべて手続き描画で表示）'),
     ]));
     root.appendChild(h('div.sec-title', 'サウンド'));
     root.appendChild(h('div.panel', [slider(app, 'BGM', 'bgm'), slider(app, '効果音', 'se')]));
