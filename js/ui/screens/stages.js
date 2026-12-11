@@ -9,6 +9,7 @@ import { ENEMIES, BOSSES } from '../../data/enemies.js';
 import { FEATURE_BY_ID, phaseText } from '../../data/unlocks.js';
 import { REWARD, repeatDiamonds } from '../../systems/rewards.js';
 import { charPower } from '../../systems/stats.js';
+import { deployChar } from '../../systems/characters.js';
 import { assetURL, assetCssUrl } from '../../render/assets.js';
 import { icon, curIcon } from '../../render/icons.js';
 import { devTag, enemyArtSrc } from '../components.js';
@@ -34,7 +35,7 @@ function nodePos(i, W) {
 function stageDetail(app, s) {
   const st = app.state;
   const rec = st.progress.cleared[String(s.id)];
-  const pw = charPower(st, st.selectedChar);
+  const pw = charPower(st, deployChar(st));
   const rp = recommendedPower(s.hidden ? 10 : s.num);
   const enemies = new Set();
   for (const w of s.waves) for (const k in w.pool) enemies.add(k);

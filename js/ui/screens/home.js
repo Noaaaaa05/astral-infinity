@@ -11,6 +11,7 @@ import { FEATURES, isUnlocked, isImplemented, isReached, unlockConditionText, ph
 import { LOGIN_REWARDS } from '../../data/missions.js';
 import { claimLogin } from '../../systems/missions.js';
 import { charPower } from '../../systems/stats.js';
+import { deployChar } from '../../systems/characters.js';
 import { hasFreeItem } from '../../systems/shop.js';
 import { charPortrait, rarityBadge, elemBadge, rewardChips } from '../components.js';
 import { icon } from '../../render/icons.js';
@@ -59,7 +60,8 @@ registerScreen('home', {
   bgm: 'home',
   render(app) {
     const st = app.state;
-    const cid = st.selectedChar;
+    const cid = deployChar(st); // 選択中のキャラが戦闘モーションの修正版待ちなら、代わりに出撃するキャラ
+    const held = cid !== st.selectedChar && CHAR_BY_ID[st.selectedChar] ? CHAR_BY_ID[st.selectedChar] : null;
     const d = CHAR_BY_ID[cid];
     const ent = st.characters[cid];
     const power = charPower(st, cid);
@@ -89,6 +91,7 @@ registerScreen('home', {
     ]);
     onTap(hero, () => app.go('chars', { focus: cid }));
     root.appendChild(hero);
+    if (held) root.appendChild(h('div.home-held', held.name + ' は戦闘モーションの調整中のため、' + d.name + ' で出撃します'));
     // サイドボタン
     const side = (ic, label, fn, badge) => {
       const b = h('button.side-btn', { type: 'button', html: icon(ic) + '<span>' + label + '</span>' });

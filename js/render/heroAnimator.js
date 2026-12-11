@@ -1,6 +1,7 @@
 // =============================================================
 // 正式アニメーション（スプライトシート）の再生管理
-//   assets/battle/animations/{キャラID}_{動作}.webp があるキャラ（現在はリオ）の戦闘中の動作とコマを決める。
+//   assets/battle/animations/{キャラID}_{動作}.webp があるキャラの戦闘中の動作とコマを決める。
+//   キャラごとの定義（使う／修正版待ち・向き・身長）は js/data/charMotions.js。
 //   見た目だけを扱い、判定・攻撃速度・クールダウン・ダメージには一切触れない（エンジンの状態を読むだけ）。
 //
 //   ・単発の動作（攻撃・連続攻撃・詠唱・回避・ダッシュ・必殺技・被弾・死亡・勝利）は
@@ -8,7 +9,8 @@
 //   ・歩行・走行は「進んだ距離」でコマを進める（移動速度とコマ送りが一致し、足が滑らない）。
 //   ・通常攻撃は武器の残りクールダウンを見て予備動作を先に始め、振り抜きのコマが実際の斬撃と同時に出る。
 //   ・別のキャラにシートを追加したときも、このモジュールはそのまま使える（コマ数が違えば時間を等分）。
-//   ・職業ごとの再生設定（profile）：剣士（リオ）= MOTION_SPEC、魔術師（ミナ）= MAGE_SPEC。
+//   ・再生設定（profile）：剣士（リオ）= MOTION_SPEC、魔術師（ミナ）= MAGE_SPEC。
+//     ほかのキャラは初期武器の種類で melee（近接）/ ranged（射撃・魔法）/ support（常駐型）の汎用設定。
 //     魔術師は主武器（魔弾）の発射に杖を振り上げるコマを合わせ、移動中は走りのまま杖先から撃つ（足を止めて滑らない）。
 // =============================================================
 
@@ -46,23 +48,70 @@ export const MAGE_SPEC = Object.assign({}, MOTION_SPEC, {
   cast: { ms: [80, 80, 90, 120, 90, 80], peak: 3, prio: 1, cancel: 4 },
   ult: { prio: 5, peak: 6 },
 });
-/** 再生設定の一覧（キャラの職業で選ぶ） */
-export const MOTION_PROFILES = { sword: MOTION_SPEC, mage: MAGE_SPEC };
+/**
+ * 汎用の再生設定（リオ・ミナ以外のキャラ）。提供素材は同じ型（構え→予備動作→攻撃→残心→構え直し）で
+ * 描かれているので、コマ数が同じならリオ・ミナのコマ配分と攻撃のコマを使う。コマ数が違うシートは
+ * 素材管理 JSON の 1 コマの時間（preview_frame_ms）で等分し、攻撃のコマは中央。
+ *   melee   … 近接武器（振る・突く・叩きつける）：リオと同じ合わせ方（予備動作 → 攻撃の瞬間に振り抜き）
+ *   ranged  … 撃ち出す武器・魔法：ミナと同じ合わせ方（放つコマを発射の瞬間に。移動中は走りのまま撃つ）
+ *   support … 常駐型（聖域・炎の轍・小精霊）：撃つ瞬間が無いので、聖域・炎の轍は発動の瞬間に合わせて
+ *             間隔をあけて攻撃の動作を出す。小精霊は呼び出したときに詠唱。サブ武器を持てばその発射にも合わせる
+ *   必殺技は 1 回通して再生する（コマを繰り返さない）
+ */
+export const MELEE_SPEC = Object.assign({}, MOTION_SPEC, { ult: { prio: 5 } });
+export const RANGED_SPEC = Object.assign({}, MOTION_SPEC, { attack: MAGE_SPEC.attack, combo: MAGE_SPEC.combo, cast: MAGE_SPEC.cast, ult: { prio: 5 } });
+/** 再生設定の一覧 */
+export const MOTION_PROFILES = { sword: MOTION_SPEC, mage: MAGE_SPEC, melee: MELEE_SPEC, ranged: RANGED_SPEC, support: RANGED_SPEC };
+/** 専用の再生設定を持つキャラ */
+const PROFILE_BY_CHAR = { n_lio: 'sword', n_mina: 'mage' };
 const PROFILE_BY_CLASS = { mage: 'mage' };
-/** キャラ → 再生設定の名前（杖で魔法を放つ職業は mage、それ以外は剣士と同じ） */
-export function motionProfileFor(charDef) { return (charDef && PROFILE_BY_CLASS[charDef.cls]) || 'sword'; }
+/** 汎用の再生設定での、初期武器の種類（武器 ID ＝挙動の名前） */
+const SWING = new Set(['slash', 'axe', 'spear', 'demonblade', 'quake']);
+const SHOTS = new Set(['bolt', 'arrow', 'dagger', 'frost', 'skull', 'lightning', 'meteor', 'starfall', 'gravity']);
+const PULSE = new Set(['aura', 'firetrail']);
+/** 常駐型の武器で攻撃の動作を出す最短の間隔（秒）。発動のたびに出すと動きっぱなしになるため */
+const PULSE_GAP = 1.6;
+/**
+ * キャラ → 再生設定の名前。リオ＝sword、ミナ＝mage。ほかのキャラは初期武器の種類から melee / ranged / support。
+ * どれにも当てはまらないときは従来どおり（魔術師＝mage、それ以外＝sword）。
+ */
+export function motionProfileFor(charDef) {
+  if (!charDef) return 'sword';
+  if (PROFILE_BY_CHAR[charDef.id]) return PROFILE_BY_CHAR[charDef.id];
+  const wpn = charDef.weapon;
+  if (charDef.id && wpn) {
+    if (SWING.has(wpn)) return 'melee';
+    if (SHOTS.has(wpn)) return 'ranged';
+    if (PULSE.has(wpn) || wpn === 'familiar' || wpn === 'orbit') return 'support';
+  }
+  return PROFILE_BY_CLASS[charDef.cls] || 'sword';
+}
+/**
+ * 汎用の再生設定で、攻撃の動作を合わせる武器。ふつうは初期武器。
+ * 初期武器が小精霊（本人は撃たない）なら、最初に取ったサブ武器のうち体で振る・投げる・射るもの（魔法のサブ武器は詠唱で出す）
+ */
+function driverIndex(ws) {
+  const w0 = ws[0];
+  if (w0 && (SWING.has(w0.beh) || SHOTS.has(w0.beh) || PULSE.has(w0.beh))) return 0;
+  for (let i = 1; i < ws.length; i++) if (SWING.has(ws[i].beh) || (SHOTS.has(ws[i].beh) && !CASTED.has(ws[i].beh))) return i;
+  return -1;
+}
 /** 移動中とみなす速度（ワールド単位/秒） */
 const MOVE_EPS = 18;
 /** 近接武器（体で振る）と、詠唱で放つ武器（サブ武器が撃ったときに詠唱の動作を出す） */
 const MELEE = new Set(['slash', 'axe', 'spear', 'demonblade']);
 const CASTED = new Set(['bolt', 'lightning', 'meteor', 'frost', 'gravity', 'starfall', 'familiar', 'skull', 'orbit', 'quake']);
 
-/** 合計時間 total（秒）を n コマへ。spec の ms がコマ数と同じならその比率で配分 */
-function frameTimes(spec, n, total) {
+/**
+ * 合計時間 total（秒）を n コマへ。spec の ms がコマ数と同じならその比率で配分。
+ * 合わないときは等分（total が無ければ 1 コマ ms0 ミリ秒＝素材の preview_frame_ms、それも無ければ 0.1 秒）
+ */
+function frameTimes(spec, n, total, ms0) {
   const ms = spec && spec.ms && spec.ms.length === n ? spec.ms : null;
   const base = ms ? ms.reduce((a, v) => a + v, 0) / 1000 : 1;
+  const one = ms0 > 0 ? ms0 / 1000 : 0.1;
   const out = new Array(n);
-  for (let i = 0; i < n; i++) out[i] = ms ? (ms[i] / 1000) * (total === undefined ? 1 : total / base) : (total === undefined ? 0.1 : total / n);
+  for (let i = 0; i < n; i++) out[i] = ms ? (ms[i] / 1000) * (total === undefined ? 1 : total / base) : (total === undefined ? one : total / n);
   return out;
 }
 function sum(a, from = 0, to = a.length) { let s = 0; for (let i = from; i < to; i++) s += a[i]; return s; }
@@ -102,7 +151,11 @@ export class HeroAnimator {
   setProfile(name) {
     this.profile = MOTION_PROFILES[name] ? name : 'sword';
     this.spec = MOTION_PROFILES[this.profile];
+    // 汎用の再生設定（リオ・ミナ以外）。リオ（sword）・ミナ（mage）の処理は変えない
+    this.generic = this.profile !== 'sword' && this.profile !== 'mage';
   }
+  /** 汎用の再生設定では、コマ数が型と合わないシートを素材の 1 コマの時間で等分する */
+  ms0(r) { return this.generic && r ? r.ms : undefined; }
   reset() {
     this.act = null; // 再生中の単発動作 { name, sheet, n, t, times, seq, total, face, prio, hit, end, cancel }
     this.phase = 0; this.gait = 'run'; this.spd = 0;
@@ -115,6 +168,7 @@ export class HeroAnimator {
     // 演出の合図（回数。描画側が前回の値と比べて光などを出す）：主武器の発射・詠唱で杖を掲げた瞬間・必殺技で杖を掲げた瞬間
     this.sig = { shot: 0, castPeak: 0, ultPeak: 0 };
     this.castW = null;
+    this.pulseR = new Map(); this.pulseWait = 0; this.allyN = 0; this.allyAtk = new WeakMap(); // 常駐型の武器（汎用の再生設定）
   }
 
   /** 動作を開始する。resolve(name) → { name, n } | null（そのキャラにシートが無ければ開始しない） */
@@ -124,7 +178,7 @@ export class HeroAnimator {
     const spec = this.spec[r.name] || {};
     let times, seq = null;
     if (opt.seq) { seq = opt.seq; times = opt.times; }
-    else times = frameTimes(spec, r.n, opt.total);
+    else times = frameTimes(spec, r.n, opt.total, this.ms0(r));
     if (opt.scale && opt.scale !== 1) times = times.map((v) => v * opt.scale);
     const order = seq || times.map((_, i) => i);
     const total = sum(times);
@@ -141,6 +195,12 @@ export class HeroAnimator {
     const r = resolve('ult');
     if (!r) return;
     const D = Math.max(0.8, Math.min(2.2, dur || 1.2));
+    if (this.generic) {
+      // 汎用：溜め → 発動 → 構え直しを 1 回通す（素材の 1 コマの時間を少しゆっくり。必殺技の時間を超えない）
+      const total = Math.min(D, r.n * ((r.ms || 85) / 1000) * 1.25);
+      this.start('ult', resolve, { total, prio: 5, cancel: Math.max(1, Math.floor(r.n * 0.75)) });
+      return;
+    }
     if (this.profile === 'mage' && r.n === 12) {
       // 魔術師（ミナ「ちいさな流星」2.2 秒）：溜め → 杖を振り上げる → 掲げたまま（流星が降る間）→ 構え直し
       const wind = Math.min(0.3, D * 0.14), rise = Math.min(0.18, D * 0.08), rec = Math.min(0.3, D * 0.14);
@@ -179,8 +239,8 @@ export class HeroAnimator {
       this.spd += (v - this.spd) * Math.min(1, gdt * 14);
     }
     const moving = p.moving && this.spd > MOVE_EPS;
-    if (this.profile === 'mage') {
-      // 魔術師：立ち止まって撃った後は、狙った向きのまま待つ（撃つたびに振り返らない）。動き出したら進む向きへ
+    if (this.profile === 'mage' || this.generic) {
+      // 魔術師・汎用：立ち止まって撃った後は、狙った向きのまま待つ（撃つたびに振り返らない）。動き出したら進む向きへ
       if (p.moving) this.faceHold = 0;
       this.face = this.faceHold || p.face || 1;
     } else this.face = p.face || 1;
@@ -205,6 +265,7 @@ export class HeroAnimator {
     this.dashT = p.dashT;
     // 5) 攻撃：主武器（キャラ固有の武器）の残りクールダウンから、振り抜きのコマを斬撃の瞬間に合わせる
     const ws = b.weapons || [];
+    const drv = this.generic ? driverIndex(ws) : -1;
     for (let i = 0; i < ws.length; i++) {
       const w = ws[i];
       const prev = this.cd.has(w) ? this.cd.get(w) : w.cdT;
@@ -215,17 +276,24 @@ export class HeroAnimator {
         else if (CASTED.has(w.beh)) a = this.castAhead(b, w, fired, a, moving, resolve);
         continue;
       }
+      if (this.generic) {
+        if (i === drv) a = this.drive(b, w, fired, a, moving, resolve);
+        else if (CASTED.has(w.beh)) a = this.castAhead(b, w, fired, a, moving, resolve);
+        continue;
+      }
       if (i === 0 && MELEE.has(w.beh)) a = this.melee(b, w, fired, a, moving, resolve);
       else if (fired && CASTED.has(w.beh)) a = this.cast(a, moving, resolve, ws[0] && MELEE.has(ws[0].beh) ? ws[0].cdT : 99);
     }
+    if (this.generic) a = this.summonCast(b, a, moving, resolve, drv);
     this.castWait = Math.max(0, this.castWait - gdt);
+    this.pulseWait = Math.max(0, this.pulseWait - gdt);
     // 動作の途中でも、移動入力があれば走りに戻れる（足を止めたまま滑らない）
     if (a && a.cancel !== undefined && moving && !inDash) {
       const idx = this.seqIndex(a);
       if (idx >= a.cancel) a = this.act = null;
     }
     if (a) {
-      if (this.profile === 'mage' && !p.moving && (a.name === 'attack' || a.name === 'combo')) this.faceHold = a.face;
+      if ((this.profile === 'mage' || this.generic) && !p.moving && (a.name === 'attack' || a.name === 'combo')) this.faceHold = a.face;
       // 杖を掲げたコマ（詠唱・必殺技）に入った瞬間を描画側へ知らせる（光・魔法陣・流星の演出を合わせる）
       if (a.peakT !== undefined && !a.peaked && a.t >= a.peakT - 1e-7) { a.peaked = true; this.sig[a.name === 'ult' ? 'ultPeak' : 'castPeak']++; }
       return this.emitAct(O, a);
@@ -264,7 +332,7 @@ export class HeroAnimator {
     const hit = spec.hit !== undefined && spec.ms && spec.ms.length === r.n ? spec.hit : Math.floor(r.n / 2);
     // 攻撃が速いとき（狂戦士化など）は全体を縮める（コマは飛ばさない）
     const cd = Math.max(0.05, (w.p ? w.p.cd : 1) * ((b.st && b.st.cdMul) || 1) * (p.buffs && p.buffs.berserk ? 0.5 : 1));
-    let times = frameTimes(spec, r.n);
+    let times = frameTimes(spec, r.n, undefined, this.ms0(r));
     const total = sum(times);
     const scale = Math.max(0.5, Math.min(1, (cd * 0.9) / total));
     times = times.map((v) => v * scale);
@@ -309,7 +377,7 @@ export class HeroAnimator {
     if (a || moving || this.castWait > 0) return a;
     // 次の通常攻撃（予備動作を含む）までに詠唱が終わるときだけ（途中で切れないように）
     const r = resolve('cast');
-    if (!r || nextAttack < sum(frameTimes(this.spec[r.name] || {}, r.n)) + 0.03) return a;
+    if (!r || nextAttack < sum(frameTimes(this.spec[r.name] || {}, r.n, undefined, this.ms0(r))) + 0.03) return a;
     const na = this.start('cast', resolve, { prio: 1, cancel: 4 });
     if (na) this.castWait = 1.4;
     return na || a;
@@ -337,7 +405,7 @@ export class HeroAnimator {
     const last = hits[hits.length - 1];
     // 攻撃が速いとき（ハースト・狂戦士化など）は全体を縮める（コマは飛ばさない）
     const cd = Math.max(0.05, (w.p ? w.p.cd : 1) * ((b.st && b.st.cdMul) || 1) * (p.buffs && p.buffs.berserk ? 0.5 : 1));
-    let times = frameTimes(spec, r.n);
+    let times = frameTimes(spec, r.n, undefined, this.ms0(r));
     const scale = Math.max(0.5, Math.min(1, (cd * 0.9) / sum(times)));
     times = times.map((v) => v * scale);
     // 何発も出るとき：魔弾は 0.07 秒おき（進化後はクールダウンごと）に 1 発ずつ → 突き出すコマをそれぞれの発射に合わせる
@@ -396,7 +464,7 @@ export class HeroAnimator {
     const r = resolve('cast');
     if (!r) return a;
     const spec = this.spec[r.name] || {};
-    const times = frameTimes(spec, r.n);
+    const times = frameTimes(spec, r.n, undefined, this.ms0(r));
     const peak = spec.peak !== undefined && spec.ms && spec.ms.length === r.n ? spec.peak : Math.floor(r.n / 2);
     const peakT = sum(times, 0, peak);
     if (!(w.cdT > 0 && w.cdT <= peakT)) return a;
@@ -410,6 +478,71 @@ export class HeroAnimator {
     na.cycle = w; na.peakT = peakT; na.fired = false; na.cancel = spec.cancel !== undefined ? spec.cancel : r.n;
     this.castWait = 1.4; this.castW = w; // 描画側が杖先の光の色に使う
     return na;
+  }
+
+  /** 汎用の再生設定：攻撃の動作を合わせる武器の種類ごとに、近接（リオと同じ）・射撃（ミナと同じ）・常駐型 */
+  drive(b, w, fired, a, moving, resolve) {
+    if (SWING.has(w.beh)) return this.melee(b, w, fired, a, moving, resolve);
+    if (SHOTS.has(w.beh)) return this.shoot(b, w, fired, a, moving, resolve);
+    return this.pulse(b, w, a, moving, resolve);
+  }
+  /**
+   * 常駐型の武器（聖域・炎の轍）：次の発動までの残り時間から予備動作を始め、攻撃のコマを発動の瞬間に合わせる。
+   *   立ち止まっていて何もしていないときだけ。発動のたびではなく PULSE_GAP 秒に 1 回。強化（Lv5 以上・進化）すると連続攻撃
+   */
+  pulse(b, w, a, moving, resolve) {
+    const p = b.player;
+    const remain = w.beh === 'aura' ? (w.tickT || 0) : w.cdT;
+    const prevR = this.pulseR.has(w) ? this.pulseR.get(w) : remain;
+    this.pulseR.set(w, remain);
+    if (b.phase !== 'play' || p.dead) return a;
+    const pulsed = remain > prevR + 0.02; // 発動すると残り時間が戻る
+    const cur = a && a.cycle === w && (a.name === 'attack' || a.name === 'combo') ? a : null;
+    if (pulsed && cur && !cur.fired && Math.abs(cur.t - cur.hit) < 0.12) { cur.t = Math.max(cur.t, cur.hit); cur.fired = true; return a; }
+    if (moving || this.pulseWait > 0 || a) return a;
+    const name = w.evolved || w.lv >= 5 ? 'combo' : 'attack';
+    const r = resolve(name);
+    if (!r) return a;
+    const spec = this.spec[r.name] || {};
+    const fit = !!(spec.ms && spec.ms.length === r.n);
+    const hit = fit && spec.hit !== undefined ? spec.hit : Math.floor(r.n / 2);
+    const hitAt = sum(frameTimes(spec, r.n, undefined, this.ms0(r)), 0, hit);
+    if (!(remain > 0 && remain <= hitAt)) return a;
+    const na = this.start(name, resolve, { prio: 2, t: hitAt - remain, face: shotFace(b, this.face) });
+    if (!na) return a;
+    na.cycle = w; na.hit = hitAt; na.fired = false; na.lastHit = hit; na.cancel = 0;
+    this.pulseWait = PULSE_GAP;
+    return na;
+  }
+  /**
+   * 初期武器が小精霊（召喚）のキャラ：精霊が増えた（呼び出した）とき、立ち止まっていれば詠唱。
+   *   精霊が敵を攻撃したとき、立ち止まっていて何もしていなければ「指示する」攻撃の動作（PULSE_GAP 秒に 1 回。強化で連続攻撃）。
+   *   見た目だけ（精霊の攻撃・ダメージはエンジンのまま）。サブ武器（射撃・近接）を持てば、攻撃の動作はそちらの発射に合わせる
+   */
+  summonCast(b, a, moving, resolve, drv) {
+    const w0 = (b.weapons || [])[0];
+    if (!w0 || w0.beh !== 'familiar' || !b.allies) return a;
+    let n = 0, struck = false;
+    for (const x of b.allies) {
+      if (x.weapon !== w0) continue;
+      n++;
+      const prev = this.allyAtk.has(x) ? this.allyAtk.get(x) : x.atkT;
+      if (x.atkT > prev + 0.02) struck = true; // 攻撃すると間隔が戻る
+      this.allyAtk.set(x, x.atkT);
+    }
+    const grew = n > this.allyN;
+    this.allyN = n;
+    if (a || moving || b.phase !== 'play' || b.player.dead) return a;
+    if (grew) {
+      const na = this.start('cast', resolve, { prio: 1, cancel: 4 });
+      if (na) this.castWait = Math.max(this.castWait, 1.4);
+      return na || a;
+    }
+    if (!struck || drv > 0 || this.pulseWait > 0) return a;
+    const name = w0.evolved || w0.lv >= 5 ? 'combo' : 'attack';
+    const na = this.start(name, resolve, { prio: 2, face: shotFace(b, this.face), cancel: 0 });
+    if (na) this.pulseWait = PULSE_GAP;
+    return na || a;
   }
 
   seqIndex(a) {
@@ -426,7 +559,7 @@ export class HeroAnimator {
   oneShot(O, name, t, resolve) {
     const r = resolve(name);
     if (!r) return this.emit(O, name, name, 0, 0, this.face);
-    const times = frameTimes(this.spec[r.name] || {}, r.n);
+    const times = frameTimes(this.spec[r.name] || {}, r.n, undefined, this.ms0(r));
     let f = 0, s = t;
     while (f < r.n - 1 && s >= times[f]) { s -= times[f]; f++; }
     this.act = null;

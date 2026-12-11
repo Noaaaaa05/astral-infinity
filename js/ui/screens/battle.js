@@ -14,6 +14,7 @@ import { BOSSES } from '../../data/enemies.js';
 import { WEAPONS, EVOLUTIONS, PASSIVES, describeLevel, skillName, WEAPON_MAX_LV } from '../../data/battleSkills.js';
 import { isUnlocked } from '../../data/unlocks.js';
 import { computeStats } from '../../systems/stats.js';
+import { deployChar } from '../../systems/characters.js';
 import { applyBattleResult } from '../../systems/rewards.js';
 import { skillIconURL, icon } from '../../render/icons.js';
 import { preloadAssets, assetURL, assetCssUrl, ANIMS } from '../../render/assets.js';
@@ -36,7 +37,7 @@ function skillInfo(id) {
 function startBattle(app, params) {
   const st = app.state;
   const stage = STAGE_BY_ID[String(params.stageId)];
-  const charId = st.selectedChar;
+  const charId = deployChar(st); // 戦闘モーションの修正版待ちのキャラは出撃しない（js/data/charMotions.js）
   const charDef = CHAR_BY_ID[charId];
   const stats = computeStats(st, charId);
   const b = new Battle({

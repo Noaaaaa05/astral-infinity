@@ -109,7 +109,7 @@ p('## 1. 共通の仕様（置き場所）');
 p();
 p('| 種類 | フォルダ / ファイル名 | 推奨サイズ | 形式・注意 |');
 p('|---|---|---|---|');
-p('| キャラの戦闘アニメーション | `assets/battle/animations/{キャラID}_{動作}.webp` | 正方形コマを横に並べる | 動作：' + ANIMS.map((a) => '`' + a + '`').join('・') + '。無い動作は近い動作か静止画＋仮アニメで代用。素材管理 JSON `{キャラID}.motion.json`（コマ数・コマの大きさ・足元の基準点 anchor_px）を同じフォルダに置く。向き（左右）と身長は `tools/asset-mapping.mjs` の `ANIM_CHAR_META`。**リオ（n_lio）・ミナ（n_mina）は導入済み**（各 12 動作・76 コマ） |');
+p('| キャラの戦闘アニメーション | `assets/battle/animations/{キャラID}_{動作}.webp` | 正方形コマを横に並べる | 動作：' + ANIMS.map((a) => '`' + a + '`').join('・') + '。無い動作は近い動作か静止画＋仮アニメで代用。素材管理 JSON `{キャラID}.motion.json`（コマ数・コマの大きさ・足元の基準点 anchor_px）を同じフォルダに置く。向き（左右・動作ごと）と身長は `js/data/charMotions.js`。**リオ・ミナと完成済みの 21 体（計 23 体）は導入済み**。修正版を待っているのはガロ・ジーク・リン・グラキエス・セラフィナ・アビス・ゼノヴァ・ヴォイド・ゼロの 8 体（差し替え手順は `assets/README.md`） |');
 p('| モンスター・ボスのアニメーション | `assets/battle/monster_animations/{敵ID またはボスID}_{動作}.webp` | 正方形コマを横に並べる | 背景透過・右向き |');
 p('| 必殺技カットイン | `assets/illustrations/cutins/{キャラID}.webp` | 1536×768（横長） | 上半身のアップ。無ければ立ち絵で代用 |');
 p('| エフェクトのコマアニメ | `assets/battle/effect_sheets/{エフェクト名}.webp` | 正方形コマを横に並べる | エフェクト名は `assets/manifest.json` の `fx/` と同じ |');

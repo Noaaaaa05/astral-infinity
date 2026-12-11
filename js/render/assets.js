@@ -202,9 +202,17 @@ export function hasCharAnims(charId) { return !!(charAnimFrames(charId, 'idle') 
 export function resolveCharAnim(charId, anim) {
   for (const a of ANIM_FALLBACK[anim] || [anim]) {
     const n = charAnimFrames(charId, a);
-    if (n) return { name: a, n };
+    if (n) { const e = assetEntry('banim', charId + '_' + a); return { name: a, n, ms: (e && e.ms) || 0 }; }
   }
   return null;
+}
+/**
+ * シート（動作）ごとの素材の向き（1＝右向き、-1＝左向き）。提供素材は動作によって向きが違うことがあるので、
+ * 反転はシートごとに決める（js/data/charMotions.js の facing / faces → マニフェストの face）
+ */
+export function charSheetFace(charId, sheet) {
+  const e = assetEntry('banim', charId + '_' + sheet);
+  return e && e.face ? e.face : 1;
 }
 /**
  * 正式アニメーションのキャラ共通の情報。全シートで同じ値（コマの大きさ・足元・向き・身長）を使うので、

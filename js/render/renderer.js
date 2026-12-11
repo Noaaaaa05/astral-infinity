@@ -19,7 +19,7 @@ import { heroSprite, heroSpriteKey, summonSprite, summonStyle } from './heroSpri
 import { heroBox } from './charArt.js';
 import {
   heroAssetSprite, assetSprite, assetSpriteFit, assetFrames, assetEntry, assetsEnabled, tintedSprite, outlinedSprite,
-  hasCharAnims, resolveCharAnim, charAnimInfo, animFrameSprite, animHotspot,
+  hasCharAnims, resolveCharAnim, charAnimInfo, charSheetFace, animFrameSprite, animHotspot,
 } from './assets.js';
 import { HeroAnimator, motionProfileFor } from './heroAnimator.js';
 import { fmtScaled } from '../core/format.js';
@@ -670,7 +670,7 @@ export class BattleRenderer {
       const info = charAnimInfo(def.id);
       const A = this.animator.update(b, dt, (a) => resolveCharAnim(def.id, a));
       const fsp = animFrameSprite('banim', def.id + '_' + A.sheet, A.frame, HERO_VIS_H / info.bh, this.s);
-      const flip = A.face * info.face < 0;
+      const flip = A.face * charSheetFace(def.id, A.sheet) < 0; // 動作ごとに素材の向きが違うことがある
       if (this.animator.profile === 'mage') this.mageFx(b, def, info, A, flip, !!fsp);
       if (fsp) { this.formalNow = true; this.drawPlayerArt(g, b, [fsp, 'banim/' + def.id + '_' + A.sheet + '#' + A.frame, true], A.anim, A.k, flip); return; }
       // シートが読み込めていない（通信エラーなど）ときは、下の 1 枚絵＋仮アニメーションに戻る

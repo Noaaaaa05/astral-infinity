@@ -72,6 +72,7 @@ export function charCard(id, entry, opts = {}) {
     owned && entry.shards ? h('div.ccard-shard', '欠片' + entry.shards) : null,
     owned && entry.isNew ? h('div.new-tag', 'NEW') : null,
     opts.selected ? h('div.ccard-sel', '出撃中') : null,
+    opts.pending ? h('div.ccard-pend', '調整中') : null, // 戦闘モーションの修正版待ち（出撃不可）
     h('div.ccard-name', owned || opts.reveal ? d.name : '？？？'),
   ]);
   return c;

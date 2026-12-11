@@ -1,7 +1,8 @@
 // =============================================================
 // キャラクター育成：レベルアップ・限界突破・選択
 // =============================================================
-import { CHAR_BY_ID } from '../data/characters.js';
+import { CHAR_BY_ID, STARTER_CHAR } from '../data/characters.js';
+import { isDeployable } from '../data/charMotions.js';
 import { tierOf } from '../data/rarity.js';
 import { getGold, spendGold } from '../state/state.js';
 import { charLevelCap, levelUpCost, MAX_LB, LB_STONE_COST } from './stats.js';
@@ -59,7 +60,20 @@ export function limitBreak(state, charId, useStones = false) {
 
 export function selectChar(state, charId) {
   if (!state.characters[charId]) return false;
+  if (!isDeployable(charId)) return false; // 戦闘モーションの修正版待ち（js/data/charMotions.js）
   state.selectedChar = charId;
   state.characters[charId].isNew = false;
   return true;
+}
+
+/**
+ * 実際に出撃するキャラ。選択中のキャラが戦闘モーションの修正版待ちなら、所持している出撃できるキャラ
+ * （まずは最初のキャラ＝リオ）で出撃する。セーブの「選択中のキャラ」は書き換えない
+ * （修正版が入れば、そのまま元のキャラで出撃できる）。
+ */
+export function deployChar(state) {
+  const sel = state.selectedChar;
+  if (state.characters[sel] && isDeployable(sel)) return sel;
+  if (state.characters[STARTER_CHAR] && isDeployable(STARTER_CHAR)) return STARTER_CHAR;
+  return Object.keys(state.characters).find((id) => CHAR_BY_ID[id] && isDeployable(id)) || sel;
 }

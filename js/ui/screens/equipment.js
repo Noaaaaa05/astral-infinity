@@ -11,6 +11,7 @@ import { CHAR_BY_ID } from '../../data/characters.js';
 import { phaseText } from '../../data/unlocks.js';
 import { getGold } from '../../state/state.js';
 import { computeStats, powerOf } from '../../systems/stats.js';
+import { deployChar } from '../../systems/characters.js';
 import {
   INVENTORY_CAP, itemTier, maxEnhance, enhanceCost, enhance, isEquipped, equip, unequip, toggleLock, toggleFav,
   dismantle, dismantleYield, canDismantle, bulkTargets, autoEquip, compareItem, sortItems,
@@ -27,7 +28,7 @@ function itemModal(app, uid) {
   if (it.isNew) { it.isNew = false; app.save(); }
   const base = EQUIP_BY_ID[it.baseId];
   const eq = isEquipped(st, uid);
-  const cmp = compareItem(st, st.selectedChar, uid);
+  const cmp = compareItem(st, deployChar(st), uid);
   const body = h('div.imodal');
   const render = () => {
     body.innerHTML = '';
@@ -134,7 +135,7 @@ registerScreen('equip', {
   bgm: 'home',
   render(app) {
     const st = app.state;
-    const cid = st.selectedChar;
+    const cid = deployChar(st);
     const s = computeStats(st, cid);
     const root = h('div.equip');
     // 装備枠

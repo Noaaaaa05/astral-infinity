@@ -12,6 +12,7 @@ import { fileURLToPath } from 'node:url';
 import { HeroAnimator, MOTION_SPEC } from '../../js/render/heroAnimator.js';
 import { formalPose, heroPose } from '../../js/render/motion.js';
 import { ANIM_FALLBACK } from '../../js/render/assets.js';
+import { CHAR_MOTIONS, PENDING_MOTION_IDS } from '../../js/data/charMotions.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const E = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets/manifest.json'), 'utf8')).entries;
@@ -52,8 +53,11 @@ test('リオの 12 動作・76 コマがマニフェストに登録されてい�
     assert.equal(e.face, -1); assert.equal(e.px, 1); assert.equal(e.w, e.frames * 128);
     assert.ok(fs.existsSync(path.join(ROOT, 'assets', e.f)), e.f);
   }
-  // 正式アニメーションがあるのはリオとミナだけ（他のキャラは静止画＋仮アニメのまま。ミナは minaAnimator.test.mjs）
-  assert.equal(Object.keys(E).filter((k) => k.startsWith('banim/') && !k.startsWith('banim/n_lio_') && !k.startsWith('banim/n_mina_')).length, 0);
+  // 正式アニメーションがあるのは js/data/charMotions.js で ready のキャラだけ。修正版待ち（pending）のキャラには無い
+  //（ミナは minaAnimator.test.mjs、ほかの 21 体は charMotions.test.mjs）
+  const withAnim = new Set(Object.keys(E).filter((k) => k.startsWith('banim/')).map((k) => k.slice(6).replace(/_[a-z]+$/, '')));
+  for (const id of withAnim) assert.equal(CHAR_MOTIONS[id] && CHAR_MOTIONS[id].status, 'ready', id);
+  for (const id of PENDING_MOTION_IDS) assert.ok(!withAnim.has(id), id);
 });
 
 for (const fps of [60, 30]) {

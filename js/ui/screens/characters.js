@@ -13,6 +13,7 @@ import { ULT_INFO } from '../../battle/ultimates.js';
 import { getGold } from '../../state/state.js';
 import { computeStats, powerOf, charLevelCap, levelUpCost, levelUpCostN, MAX_LB, collectionBonus } from '../../systems/stats.js';
 import { levelUp, maxAffordableLevels, limitBreak, lbStoneCost, selectChar } from '../../systems/characters.js';
+import { isDeployable } from '../../data/charMotions.js';
 import { charCard, charPortrait, rarityBadge, elemBadge, devTag } from '../components.js';
 import { curIcon, icon, skillIconURL } from '../../render/icons.js';
 import { strongAgainst } from '../../data/elements.js';
@@ -43,7 +44,7 @@ function listView(app) {
   root.appendChild(sortBar);
   const grid = h('div.ccard-grid');
   for (const d of sorted) {
-    const card = charCard(d.id, st.characters[d.id], { selected: st.selectedChar === d.id });
+    const card = charCard(d.id, st.characters[d.id], { selected: st.selectedChar === d.id && isDeployable(d.id), pending: !isDeployable(d.id) });
     onTap(card, () => {
       if (!st.characters[d.id]) { toast('未所持：「' + d.name + '」<br>召喚、または召喚の証との交換で入手できます。', 'info'); return; }
       app.go('chars', { focus: d.id });
@@ -143,9 +144,12 @@ function detailView(app, id) {
   ]));
   if (d.lore) root.appendChild(h('div.panel.cd-lore', [h('div.panel-title', 'ストーリー'), h('p', d.lore)]));
   // 出撃
-  const sel = st.selectedChar === id;
-  const selBtn = h('button.btn.big' + (sel ? '.ghost' : '.gold'), { type: 'button', html: '<span>' + (sel ? '出撃キャラに設定中' : '出撃キャラにする') + '</span>' });
-  if (sel) selBtn.disabled = true;
+  // 戦闘モーションの修正版待ちのキャラは出撃キャラにできない（育成・図鑑はそのまま。js/data/charMotions.js）
+  const pending = !isDeployable(id);
+  const sel = st.selectedChar === id && !pending;
+  const selBtn = h('button.btn.big' + (sel || pending ? '.ghost' : '.gold'), { type: 'button', html: '<span>' + (pending ? '戦闘モーション調整中（出撃できません）' : sel ? '出撃キャラに設定中' : '出撃キャラにする') + '</span>' });
+  if (sel || pending) selBtn.disabled = true;
+  if (pending) root.appendChild(h('div.panel.cd-pending', [h('div.panel-title', '戦闘モーション調整中'), h('div.panel-note', 'このキャラの戦闘モーションは修正版を準備中です。完成するまで出撃キャラには設定できません（育成・限界突破・図鑑はこれまでどおり使えます）。')]));
   onTap(selBtn, () => { selectChar(st, id); audio.sfx('select'); toast(d.name + ' を出撃キャラに設定しました', 'good'); app.save(); app.refresh(); });
   root.appendChild(h('div.cd-sticky', [selBtn]));
   return root;

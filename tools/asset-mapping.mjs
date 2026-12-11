@@ -3,8 +3,9 @@
 //   node tools/build-asset-manifest.mjs がこの表を読み、assets/manifest.json を作る。
 //   ・ゲーム内 ID は変更しない（素材側を合わせる）
 //   ・ゲームに存在しない敵・ボスは「将来用」として仮 ID のまま登録し、既存の敵へ無理に割り当てない
-//   ・対応を変えたいときはこのファイルだけを編集する
+//   ・対応を変えたいときはこのファイルだけを編集する（戦闘モーションのキャラごとの定義は js/data/charMotions.js）
 // =============================================================
+import { CHAR_MOTIONS } from '../js/data/charMotions.js';
 
 /** キャラクター（提供素材の 1〜31 番 ＝ ゲームのキャラクター一覧の順） */
 export const CHAR_SLOTS = [
@@ -80,12 +81,14 @@ export const PACK_CATEGORIES = {
 
 /**
  * 正式アニメーション（assets/battle/animations/{キャラID}_{動作}.webp）のキャラごとの補足。
+ *   キャラごとの定義は js/data/charMotions.js（CHAR_MOTIONS）にまとめてある（ゲーム本体も同じ表を読む）。
  *   facing … 素材の向き（'left'＝左向きに描かれている。ゲームは右向き基準なので、右へ進むときに反転して描く）
+ *   faces  … 動作ごとに向きが違うときの、その動作の向き
  *   bodyPx … 1 コマの中の身長（頭頂〜足元の基準点、px）。戦闘用 1 枚絵と同じ大きさで表示するための基準
+ *   pending … 修正版待ち（素材があってもマニフェストに載せない）
  * コマ数・コマの大きさ・足元の基準点は、素材と同じフォルダの {キャラID}.motion.json（提供の素材管理 JSON）から読む。
  * JSON 側に facing / body_px があればそちらを優先する。
  */
-export const ANIM_CHAR_META = {
-  n_lio: { facing: 'left', bodyPx: 99 }, // 待機 1 コマ目：頭頂 y=17、足元 y=116
-  n_mina: { facing: 'left', bodyPx: 99 }, // 待機 1 コマ目：帽子の先 y=17、足元 y=116（戦闘用 1 枚絵と同じく帽子込みの高さ）
-};
+export const ANIM_CHAR_META = Object.fromEntries(Object.entries(CHAR_MOTIONS).map(([id, m]) => [id, {
+  facing: m.facing, faces: m.faces || null, bodyPx: m.bodyPx, pending: m.status === 'pending',
+}]));

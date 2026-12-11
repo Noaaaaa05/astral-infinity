@@ -179,6 +179,13 @@ if (fs.existsSync(OV)) {
   }
 }
 for (const e of Object.values(entries)) delete e.direct;
+// 修正版待ち（js/data/charMotions.js で pending）のキャラの戦闘モーションは、素材が置かれていても載せない
+const pendingAnim = new Set();
+for (const k of Object.keys(entries)) {
+  const m = k.match(/^banim\/(.+)_([a-z]+)$/);
+  if (m && ANIM_CHAR_META[m[1]] && ANIM_CHAR_META[m[1]].pending) { pendingAnim.add(m[1]); delete entries[k]; }
+}
+for (const id of pendingAnim) warnings.push(`修正版待ちのため戦闘モーションを読み込みません：${id}（js/data/charMotions.js で status: 'ready' にすると使われます）`);
 
 // ---- 2b) 正式アニメーションの補足（コマ数・コマの大きさ・足元の基準点・向き・身長） ----
 //   {ID}.motion.json（提供の素材管理 JSON）でコマ数と画像の大きさが一致するかを検証する。
@@ -191,6 +198,7 @@ function applyMotionMeta(dir, cat) {
     let meta;
     try { meta = JSON.parse(fs.readFileSync(path.join(full, name), 'utf8')); } catch (err) { errors.push('JSON として読めません：assets/' + dir + '/' + name); continue; }
     const id = meta.character_id || name.replace(/\.motion\.json$/, '');
+    if (cat === 'banim' && ANIM_CHAR_META[id] && ANIM_CHAR_META[id].pending) continue;
     let total = 0;
     for (const [act, m] of Object.entries(meta.actions || {})) {
       const key = cat + '/' + id + '_' + act;
@@ -211,7 +219,9 @@ function applyMotionMeta(dir, cat) {
     for (const act of Object.keys(meta.actions || {})) {
       const e = entries[cat + '/' + id + '_' + act];
       if (!e || !e.fw) continue;
-      if (facing === 'left') e.face = -1;
+      // 動作ごとの向き（JSON の faces → charMotions.js の faces → キャラ共通の向き）
+      const f = (meta.faces && meta.faces[act]) || (cm.faces && cm.faces[act]) || facing;
+      if (f === 'left') e.face = -1;
       if (bodyPx) e.bh = bodyPx;
     }
   }
