@@ -477,7 +477,7 @@ await section('画像素材：ID 対応・優先表示・遅延読み込み・�
     };
   });
   check(used.hero && used.heroFace === -1 && used.shown >= 1, '戦闘でリオは正式アニメーション（スプライトシート）で動く');
-  check(used.other === true && used.mina === true && used.garo === false, '正式アニメーションはリオ・ミナ・完成済みのキャラ（クロなど）。修正版待ち（ガロなど）には無い');
+  check(used.other === true && used.mina === true && used.garo === true, '正式アニメーションはリオ・ミナ・完成済みのキャラ（クロなど）・修正版のキャラ（ガロなど）の全員にある');
   check(used.slime && used.ground, '戦闘でモンスターのドット絵と、ワールドの地面を使う');
   check(used.weapon, 'HUD に装備武器のドット絵を表示');
   check(used.unknown === null, '素材の無い ID は null（手続き描画に戻る）');
@@ -516,30 +516,35 @@ await section('画像素材：ID 対応・優先表示・遅延読み込み・�
   const feiReq = imgReq.slice(reqFei).filter((u) => /\/battle\/animations\//.test(u));
   check(fei.formal && fei.profile === 'ranged' && fei.shown >= 1, 'フェイは射撃の再生設定（ranged）の正式アニメーションで動く');
   check(feiReq.length >= 1 && feiReq.length <= 12 && feiReq.every((u) => /r_fei_/.test(u)), 'フェイで出撃すると、フェイのシートだけ追加で読む（' + feiReq.length + ' 件）');
-  // 修正版待ちのキャラ（ガロ）：一覧に「調整中」、詳細の出撃ボタンは押せない、選ばれていた（以前のセーブ）ならリオで出撃
+  // 修正版のキャラ（ガロ）：「調整中」の表示は無く、詳細から出撃キャラに設定でき、本人の姿（正式アニメーション）で出撃する
   await st(page, () => {
     const s = window.__app.state;
-    if (!s.characters.n_garo) { s.characters.n_garo = { lv: 1, lb: 0, shards: 0, obtainedAt: Date.now(), isNew: false }; s.codex.chars.n_garo = true; }
+    for (const id of ['n_garo', 'ex_voidzero', 'mr_zenova']) if (!s.characters[id]) { s.characters[id] = { lv: 1, lb: 0, shards: 0, obtainedAt: Date.now(), isNew: false }; s.codex.chars[id] = true; }
   });
   await st(page, () => { window.__battle = null; document.querySelectorAll('.modal, .bmodal').forEach((m) => m.remove()); });
   await go(page, 'chars'); await wait(300);
   const pendCards = await st(page, () => document.querySelectorAll('.ccard .ccard-pend').length);
-  check(pendCards === 8, '一覧で修正版待ちの 8 体に「調整中」を表示（' + pendCards + '）');
+  check(pendCards === 0, '一覧に「調整中」のキャラは無い（' + pendCards + '）');
   await go(page, 'chars', { focus: 'n_garo' }); await wait(300);
   const gd = await st(page, () => { const b = document.querySelector('.cd-sticky button'); return { dis: !!(b && b.disabled), txt: b ? b.textContent : '', note: !!document.querySelector('.cd-pending') }; });
-  check(gd.dis && /調整中/.test(gd.txt) && gd.note, 'ガロの詳細：出撃ボタンは「戦闘モーション調整中」で押せない（育成はそのまま）');
+  check(!gd.dis && !/調整中/.test(gd.txt) && !gd.note, 'ガロの詳細：出撃ボタンが押せる（「戦闘モーション調整中」の表示は無い）');
   const selRes = await page.evaluate(async () => { const C = await import('/js/systems/characters.js'); const s = window.__app.state; const r = C.selectChar(s, 'n_garo'); return { r, sel: s.selectedChar }; });
-  check(selRes.r === false && selRes.sel === 'r_fei', '修正版待ちのキャラは出撃キャラに設定できない');
-  await st(page, () => { window.__app.state.selectedChar = 'n_garo'; }); // 以前のセーブで選ばれていた場合
+  check(selRes.r === true && selRes.sel === 'n_garo', 'ガロを出撃キャラに設定できる');
   await go(page, 'home'); await wait(300);
-  const held = await st(page, () => { const e = document.querySelector('.home-held'); return e ? e.textContent : ''; });
-  check(/ガロ/.test(held) && /リオ/.test(held), 'ホームに「ガロは調整中のため、リオで出撃します」を表示');
-  const reqGaro = imgReq.length;
-  await go(page, 'battle', { stageId: 1 });
-  await page.waitForFunction(() => window.__battle && window.__battle.b); await wait(1500);
-  const gb = await page.evaluate(() => ({ id: window.__battle.b.charDef.id, formal: window.__battle.renderer.formalNow, sel: window.__app.state.selectedChar }));
-  const garoReq = imgReq.slice(reqGaro).filter((u) => /n_garo_/.test(u) && /\/battle\/animations\//.test(u));
-  check(gb.id === 'n_lio' && gb.formal && gb.sel === 'n_garo' && garoReq.length === 0, 'ガロが選ばれていてもリオで出撃し、ガロの戦闘シートは読まない（セーブの選択はそのまま）');
+  const held = await st(page, () => !!document.querySelector('.home-held'));
+  check(!held, 'ホームに「調整中のため、リオで出撃します」は出ない');
+  for (const [id, prof, name] of [['n_garo', 'melee', 'ガロ'], ['ex_voidzero', 'ranged', 'ヴォイド・ゼロ'], ['mr_zenova', 'support', 'ゼノヴァ']]) {
+    await page.evaluate((cid) => { window.__app.state.selectedChar = cid; }, id);
+    await go(page, 'home'); await wait(300);
+    await st(page, () => { window.__battle = null; document.querySelectorAll('.modal, .bmodal').forEach((m) => m.remove()); });
+    const req0 = imgReq.length;
+    await go(page, 'battle', { stageId: 1 });
+    await page.waitForFunction((cid) => window.__battle && window.__battle.b && window.__battle.b.charDef.id === cid, id); await wait(1800);
+    const gb = await page.evaluate(() => { const R = window.__battle.renderer; return { id: window.__battle.b.charDef.id, formal: R.formalNow, profile: R.animator.profile, shown: Object.keys(R.animator.stats.frames).length }; });
+    const req = imgReq.slice(req0).filter((u) => /\/battle\/animations\//.test(u));
+    check(gb.id === id && gb.formal && gb.profile === prof && gb.shown >= 1, name + 'は本人の姿で出撃し、正式アニメーション（' + prof + '）で動く');
+    check(req.length >= 1 && req.length <= 12 && req.every((u) => new RegExp(id + '_').test(u)), name + 'で出撃すると、' + name + 'のシートだけ追加で読む（' + req.length + ' 件）');
+  }
   await st(page, () => { window.__battle = null; document.querySelectorAll('.modal, .bmodal').forEach((m) => m.remove()); window.__app.state.selectedChar = 'n_lio'; });
   await go(page, 'home'); await wait(300);
   // 設定で「使わない」にすると手続き描画へ戻る

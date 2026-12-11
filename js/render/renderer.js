@@ -25,6 +25,7 @@ import { HeroAnimator, motionProfileFor } from './heroAnimator.js';
 import { fmtScaled } from '../core/format.js';
 import { rgba } from '../core/util.js';
 import { ENEMIES } from '../data/enemies.js';
+import { ultPeakFrame } from '../data/charMotions.js';
 
 const TAU = Math.PI * 2;
 const QUALITY = { low: 1, medium: 1.5, high: 2, max: 3 };
@@ -580,9 +581,12 @@ export class BattleRenderer {
       case 'ult': {
         // 正式アニメーションのキャラは、コマに描かれた溜めの光が隠れないようにオーラを足元側・薄めに
         const formal = this.formalHero(b);
-        if (formal) this.animator.startUlt(this.ultDur(b), (a) => resolveCharAnim(b.charDef.id, a));
-        // 魔術師は杖を掲げたコマ（流星を呼ぶ瞬間）に必殺技の演出を出す（mageFx が受け取る）
-        const wait = formal && this.animator.profile === 'mage' && this.animator.act && this.animator.act.name === 'ult';
+        if (formal) this.animator.startUlt(this.ultDur(b), (a) => resolveCharAnim(b.charDef.id, a), ultPeakFrame(b.charDef.id));
+        // 魔術師は杖を掲げたコマ（流星を呼ぶ瞬間）に、「放つ」コマが決まっているキャラ（charMotions の ultPeak）はそのコマに、
+        // 必殺技の演出を出す（ultFxAtPeak が受け取る）。判定・ダメージはエンジンのまま
+        const act = formal && this.animator.act && this.animator.act.name === 'ult' ? this.animator.act : null;
+        const wait = !!act && (this.animator.profile === 'mage' || act.peakT !== undefined);
+        const mage = wait && this.animator.profile === 'mage';
         if (wait) this.pendingUltFx = [];
         this.addFxImg(b.charDef.rarity === 'EX' || b.charDef.rarity === 'GR' ? 'transcend_awaken' : 'awaken_aura', 0, -40, 150, 0.9, 0, formal ? { follow: true, under: true, alpha: 0.5 } : { follow: true });
         // 必殺技ごとの提供エフェクト。大きさは実際の範囲（基準半径 × 範囲倍率）に合わせる
@@ -594,7 +598,7 @@ export class BattleRenderer {
           // 正式アニメーションのキャラは、本人の周りの演出（self）を足元側に描き、コマに描かれた斬撃・魔力が隠れないようにする
           const under = pos === 'under' || (formal && pos === 'self');
           // 魔術師は掲げた杖の上から降るように、頭上の演出を少し高く（杖・帽子に重ならないように）
-          const ay = pos === 'above' ? -70 - size * 0.25 - (wait ? 36 : 0) : pos === 'under' ? 0 : -24;
+          const ay = pos === 'above' ? -70 - size * 0.25 - (mage ? 36 : 0) : pos === 'under' ? 0 : -24;
           const args = [name, 0, ay, size, life, 0, { follow: true, under, grow: 0.15, spin: spin || 0, alpha: formal && pos === 'self' ? alpha * 0.85 : alpha }];
           if (wait) this.pendingUltFx.push(args); else this.addFxImg(...args);
         }
@@ -672,6 +676,7 @@ export class BattleRenderer {
       const fsp = animFrameSprite('banim', def.id + '_' + A.sheet, A.frame, HERO_VIS_H / info.bh, this.s);
       const flip = A.face * charSheetFace(def.id, A.sheet) < 0; // 動作ごとに素材の向きが違うことがある
       if (this.animator.profile === 'mage') this.mageFx(b, def, info, A, flip, !!fsp);
+      else this.ultFxAtPeak();
       if (fsp) { this.formalNow = true; this.drawPlayerArt(g, b, [fsp, 'banim/' + def.id + '_' + A.sheet + '#' + A.frame, true], A.anim, A.k, flip); return; }
       // シートが読み込めていない（通信エラーなど）ときは、下の 1 枚絵＋仮アニメーションに戻る
     }
@@ -740,6 +745,24 @@ export class BattleRenderer {
       this.pendingUltFx = null;
     }
     // 掲げる前に必殺技が終わった・中断された（移動など）ときも、待たせた演出は出す
+    if (this.pendingUltFx && !(this.animator.act && this.animator.act.name === 'ult')) {
+      for (const f of this.pendingUltFx) this.addFxImg(...f);
+      this.pendingUltFx = null;
+    }
+  }
+  /**
+   * 「放つ」コマが決まっているキャラ（js/data/charMotions.js の ultPeak）：必殺技でそのコマに入った瞬間に、
+   *   発動時から待たせておいた必殺技の提供エフェクトを出す（見た目のみ）。放つ前に必殺技の動作が終わったときもすぐ出す
+   */
+  ultFxAtPeak() {
+    const S = this.animator.sig, seen = this.sigSeen;
+    if (S.castPeak !== seen.castPeak) seen.castPeak = S.castPeak;
+    if (S.shot !== seen.shot) seen.shot = S.shot;
+    if (S.ultPeak !== seen.ultPeak) {
+      seen.ultPeak = S.ultPeak;
+      for (const f of this.pendingUltFx || []) this.addFxImg(...f);
+      this.pendingUltFx = null;
+    }
     if (this.pendingUltFx && !(this.animator.act && this.animator.act.name === 'ult')) {
       for (const f of this.pendingUltFx) this.addFxImg(...f);
       this.pendingUltFx = null;

@@ -8,6 +8,7 @@
 //   facing  … 素材の向き（'left'＝左向きに描かれている / 'right'＝右向き）。ゲームは進む向き・狙う向きに合わせて反転する
 //   faces   … 動作ごとに向きが違うとき、その動作だけの向き（例：走りは左向き、弓を射るのは右向き）
 //   bodyPx  … 待機 1 コマ目の頭頂（武器・帽子を含む）から足元の基準点までの高さ px。戦闘用 1 枚絵と同じ大きさで表示する基準
+//   ultPeak … 必殺技の「放つ」コマ（0 始まり）。あれば溜めを短く再生し、このコマで必殺技の提供エフェクトを出す（無ければ発動と同時）
 //   note    … 確認したこと・注意点
 //
 //   動作と攻撃の合わせ方（再生設定）は js/render/heroAnimator.js の motionProfileFor が決める
@@ -47,17 +48,23 @@ export const CHAR_MOTIONS = {
   ur_noir: { status: 'ready', facing: L, bodyPx: 89 },
   gr_arcadia: { status: 'ready', facing: R, bodyPx: 96, note: '必殺技の中盤は光でほぼ覆われる（素材のまま）' },
 
-  // ---- 修正版待ち（今回は導入しない。戦闘には出さない） ----
-  n_garo: { status: 'pending', note: '修正予定（提供素材 A：12 動作・被弾は 3 コマ）' },
-  r_zeke: { status: 'pending', note: '修正予定（提供素材 A：必殺技が除外され 11 動作）' },
-  sr_rin: { status: 'pending', note: '修正予定（提供素材 A：必殺技が除外され 11 動作）' },
-  ssr_glacies: { status: 'pending', note: '修正予定（提供素材 B：必殺技が除外され 11 動作）' },
-  lr_seraphina: { status: 'pending', note: '修正予定（提供素材 B：12 動作・必殺技は 10 コマ）' },
-  lr_abyss: { status: 'pending', note: '修正予定（提供素材 B：必殺技が除外され 11 動作）' },
-  mr_zenova: { status: 'pending', note: '修正予定（提供素材 B：必殺技が除外され 11 動作）' },
-  ex_voidzero: { status: 'pending', note: '修正予定（提供素材 B：詠唱・回避・必殺技・死亡が除外され 8 動作）' },
+  // ---- 修正版 8 体（提供 ZIP repair8。全員すべての動作が左向き。コマ数は各 JSON のとおり） ----
+  //   ultPeak … 必殺技で武器を振り上げる・力を放つコマ。必殺技の提供エフェクトはこのコマに入った瞬間に出す
+  n_garo: { status: 'ready', facing: L, bodyPx: 103, ultPeak: 8, note: '被弾は 3 コマ。必殺技は斧を振り上げて（8）叩きつける' },
+  r_zeke: { status: 'ready', facing: L, bodyPx: 104, ultPeak: 8, note: '黒い背景を自動で除去した素材。必殺技は緑の力をためて（8）解き放つ' },
+  sr_rin: { status: 'ready', facing: L, bodyPx: 95, ultPeak: 8, note: '必殺技は時計の光が広がる（8）' },
+  ssr_glacies: { status: 'ready', facing: L, bodyPx: 89, ultPeak: 9, note: '連続攻撃 5 コマ目の左端にあった布の切れ端（本体と離れた 541px）を透明にした。必殺技は槍を掲げる（9）' },
+  lr_seraphina: { status: 'ready', facing: L, bodyPx: 96, ultPeak: 6, note: '必殺技は 10 コマ。剣を掲げる（6）' },
+  lr_abyss: { status: 'ready', facing: L, bodyPx: 96, ultPeak: 7, note: '必殺技は 10 コマ。大剣を振り上げて（7）振り下ろす。歩き・走りは大剣が体の陰で見えにくい（素材のまま）' },
+  mr_zenova: { status: 'ready', facing: L, bodyPx: 109, ultPeak: 8, note: '頭上の光輪と周りに浮かぶ星の珠はキャラの一部（大きさの基準は光輪の上端）。必殺技は星の珠が輝く（8）' },
+  ex_voidzero: { status: 'ready', facing: L, bodyPx: 105, ultPeak: 8, note: '戦闘モーションは銀髪・黒いコート・赤いマント・光輪（カード・立ち絵・戦闘用 1 枚絵は黒髪・ドレス・虚無の珠）。必殺技は大鎌を振り上げる（8）' },
 };
 
+/** 必殺技の「放つ」コマ（無ければ null） */
+export function ultPeakFrame(charId) {
+  const m = CHAR_MOTIONS[charId];
+  return m && Number.isInteger(m.ultPeak) ? m.ultPeak : null;
+}
 /** 修正版待ち（モーション未導入）か */
 export function motionPending(charId) {
   const m = CHAR_MOTIONS[charId];

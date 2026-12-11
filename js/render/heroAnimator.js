@@ -54,9 +54,11 @@ export const MAGE_SPEC = Object.assign({}, MOTION_SPEC, {
  * 素材管理 JSON の 1 コマの時間（preview_frame_ms）で等分し、攻撃のコマは中央。
  *   melee   … 近接武器（振る・突く・叩きつける）：リオと同じ合わせ方（予備動作 → 攻撃の瞬間に振り抜き）
  *   ranged  … 撃ち出す武器・魔法：ミナと同じ合わせ方（放つコマを発射の瞬間に。移動中は走りのまま撃つ）
- *   support … 常駐型（聖域・炎の轍・小精霊）：撃つ瞬間が無いので、聖域・炎の轍は発動の瞬間に合わせて
- *             間隔をあけて攻撃の動作を出す。小精霊は呼び出したときに詠唱。サブ武器を持てばその発射にも合わせる
- *   必殺技は 1 回通して再生する（コマを繰り返さない）
+ *   support … 常駐型（聖域・炎の轍・小精霊・守護星環）：撃つ瞬間が無いので、聖域・炎の轍は発動の瞬間に合わせて
+ *             間隔をあけて攻撃の動作を出す。小精霊は呼び出したときに詠唱。守護星環は星環が現れる瞬間に詠唱の
+ *             手を掲げるコマを合わせ、星が敵に当たると攻撃の動作。サブ武器を持てばその発射にも合わせる
+ *   必殺技は 1 回通して再生する（コマを繰り返さない）。「放つ」コマが決まっているキャラ（charMotions の ultPeak）は
+ *             溜めを短く通し、そのコマで必殺技の提供エフェクトを出す
  */
 export const MELEE_SPEC = Object.assign({}, MOTION_SPEC, { ult: { prio: 5 } });
 export const RANGED_SPEC = Object.assign({}, MOTION_SPEC, { attack: MAGE_SPEC.attack, combo: MAGE_SPEC.combo, cast: MAGE_SPEC.cast, ult: { prio: 5 } });
@@ -103,6 +105,12 @@ function driverIndex(ws) {
   for (let i = 1; i < ws.length; i++) if (SWING.has(ws[i].beh) || (SHOTS.has(ws[i].beh) && !CASTED.has(ws[i].beh))) return i;
   return -1;
 }
+/**
+ * 必殺技の「放つ」コマが決まっているキャラ（js/data/charMotions.js の ultPeak）：溜めの 1 コマの時間と、放った後の 1 コマの最短（秒）。
+ *   どちらも 30fps の 1 フレーム（0.033 秒）より長い＝どのコマも必ず表示される
+ */
+const ULT_WIND = 0.055;
+const ULT_POST_MIN = 0.06;
 /** 移動中とみなす速度（ワールド単位/秒） */
 const MOVE_EPS = 18;
 /** 近接武器（体で振る）と、詠唱で放つ武器（サブ武器が撃ったときに詠唱の動作を出す） */
@@ -176,6 +184,7 @@ export class HeroAnimator {
     this.sig = { shot: 0, castPeak: 0, ultPeak: 0 };
     this.castW = null;
     this.pulseR = new Map(); this.pulseWait = 0; this.allyN = 0; this.allyAtk = new WeakMap(); // 常駐型の武器（汎用の再生設定）
+    this.orbOn = new WeakMap(); this.orbHit = new WeakMap(); // 守護星環（星環が出ているか・星が最後に当たった時刻）
   }
 
   /** 動作を開始する。resolve(name) → { name, n } | null（そのキャラにシートが無ければ開始しない） */
@@ -198,10 +207,23 @@ export class HeroAnimator {
     return a;
   }
   /** 必殺技（エンジンの必殺技の継続時間 dur に合わせる。リオの 12 コマは溜め→連続斬り（2 回）→構え直し） */
-  startUlt(dur, resolve) {
+  startUlt(dur, resolve, peak = null) {
     const r = resolve('ult');
     if (!r) return;
     const D = Math.max(0.8, Math.min(2.2, dur || 1.2));
+    if (this.generic && Number.isInteger(peak) && peak > 0 && peak < r.n) {
+      // 汎用で「放つ」コマ（peak）が決まっているキャラ：溜め（peak より前）を短く通し、放つコマに入った瞬間を描画側へ知らせる
+      //   （必殺技の提供エフェクトをそこで出す）。溜めの 1 コマは 30fps の 1 フレームより長く、放った後は必殺技の時間に収める
+      const ms = (r.ms || 85) / 1000;
+      const post = r.n - peak;
+      const tp = Math.max(ULT_POST_MIN, Math.min(ms * 1.25, (D - peak * ULT_WIND) / post));
+      const times = [];
+      for (let i = 0; i < r.n; i++) times.push(i < peak ? ULT_WIND : tp);
+      const seq = times.map((_, i) => i);
+      const a = this.start('ult', resolve, { seq, times, prio: 5, cancel: Math.max(peak + 1, Math.floor(r.n * 0.75)) });
+      if (a) a.peakT = peak * ULT_WIND;
+      return;
+    }
     if (this.generic) {
       // 汎用：溜め → 発動 → 構え直しを 1 回通す（素材の 1 コマの時間を少しゆっくり。必殺技の時間を超えない）
       const total = Math.min(D, r.n * ((r.ms || 85) / 1000) * 1.25);
@@ -285,6 +307,7 @@ export class HeroAnimator {
       }
       if (this.generic) {
         if (i === drv) a = this.drive(b, w, fired, a, moving, resolve);
+        else if (w.beh === 'orbit') a = this.orbitCast(b, w, a, moving, resolve, i === 0 && drv < 0);
         else if (CASTED.has(w.beh)) a = this.castAhead(b, w, fired, a, moving, resolve);
         continue;
       }
@@ -547,6 +570,50 @@ export class HeroAnimator {
     }
     if (!struck || drv > 0 || this.pulseWait > 0) return a;
     const name = w0.evolved || w0.lv >= 5 ? 'combo' : 'attack';
+    const na = this.start(name, resolve, { prio: 2, face: shotFace(b, this.face), cancel: 0 });
+    if (na) this.pulseWait = PULSE_GAP;
+    return na || a;
+  }
+
+  /**
+   * 守護星環（自分の周りを星が回る。撃つ瞬間が無い）：
+   *   星環が現れる少し前から詠唱を始め、手を掲げるコマ（peak）が星の現れる瞬間に重なるようにする（主武器でもサブ武器でも）。
+   *   主武器のときは、星が敵に当たったとき、立ち止まっていて何もしていなければ「星を操る」攻撃の動作
+   *   （PULSE_GAP 秒に 1 回。強化（Lv5 以上・進化）で連続攻撃。サブ武器（射撃・近接）を持てば攻撃の動作はそちらに合わせる）。
+   *   見た目だけ（星の出現・当たり・ダメージはエンジンのまま。出現までの時間はエンジンと同じ式で読むだけ）
+   */
+  orbitCast(b, w, a, moving, resolve, main) {
+    const p = b.player;
+    let top = this.orbHit.has(w) ? this.orbHit.get(w) : 0, struck = false;
+    if (w.hit) for (const v of w.hit.values()) if (v > top) { top = v; struck = true; } // 当たると「次に当てられる時刻」が更新される
+    this.orbHit.set(w, top);
+    const on = !!w.active, was = this.orbOn.has(w) ? this.orbOn.get(w) : on;
+    this.orbOn.set(w, on);
+    if (b.phase !== 'play' || p.dead) return a;
+    const cur = a && a.name === 'cast' && a.cycle === w ? a : null;
+    if (on && !was) {
+      if (cur && !cur.fired && Math.abs(cur.t - cur.peakT) < 0.12) { cur.t = Math.max(cur.t, cur.peakT); cur.fired = true; }
+      return a;
+    }
+    if (!on) {
+      if (w.p.permanent || moving || a || this.castWait > 0) return a;
+      const r = resolve('cast');
+      if (!r) return a;
+      const st = b.st || {};
+      const period = (w.p.dur || 1) * (st.dur || 1) + w.p.cd * (st.cdMul || 1);
+      const remain = period - ((w.timer || 0) % period);
+      const spec = this.spec[r.name] || {};
+      const peak = spec.peak !== undefined && spec.ms && spec.ms.length === r.n ? spec.peak : Math.floor(r.n / 2);
+      const peakT = sum(frameTimes(spec, r.n, undefined, this.ms0(r)), 0, peak);
+      if (!(remain > 0 && remain <= peakT)) return a;
+      const na = this.start('cast', resolve, { prio: 1, t: peakT - remain, face: this.face });
+      if (!na) return a;
+      na.cycle = w; na.peakT = peakT; na.fired = false; na.cancel = spec.cancel !== undefined ? spec.cancel : r.n;
+      this.castWait = 1.4; this.castW = w;
+      return na;
+    }
+    if (!main || !struck || moving || a || this.pulseWait > 0) return a;
+    const name = w.evolved || w.lv >= 5 ? 'combo' : 'attack';
     const na = this.start(name, resolve, { prio: 2, face: shotFace(b, this.face), cancel: 0 });
     if (na) this.pulseWait = PULSE_GAP;
     return na || a;
