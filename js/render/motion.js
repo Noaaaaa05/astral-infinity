@@ -75,6 +75,7 @@ export function enemyVis(e) {
  * formal … 正式アニメーションのコマを使っている（変形を控える）
  */
 export function heroPose(anim, k, t, formal, out = basePose()) {
+  if (formal) return formalPose(anim, k, out);
   const P = out;
   P.sx = 1; P.sy = 1; P.rot = 0; P.dx = 0; P.dy = 0; P.alpha = 1; P.flash = 0; P.tint = null; P.tintA = 0; P.after = false;
   const soft = formal ? 0 : 1;
@@ -128,6 +129,19 @@ export function heroPose(anim, k, t, formal, out = basePose()) {
     }
     default: break;
   }
+  return P;
+}
+
+/**
+ * 正式アニメーション（コマ送り）のとき：コマそのものに動きが描かれているので、伸縮・傾き・ずれは一切加えない。
+ * 足すのは画像を変形しない合図だけ（被弾の短い白フラッシュ、回避・ダッシュの残像、死亡時のわずかな暗転）。
+ */
+export function formalPose(anim, k, out = basePose()) {
+  const P = out;
+  P.sx = 1; P.sy = 1; P.rot = 0; P.dx = 0; P.dy = 0; P.alpha = 1; P.flash = 0; P.tint = null; P.tintA = 0; P.after = false;
+  if (anim === 'hurt') P.flash = 0.6 * Math.max(0, 1 - k * 2.2);
+  else if (anim === 'dash' || anim === 'dodge') P.after = k < 0.55;
+  else if (anim === 'death') { P.tint = '#1a1030'; P.tintA = 0.3 * clamp01(k); }
   return P;
 }
 

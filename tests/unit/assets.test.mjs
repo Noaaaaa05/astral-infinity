@@ -99,7 +99,7 @@ test('コードが名前で使うエフェクト素材がすべて存在する',
 });
 
 test('将来用の素材差し込み口（正式アニメ等）が無くても既存素材だけで動く', () => {
-  // 正式アニメ（banim）・カットインは未提供。無い状態で登録が 0 でも他は揃っている
+  // 正式アニメ（banim）はリオのみ・カットインは未提供。それ以外の素材は揃っている
   const n = (cat) => Object.keys(E).filter((k) => k.startsWith(cat + '/')).length;
   assert.equal(n('bchar'), 31);
   assert.equal(n('fx'), 100);

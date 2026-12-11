@@ -136,9 +136,21 @@ function newCanvas(w, h) { const c = document.createElement('canvas'); c.width =
  */
 function scaleFrame(img, sx, sy, sw, sh, w, h, pixel) {
   if (pixel && w >= sw) {
+    const k = w / sw, n = Math.round(k);
     const c = newCanvas(w, h), g = c.getContext('2d');
-    g.imageSmoothingEnabled = false;
-    g.drawImage(img, sx, sy, sw, sh, 0, 0, w, h);
+    if (Math.abs(k - n) < 0.03 || k >= 4) { // ほぼ整数倍：そのまま最近傍で拡大
+      g.imageSmoothingEnabled = false;
+      g.drawImage(img, sx, sy, sw, sh, 0, 0, w, h);
+      return c;
+    }
+    // 整数倍でない拡大（例 1.3 倍）：最近傍だとドットの幅が不揃いになるので、
+    // 整数倍まで最近傍で拡大してから目標の大きさへ高品質に縮める（輪郭はくっきり、ドット幅は均一）
+    const m = Math.ceil(k);
+    const t = newCanvas(Math.round(sw * m), Math.round(sh * m)), tg = t.getContext('2d');
+    tg.imageSmoothingEnabled = false;
+    tg.drawImage(img, sx, sy, sw, sh, 0, 0, t.width, t.height);
+    g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+    g.drawImage(t, 0, 0, w, h);
     return c;
   }
   // 段階縮小（1 回で 1/2 未満にしない）
@@ -181,6 +193,96 @@ export function assetAspect(cat, id) { const e = assetEntry(cat, id); return e ?
 
 /** キャラクターのアニメーション素材（{charId}_{anim}）があればそのコマ数 */
 export function charAnimFrames(charId, anim) { return assetFrames('banim', charId + '_' + anim); }
+/** そのキャラに正式アニメーション（少なくとも待機か走行）があるか */
+export function hasCharAnims(charId) { return !!(charAnimFrames(charId, 'idle') || charAnimFrames(charId, 'run')); }
+/**
+ * 戦闘中の動作名 → 実際に使うシート（ANIM_FALLBACK の順に探す）。{ name, n } か null。
+ * 例：リオには summon が無いので cast を使う。
+ */
+export function resolveCharAnim(charId, anim) {
+  for (const a of ANIM_FALLBACK[anim] || [anim]) {
+    const n = charAnimFrames(charId, a);
+    if (n) return { name: a, n };
+  }
+  return null;
+}
+/**
+ * 正式アニメーションのキャラ共通の情報。全シートで同じ値（コマの大きさ・足元・向き・身長）を使うので、
+ * 動作が切り替わっても大きさ・足元の位置が変わらない。
+ *   face … 素材の向き（1＝右向き、-1＝左向き）  bh … コマ内の身長 px（無ければコマの高さの 77%）
+ */
+export function charAnimInfo(charId) {
+  const e = assetEntry('banim', charId + '_idle') || assetEntry('banim', charId + '_run');
+  if (!e) return null;
+  const fh = e.fh || e.h;
+  return { face: e.face || 1, bh: e.bh || fh * 0.77, fh, fw: e.fw || e.w / (e.frames || 1) };
+}
+
+/**
+ * シートの各コマで、透明でない範囲（余白を除いた矩形）を求める。読み込み後に 1 回だけ。
+ * コマの拡縮・キャッシュはこの範囲だけで行う（メモリと描画量を半分ほどに減らせる）。
+ */
+function frameBoxes(rec) {
+  if (rec.boxes) return rec.boxes;
+  const e = rec.entry, img = rec.img, n = e.frames || 1;
+  const fw = e.fw || Math.floor(img.naturalWidth / n), fh = e.fh || img.naturalHeight;
+  const boxes = [];
+  try {
+    const W = img.naturalWidth, H = img.naturalHeight;
+    const c = newCanvas(W, H), g = c.getContext('2d', { willReadFrequently: true });
+    g.drawImage(img, 0, 0);
+    const d = g.getImageData(0, 0, W, H).data;
+    for (let i = 0; i < n; i++) {
+      let x0 = fw, y0 = fh, x1 = -1, y1 = -1;
+      for (let y = 0; y < fh; y++) {
+        const row = y * W + i * fw;
+        for (let x = 0; x < fw; x++) {
+          if (d[(row + x) * 4 + 3] > 4) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+        }
+      }
+      if (x1 < 0) boxes.push([0, 0, fw, fh]);
+      else {
+        x0 = Math.max(0, x0 - 1); y0 = Math.max(0, y0 - 1); x1 = Math.min(fw - 1, x1 + 1); y1 = Math.min(fh - 1, y1 + 1);
+        boxes.push([x0, y0, x1 - x0 + 1, y1 - y0 + 1]);
+      }
+    }
+  } catch (err) { // 読み取れない環境ではコマ全体を使う
+    boxes.length = 0;
+    for (let i = 0; i < n; i++) boxes.push([0, 0, fw, fh]);
+  }
+  rec.boxes = boxes;
+  return boxes;
+}
+
+/**
+ * 正式アニメーションの 1 コマをスプライト（{ c, w, h, ax, ay }）として返す。未読み込みなら null。
+ *   wpp   … 元画像 1px あたりのワールド単位（キャラ共通。動作が変わっても大きさが変わらない）
+ *   scale … 画面の拡大率。キャンバスの 1px が画面の 1 ピクセルになるように拡縮してキャッシュする
+ *   足元の基準点（manifest の ax, ay ＝ 提供 JSON の anchor_px）がスプライトの基準点になる。
+ */
+export function animFrameSprite(cat, id, frame, wpp, scale) {
+  const img = assetImage(cat, id);
+  if (!img) return null;
+  const rec = images.get(cat + '/' + id), e = rec.entry;
+  const n = e.frames || 1, f = ((frame % n) + n) % n;
+  const fw = e.fw || Math.floor(img.naturalWidth / n), fh = e.fh || img.naturalHeight;
+  const k = Math.max(0.1, Math.round(wpp * scale * 50) / 50); // 画面 px / 元 px（0.02 刻みでキャッシュの種類を抑える）
+  const key = cat + '/' + id + '#' + f + '@' + k;
+  const [bx, by, bw, bh] = frameBoxes(rec)[f];
+  let c = scaled.get(key);
+  if (!c) {
+    c = scaleFrame(img, fw * f + bx, by, bw, bh, Math.max(1, Math.round(bw * k)), Math.max(1, Math.round(bh * k)), !!e.px);
+    remember(key, c);
+  }
+  let sp = spriteRecs.get(c);
+  if (!sp) {
+    const ax = e.ax !== undefined ? e.ax : fw / 2, ay = e.ay !== undefined ? e.ay : fh;
+    const sx = c.width / bw, sy = c.height / bh, u = 1 / scale;
+    sp = { c, w: c.width * u, h: c.height * u, ax: Math.round((ax - bx) * sx) * u, ay: Math.round((ay - by) * sy) * u };
+    spriteRecs.set(c, sp);
+  }
+  return sp;
+}
 
 /**
  * 戦闘用：素材をスプライト（{ c, w, h, ax, ay }。renderer.drawSprite で描ける形）として返す。
@@ -235,7 +337,8 @@ export function outlinedSprite(sp, color = 'rgba(10,6,20,0.9)') {
   if (o) return o;
   const W = sp.c.width, H = sp.c.height;
   const c = newCanvas(W + 2, H + 2), g = c.getContext('2d');
-  const sil = tintedSprite(sp, color, 1).c;
+  // 影絵は一時的な作業用キャンバスで作る（コマ数の多い正式アニメでもキャッシュが増えないように）
+  const sil = scratchSilhouette(sp.c, color);
   for (const [dx, dy] of [[0, 1], [2, 1], [1, 0], [1, 2]]) g.drawImage(sil, dx, dy);
   g.drawImage(sp.c, 1, 1);
   const k = sp.w / W;
@@ -243,23 +346,28 @@ export function outlinedSprite(sp, color = 'rgba(10,6,20,0.9)') {
   outlineRecs.set(sp.c, o);
   return o;
 }
+let scratch = null;
+function scratchSilhouette(src, color) {
+  if (!scratch || scratch.width < src.width || scratch.height < src.height) scratch = newCanvas(Math.max(src.width, scratch ? scratch.width : 0), Math.max(src.height, scratch ? scratch.height : 0));
+  const g = scratch.getContext('2d');
+  g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+  g.clearRect(0, 0, scratch.width, scratch.height);
+  g.drawImage(src, 0, 0);
+  g.globalCompositeOperation = 'source-in';
+  g.fillStyle = color; g.fillRect(0, 0, src.width, src.height);
+  g.globalCompositeOperation = 'source-over';
+  return scratch;
+}
 /** 影絵（足元の影・残像用の単色シルエット） */
 export function silhouetteOf(sp, color) { return tintedSprite(sp, color, 1); }
 
 /**
- * キャラクターの戦闘用素材：正式アニメーション（banim）→ 戦闘用 1 枚絵（bchar）の順に探す。
- *   [sprite, key, formal]（formal＝正式アニメーションのコマ）か null
+ * キャラクターの戦闘用 1 枚絵（bchar）。[sprite, key, false] か null。
+ *   正式アニメーション（banim）は renderer が heroAnimator.js ＋ animFrameSprite で描く（全コマを時間・距離で再生）。
+ *   ここはシートが無い／読み込めないときの代わり（静止画＋motion.js の仮アニメーション）。
  */
-export function heroAssetSprite(charId, anim, frame, worldH, scale, time) {
+export function heroAssetSprite(charId, anim, frame, worldH, scale) {
   if (!enabled) return null;
-  for (const a of ANIM_FALLBACK[anim] || [anim]) {
-    const n = charAnimFrames(charId, a);
-    if (!n) continue;
-    const loop = a === 'idle' || a === 'walk' || a === 'run' || a === 'victory';
-    const f = loop ? Math.floor(time * (a === 'idle' ? 6 : 12)) % n : Math.min(n - 1, Math.floor(frame * n / 3));
-    const sp = assetSprite('banim', charId + '_' + a, worldH, scale, f, 1);
-    return sp ? [sp, 'banim/' + charId + '_' + a + '#' + f, true] : null;
-  }
   const sp = assetSprite('bchar', charId, worldH, scale, 0, 1);
   return sp ? [sp, 'bchar/' + charId, false] : null;
 }

@@ -77,3 +77,14 @@ export const PACK_CATEGORIES = {
   'illustrations/bosses': { cat: 'igiant', map: null, px: 0 },
   'illustrations/hidden_bosses': { cat: 'ihidden', map: null, px: 0 },
 };
+
+/**
+ * 正式アニメーション（assets/battle/animations/{キャラID}_{動作}.webp）のキャラごとの補足。
+ *   facing … 素材の向き（'left'＝左向きに描かれている。ゲームは右向き基準なので、右へ進むときに反転して描く）
+ *   bodyPx … 1 コマの中の身長（頭頂〜足元の基準点、px）。戦闘用 1 枚絵と同じ大きさで表示するための基準
+ * コマ数・コマの大きさ・足元の基準点は、素材と同じフォルダの {キャラID}.motion.json（提供の素材管理 JSON）から読む。
+ * JSON 側に facing / body_px があればそちらを優先する。
+ */
+export const ANIM_CHAR_META = {
+  n_lio: { facing: 'left', bodyPx: 99 }, // 待機 1 コマ目：頭頂 y=17、足元 y=116
+};

@@ -1,0 +1,1227 @@
+{
+ "runs": [
+  {
+   "fps": 60,
+   "scenes": {
+    "idle": {
+     "frames": {
+      "idle": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "attack": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ]
+     },
+     "anim": "attack",
+     "sheet": "attack",
+     "face": 1,
+     "frame": 5,
+     "pface": 1,
+     "fps": 59.99999999999997,
+     "frameMs": 0.26221354988504103
+    },
+    "run-right": {
+     "frames": {
+      "walk": [
+       0,
+       1
+      ],
+      "run": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      "attack": [
+       2,
+       3,
+       4
+      ]
+     },
+     "anim": "run",
+     "sheet": "run",
+     "face": 1,
+     "frame": 2,
+     "pface": 1,
+     "fps": 60.00393468424154,
+     "frameMs": 0.30150548438951374,
+     "flipRight": 1
+    },
+    "run-left": {
+     "frames": {
+      "run": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      "attack": [
+       2,
+       3,
+       4
+      ]
+     },
+     "anim": "run",
+     "sheet": "run",
+     "face": -1,
+     "frame": 4,
+     "pface": -1,
+     "fps": 59.999999999999986,
+     "frameMs": 0.3836897545251772,
+     "flipLeft": -1
+    },
+    "run-up": {
+     "frames": {
+      "run": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      "attack": [
+       2,
+       3,
+       4
+      ]
+     },
+     "anim": "run",
+     "sheet": "run",
+     "face": -1,
+     "frame": 1,
+     "pface": -1,
+     "fps": 60.00393468424159,
+     "frameMs": 0.4031524045360521
+    },
+    "run-down": {
+     "frames": {
+      "run": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      "attack": [
+       2,
+       3
+      ]
+     },
+     "anim": "attack",
+     "sheet": "attack",
+     "face": 1,
+     "frame": 3,
+     "pface": -1,
+     "fps": 60.00393468424154,
+     "frameMs": 0.48111516009689376
+    },
+    "run-diagonal": {
+     "frames": {
+      "attack": [
+       2,
+       3,
+       4
+      ],
+      "run": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ]
+     },
+     "anim": "run",
+     "sheet": "run",
+     "face": -1,
+     "frame": 5,
+     "pface": -1,
+     "fps": 60.00393468424159,
+     "frameMs": 0.35111652016060546
+    },
+    "walk": {
+     "frames": {
+      "run": [
+       5
+      ],
+      "walk": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      "attack": [
+       2,
+       3,
+       4
+      ]
+     },
+     "anim": "attack",
+     "sheet": "attack",
+     "face": 1,
+     "frame": 3,
+     "pface": 1,
+     "fps": 59.999999999999986,
+     "frameMs": 0.3830591341776604
+    },
+    "attack": {
+     "frames": {
+      "idle": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "attack": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ]
+     },
+     "anim": "attack",
+     "sheet": "attack",
+     "face": -1,
+     "frame": 2,
+     "pface": 1,
+     "fps": 59.99999999999996,
+     "frameMs": 0.2403486671018586
+    },
+    "attack-moving": {
+     "frames": {
+      "attack": [
+       2,
+       3,
+       4
+      ],
+      "run": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      "idle": [
+       2
+      ]
+     },
+     "anim": "idle",
+     "sheet": "idle",
+     "face": 1,
+     "frame": 2,
+     "pface": 1,
+     "fps": 60.00393468424171,
+     "frameMs": 0.22754867955880465
+    },
+    "combo": {
+     "frames": {
+      "idle": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "combo": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7
+      ]
+     },
+     "anim": "combo",
+     "sheet": "combo",
+     "face": -1,
+     "frame": 5,
+     "pface": 1,
+     "fps": 60.0039346842415,
+     "frameMs": 0.294299376092061
+    },
+    "dodge": {
+     "frames": {
+      "idle": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "combo": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7
+      ],
+      "dodge": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ]
+     },
+     "anim": "combo",
+     "sheet": "combo",
+     "face": 1,
+     "frame": 1,
+     "pface": 1,
+     "fps": 59.998032851381915,
+     "frameMs": 0.25332621082942375
+    },
+    "dash": {
+     "frames": {
+      "combo": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      "run": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      "dash": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      "idle": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "walk": [
+       0,
+       1
+      ]
+     },
+     "anim": "combo",
+     "sheet": "combo",
+     "face": -1,
+     "frame": 0,
+     "pface": -1,
+     "fps": 60.00393468424171,
+     "frameMs": 0.27585389342688926
+    },
+    "cast": {
+     "frames": {
+      "combo": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7
+      ],
+      "idle": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "cast": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ]
+     },
+     "anim": "idle",
+     "sheet": "idle",
+     "face": -1,
+     "frame": 0,
+     "pface": -1,
+     "fps": 60.00393468424128,
+     "frameMs": 0.3107000873887106
+    },
+    "ult": {
+     "frames": {
+      "ult": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       9,
+       10,
+       11
+      ],
+      "idle": [
+       0,
+       1,
+       2,
+       3
+      ]
+     },
+     "anim": "idle",
+     "sheet": "idle",
+     "face": -1,
+     "frame": 0,
+     "pface": -1,
+     "fps": 59.99803285138212,
+     "frameMs": 0.3828720200724572
+    },
+    "hurt": {
+     "frames": {
+      "hurt": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "idle": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "combo": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7
+      ],
+      "cast": [
+       0,
+       1,
+       2,
+       3
+      ]
+     },
+     "anim": "cast",
+     "sheet": "cast",
+     "face": -1,
+     "frame": 3,
+     "pface": -1,
+     "fps": 60.0039346842417,
+     "frameMs": 0.31506804493393
+    },
+    "switch": {
+     "frames": {
+      "cast": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      "run": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      "combo": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7
+      ],
+      "dash": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "idle": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "hurt": [
+       0,
+       1,
+       2,
+       3
+      ]
+     },
+     "anim": "idle",
+     "sheet": "idle",
+     "face": -1,
+     "frame": 1,
+     "pface": -1,
+     "fps": 59.99803285138212,
+     "frameMs": 0.3286635433761988,
+     "samples": [
+      {
+       "anim": "run",
+       "x": 472.8736534487448,
+       "y": -474.344547677552
+      },
+      {
+       "anim": "dash",
+       "x": 592.8436534487408,
+       "y": -474.344547677552
+      },
+      {
+       "anim": "combo",
+       "x": 618.5066820571543,
+       "y": -452.79345626007625
+      },
+      {
+       "anim": "combo",
+       "x": 618.5066820571543,
+       "y": -452.79345626007625
+      },
+      {
+       "anim": "hurt",
+       "x": 610.5066820571543,
+       "y": -452.79345626007625
+      }
+     ]
+    },
+    "victory": {
+     "frames": {
+      "victory": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ]
+     },
+     "anim": "victory",
+     "sheet": "victory",
+     "face": -1,
+     "frame": 5,
+     "pface": -1,
+     "fps": 59.9980328513817,
+     "frameMs": 0.30858760192036183,
+     "result": true
+    },
+    "death": {
+     "frames": {
+      "death": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ]
+     },
+     "anim": "death",
+     "sheet": "death",
+     "face": 1,
+     "frame": 5,
+     "pface": 1,
+     "fps": 60.009837678307946,
+     "frameMs": 0.29232034728317685
+    }
+   },
+   "errors": [],
+   "sheets": {
+    "idle": 4,
+    "walk": 6,
+    "run": 6,
+    "dash": 6,
+    "dodge": 6,
+    "attack": 6,
+    "combo": 8,
+    "cast": 6,
+    "ult": 12,
+    "hurt": 4,
+    "death": 6,
+    "victory": 6
+   },
+   "info": {
+    "face": -1,
+    "bh": 99,
+    "fh": 128,
+    "fw": 128
+   },
+   "perf": {
+    "frameMs": 1.066154598835387,
+    "fps": 59.99803285138212,
+    "enemies": 111,
+    "sheetMB": 4.75,
+    "framesMB": 6.958305358886719,
+    "frames": 76,
+    "scale": 1.6595744680851063
+   },
+   "requests": [
+    "n_lio_idle.webp",
+    "n_lio_walk.webp",
+    "n_lio_run.webp",
+    "n_lio_dash.webp",
+    "n_lio_dodge.webp",
+    "n_lio_attack.webp",
+    "n_lio_combo.webp",
+    "n_lio_cast.webp",
+    "n_lio_ult.webp",
+    "n_lio_hurt.webp",
+    "n_lio_death.webp",
+    "n_lio_victory.webp"
+   ]
+  },
+  {
+   "fps": 30,
+   "scenes": {
+    "idle": {
+     "frames": {
+      "idle": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "attack": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ]
+     },
+     "anim": "attack",
+     "sheet": "attack",
+     "face": 1,
+     "frame": 5,
+     "pface": 1,
+     "fps": 30,
+     "frameMs": 1.2372247361915925
+    },
+    "run-right": {
+     "frames": {
+      "walk": [
+       0
+      ],
+      "run": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      "attack": [
+       2,
+       3,
+       4
+      ]
+     },
+     "anim": "run",
+     "sheet": "run",
+     "face": 1,
+     "frame": 1,
+     "pface": 1,
+     "fps": 30.0038714672861,
+     "frameMs": 0.7706438161995052,
+     "flipRight": 1
+    },
+    "run-left": {
+     "frames": {
+      "run": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      "attack": [
+       2,
+       3,
+       4
+      ]
+     },
+     "anim": "run",
+     "sheet": "run",
+     "face": -1,
+     "frame": 4,
+     "pface": -1,
+     "fps": 29.999999999999993,
+     "frameMs": 0.4146583025542756,
+     "flipLeft": -1
+    },
+    "run-up": {
+     "frames": {
+      "run": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      "attack": [
+       2,
+       3,
+       4
+      ]
+     },
+     "anim": "run",
+     "sheet": "run",
+     "face": -1,
+     "frame": 0,
+     "pface": -1,
+     "fps": 30.000967773153956,
+     "frameMs": 0.35289503360610863
+    },
+    "run-down": {
+     "frames": {
+      "run": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      "attack": [
+       2,
+       3
+      ]
+     },
+     "anim": "attack",
+     "sheet": "attack",
+     "face": 1,
+     "frame": 3,
+     "pface": -1,
+     "fps": 29.999999999999993,
+     "frameMs": 0.36168240845227
+    },
+    "run-diagonal": {
+     "frames": {
+      "attack": [
+       2,
+       3,
+       4
+      ],
+      "run": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ]
+     },
+     "anim": "run",
+     "sheet": "run",
+     "face": -1,
+     "frame": 4,
+     "pface": -1,
+     "fps": 30.0038714672861,
+     "frameMs": 0.33928582090590625
+    },
+    "walk": {
+     "frames": {
+      "run": [
+       4
+      ],
+      "walk": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      "attack": [
+       2,
+       3,
+       4
+      ]
+     },
+     "anim": "attack",
+     "sheet": "attack",
+     "face": 1,
+     "frame": 2,
+     "pface": 1,
+     "fps": 29.999999999999993,
+     "frameMs": 0.3794335517182424
+    },
+    "attack": {
+     "frames": {
+      "idle": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "attack": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ]
+     },
+     "anim": "attack",
+     "sheet": "attack",
+     "face": -1,
+     "frame": 1,
+     "pface": 1,
+     "fps": 29.999999999999986,
+     "frameMs": 0.38178911674674476
+    },
+    "attack-moving": {
+     "frames": {
+      "attack": [
+       2,
+       3,
+       4
+      ],
+      "run": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ]
+     },
+     "anim": "run",
+     "sheet": "run",
+     "face": 1,
+     "frame": 1,
+     "pface": 1,
+     "fps": 30.00096777315401,
+     "frameMs": 0.37223245472626243
+    },
+    "combo": {
+     "frames": {
+      "idle": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "combo": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7
+      ]
+     },
+     "anim": "combo",
+     "sheet": "combo",
+     "face": -1,
+     "frame": 4,
+     "pface": 1,
+     "fps": 30.000967773154002,
+     "frameMs": 0.45381864107414704
+    },
+    "dodge": {
+     "frames": {
+      "idle": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "combo": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7
+      ],
+      "dodge": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ]
+     },
+     "anim": "combo",
+     "sheet": "combo",
+     "face": 1,
+     "frame": 1,
+     "pface": 1,
+     "fps": 30.000967773153995,
+     "frameMs": 0.8236903509367525
+    },
+    "dash": {
+     "frames": {
+      "combo": [
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      "run": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      "dash": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      "idle": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "walk": [
+       0
+      ]
+     },
+     "anim": "idle",
+     "sheet": "idle",
+     "face": -1,
+     "frame": 3,
+     "pface": -1,
+     "fps": 30.0038714672861,
+     "frameMs": 0.32895032708699584
+    },
+    "cast": {
+     "frames": {
+      "combo": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7
+      ],
+      "idle": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "cast": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ]
+     },
+     "anim": "idle",
+     "sheet": "idle",
+     "face": -1,
+     "frame": 0,
+     "pface": -1,
+     "fps": 30.000967773154105,
+     "frameMs": 0.3296193086297342
+    },
+    "ult": {
+     "frames": {
+      "ult": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       9,
+       10,
+       11
+      ],
+      "combo": [
+       2,
+       3,
+       4,
+       5,
+       6,
+       7
+      ],
+      "idle": [
+       0,
+       1,
+       2
+      ]
+     },
+     "anim": "idle",
+     "sheet": "idle",
+     "face": -1,
+     "frame": 2,
+     "pface": -1,
+     "fps": 30.000967773153892,
+     "frameMs": 0.5245727389856002
+    },
+    "hurt": {
+     "frames": {
+      "hurt": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "idle": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "combo": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7
+      ],
+      "cast": [
+       0,
+       1,
+       2,
+       3
+      ]
+     },
+     "anim": "cast",
+     "sheet": "cast",
+     "face": -1,
+     "frame": 3,
+     "pface": -1,
+     "fps": 30.00387146728619,
+     "frameMs": 0.3872632544155247
+    },
+    "switch": {
+     "frames": {
+      "cast": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      "run": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      "combo": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7
+      ],
+      "dash": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "idle": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "hurt": [
+       0,
+       1,
+       2,
+       3
+      ]
+     },
+     "anim": "idle",
+     "sheet": "idle",
+     "face": -1,
+     "frame": 3,
+     "pface": -1,
+     "fps": 29.998064640991075,
+     "frameMs": 0.35785267380687996,
+     "samples": [
+      {
+       "anim": "combo",
+       "x": 475.86880261812166,
+       "y": -517.457347299094
+      },
+      {
+       "anim": "dash",
+       "x": 595.9288026181164,
+       "y": -517.457347299094
+      },
+      {
+       "anim": "combo",
+       "x": 634.1311986208112,
+       "y": -495.9105660999013
+      },
+      {
+       "anim": "combo",
+       "x": 634.1311986208112,
+       "y": -495.9105660999013
+      },
+      {
+       "anim": "hurt",
+       "x": 626.1311986208112,
+       "y": -495.9105660999013
+      }
+     ]
+    },
+    "victory": {
+     "frames": {
+      "victory": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ]
+     },
+     "anim": "victory",
+     "sheet": "victory",
+     "face": -1,
+     "frame": 5,
+     "pface": -1,
+     "fps": 30.000967773153892,
+     "frameMs": 0.2935549594173526,
+     "result": true
+    },
+    "death": {
+     "frames": {
+      "death": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ]
+     },
+     "anim": "death",
+     "sheet": "death",
+     "face": 1,
+     "frame": 5,
+     "pface": 1,
+     "fps": 30.000967773154105,
+     "frameMs": 0.5740064228286924
+    }
+   },
+   "errors": [],
+   "sheets": {
+    "idle": 4,
+    "walk": 6,
+    "run": 6,
+    "dash": 6,
+    "dodge": 6,
+    "attack": 6,
+    "combo": 8,
+    "cast": 6,
+    "ult": 12,
+    "hurt": 4,
+    "death": 6,
+    "victory": 6
+   },
+   "info": {
+    "face": -1,
+    "bh": 99,
+    "fh": 128,
+    "fw": 128
+   },
+   "perf": {
+    "frameMs": 1.7909197513294954,
+    "fps": 30.003871467285975,
+    "enemies": 112,
+    "sheetMB": 4.75,
+    "framesMB": 6.958305358886719,
+    "frames": 76,
+    "scale": 1.6595744680851063
+   },
+   "requests": [
+    "n_lio_idle.webp",
+    "n_lio_walk.webp",
+    "n_lio_dash.webp",
+    "n_lio_run.webp",
+    "n_lio_dodge.webp",
+    "n_lio_attack.webp",
+    "n_lio_combo.webp",
+    "n_lio_cast.webp",
+    "n_lio_ult.webp",
+    "n_lio_hurt.webp",
+    "n_lio_death.webp",
+    "n_lio_victory.webp"
+   ]
+  }
+ ]
+}

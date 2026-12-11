@@ -15,6 +15,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   CHAR_SLOTS, MONSTER_MAP, BOSS_MAP, BOSS_UNASSIGNED, WEAPON_TYPE_MAP, ARMOR_TYPE_MAP, RARITY_SUFFIX, WORLD_SLOTS, PACK_CATEGORIES,
+  ANIM_CHAR_META,
 } from './asset-mapping.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -178,6 +179,46 @@ if (fs.existsSync(OV)) {
   }
 }
 for (const e of Object.values(entries)) delete e.direct;
+
+// ---- 2b) 正式アニメーションの補足（コマ数・コマの大きさ・足元の基準点・向き・身長） ----
+//   {ID}.motion.json（提供の素材管理 JSON）でコマ数と画像の大きさが一致するかを検証する。
+//   ドット絵なので拡大時は補間しない（px）。
+function applyMotionMeta(dir, cat) {
+  const full = path.join(ASSETS, dir);
+  if (!fs.existsSync(full)) return;
+  for (const name of fs.readdirSync(full).sort()) {
+    if (!name.endsWith('.motion.json')) continue;
+    let meta;
+    try { meta = JSON.parse(fs.readFileSync(path.join(full, name), 'utf8')); } catch (err) { errors.push('JSON として読めません：assets/' + dir + '/' + name); continue; }
+    const id = meta.character_id || name.replace(/\.motion\.json$/, '');
+    let total = 0;
+    for (const [act, m] of Object.entries(meta.actions || {})) {
+      const key = cat + '/' + id + '_' + act;
+      const e = entries[key];
+      if (!e) { warnings.push('動作の画像がありません：' + key + '（' + name + ' に記載）'); continue; }
+      const n = m.frame_count | 0, fw = m.frame_width | 0, fh = m.frame_height | 0;
+      if (!n || e.w !== n * fw || e.h !== fh) { errors.push(`コマ数・大きさが合いません：${key}（画像 ${e.w}×${e.h}、JSON ${n}コマ×${fw}×${fh}）`); continue; }
+      e.frames = n; e.fw = fw; e.fh = fh;
+      if (Array.isArray(m.anchor_px)) { e.ax = m.anchor_px[0]; e.ay = m.anchor_px[1]; }
+      if (m.preview_frame_ms) e.ms = m.preview_frame_ms;
+      e.loop = m.loop ? 1 : 0;
+      total += n;
+    }
+    if (meta.frame_total && total !== meta.frame_total) warnings.push(`${name}：コマの合計 ${total} が frame_total ${meta.frame_total} と異なります`);
+    const cm = ANIM_CHAR_META[id] || {};
+    const facing = meta.facing || cm.facing;
+    const bodyPx = meta.body_px || cm.bodyPx;
+    for (const act of Object.keys(meta.actions || {})) {
+      const e = entries[cat + '/' + id + '_' + act];
+      if (!e || !e.fw) continue;
+      if (facing === 'left') e.face = -1;
+      if (bodyPx) e.bh = bodyPx;
+    }
+  }
+}
+applyMotionMeta('battle/animations', 'banim');
+applyMotionMeta('battle/monster_animations', 'manim');
+for (const [k, e] of Object.entries(entries)) if (k.startsWith('banim/') || k.startsWith('manim/')) e.px = 1;
 
 // ---- 書き出し ----
 const sorted = Object.fromEntries(Object.keys(entries).sort().map((k) => [k, entries[k]]));

@@ -465,19 +465,26 @@ await section('画像素材：ID 対応・優先表示・遅延読み込み・�
   await page.waitForFunction(() => window.__battle && window.__battle.b); await wait(1800);
   const used = await page.evaluate(async () => {
     const A = await import('/js/render/assets.js');
-    const hs = A.heroAssetSprite('n_lio', 'run', 0, 78, 2, 0);
+    const R = window.__battle.renderer;
+    const info = A.charAnimInfo('n_lio');
+    const fr = A.animFrameSprite('banim', 'n_lio_run', 3, 78 / info.bh, R.s);
+    const st = R.animator.stats.frames;
     return {
-      hero: !!hs, heroFormal: hs ? hs[2] : null,
+      hero: !!fr && R.formalNow === true, heroFace: info.face, shown: Object.keys(st).length,
+      other: A.hasCharAnims('n_mina'),
       slime: !!A.assetSpriteFit('bmon', 'slime', 42, 2), ground: !!A.assetImage('ground', 1),
       weapon: !!document.querySelector('.hud-weapon img'), unknown: A.assetSprite('bmon', '__none__', 30, 2),
     };
   });
-  check(used.hero && used.heroFormal === false, '戦闘で主人公のドット絵を使う（正式アニメ未提供のため静止画＋仮アニメ）');
+  check(used.hero && used.heroFace === -1 && used.shown >= 1, '戦闘でリオは正式アニメーション（スプライトシート）で動く');
+  check(used.other === false, '正式アニメーションの無いキャラは静止画＋仮アニメーションのまま');
   check(used.slime && used.ground, '戦闘でモンスターのドット絵と、ワールドの地面を使う');
   check(used.weapon, 'HUD に装備武器のドット絵を表示');
   check(used.unknown === null, '素材の無い ID は null（手続き描画に戻る）');
   const battleReq = imgReq.filter((u) => /\/battle\/characters\//.test(u)).length;
   check(battleReq <= 2, '戦闘ではそのステージに必要なキャラ素材だけ読む（' + battleReq + ' 件）');
+  const animReq = imgReq.filter((u) => /\/battle\/animations\//.test(u));
+  check(animReq.length <= 12 && animReq.every((u) => /n_lio_/.test(u)), '正式アニメーションは出撃キャラ（リオ）のシートだけ読む（' + animReq.length + ' 件）');
   await shot(page, '60-assets');
   // 設定で「使わない」にすると手続き描画へ戻る
   await st(page, () => { window.__app.state.settings.useAssets = false; window.__app.applySettings(); });

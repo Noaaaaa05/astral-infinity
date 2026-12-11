@@ -19,7 +19,9 @@ import { heroSprite, heroSpriteKey, summonSprite, summonStyle } from './heroSpri
 import { heroBox } from './charArt.js';
 import {
   heroAssetSprite, assetSprite, assetSpriteFit, assetFrames, assetEntry, assetsEnabled, tintedSprite, outlinedSprite,
+  hasCharAnims, resolveCharAnim, charAnimInfo, animFrameSprite,
 } from './assets.js';
+import { HeroAnimator } from './heroAnimator.js';
 import { fmtScaled } from '../core/format.js';
 import { rgba } from '../core/util.js';
 import { ENEMIES } from '../data/enemies.js';
@@ -52,6 +54,8 @@ export class BattleRenderer {
     this.trail = [];
     this.fxImgs = [];
     this.pose = basePose();
+    this.animator = new HeroAnimator(); // 正式アニメーション（スプライトシート）の再生管理
+    this.animB = null;
     this.resize();
   }
 
@@ -554,6 +558,10 @@ export class BattleRenderer {
     }
   }
   heroState() { return this.hero || (this.hero = { atkT: 0, combo: false, lastAtk: 0, ultT: 0, sumT: 0, allies: 0 }); }
+  /** このキャラは正式アニメーション（スプライトシート）で描くか */
+  formalHero(b) { return this.useArt && !!b.charDef && hasCharAnims(b.charDef.id) && !(typeof window !== 'undefined' && window.__noFormalAnim); }
+  /** 発動したばかりの必殺技の継続時間（エンジンの値を読むだけ） */
+  ultDur(b) { const u = b.ultFx && b.ultFx[b.ultFx.length - 1]; return u && u.dur ? u.dur : 1.2; }
   /** 必殺技の発動（戦闘画面のイベントから呼ばれる） */
   onUlt() { this.heroState().ultT = 0.8; }
   /**
@@ -565,14 +573,19 @@ export class BattleRenderer {
     switch (e.type) {
       case 'levelup': this.addFxImg('level_up', 0, -44, 120, 0.9, 0, { follow: true, grow: 0.15 }); break;
       case 'ult': {
-        this.addFxImg(b.charDef.rarity === 'EX' || b.charDef.rarity === 'GR' ? 'transcend_awaken' : 'awaken_aura', 0, -40, 150, 0.9, 0, { follow: true });
+        // 正式アニメーションのキャラは、コマに描かれた溜めの光が隠れないようにオーラを足元側・薄めに
+        const formal = this.formalHero(b);
+        if (formal) this.animator.startUlt(this.ultDur(b), (a) => resolveCharAnim(b.charDef.id, a));
+        this.addFxImg(b.charDef.rarity === 'EX' || b.charDef.rarity === 'GR' ? 'transcend_awaken' : 'awaken_aura', 0, -40, 150, 0.9, 0, formal ? { follow: true, under: true, alpha: 0.5 } : { follow: true });
         // 必殺技ごとの提供エフェクト。大きさは実際の範囲（基準半径 × 範囲倍率）に合わせる
         const area = (b.st && b.st.area) || 1;
         for (const [name, r, mul, life, pos, spin] of ultFxFor(b.charDef)) {
           const size = r * area * mul;
           // 大きいものほど薄く（キャラ・敵・予兆が隠れないように）
           const alpha = pos === 'under' ? 0.9 : size > 260 ? 0.55 : size > 160 ? 0.72 : 0.9;
-          this.addFxImg(name, 0, pos === 'above' ? -70 - size * 0.25 : pos === 'under' ? 0 : -24, size, life, 0, { follow: true, under: pos === 'under', grow: 0.15, spin: spin || 0, alpha });
+          // 正式アニメーションのキャラは、本人の周りの演出（self）を足元側に描き、コマに描かれた斬撃・魔力が隠れないようにする
+          const under = pos === 'under' || (formal && pos === 'self');
+          this.addFxImg(name, 0, pos === 'above' ? -70 - size * 0.25 : pos === 'under' ? 0 : -24, size, life, 0, { follow: true, under, grow: 0.15, spin: spin || 0, alpha: formal && pos === 'self' ? alpha * 0.85 : alpha });
         }
         break;
       }
@@ -636,9 +649,19 @@ export class BattleRenderer {
   drawPlayer(g, b) {
     const p = b.player, def = b.charDef;
     const dt = this.lastDt || 0.016;
+    if (this.animB !== b) { this.animB = b; this.animator.reset(); }
+    // 正式アニメーション（スプライトシート）：経過時間・進んだ距離でコマを決める。武器はコマに描かれているので重ねない
+    this.formalNow = false;
+    if (this.formalHero(b)) {
+      const info = charAnimInfo(def.id);
+      const A = this.animator.update(b, dt, (a) => resolveCharAnim(def.id, a));
+      const fsp = animFrameSprite('banim', def.id + '_' + A.sheet, A.frame, HERO_VIS_H / info.bh, this.s);
+      if (fsp) { this.formalNow = true; this.drawPlayerArt(g, b, [fsp, 'banim/' + def.id + '_' + A.sheet + '#' + A.frame, true], A.anim, A.k, A.face * info.face < 0); return; }
+      // シートが読み込めていない（通信エラーなど）ときは、下の 1 枚絵＋仮アニメーションに戻る
+    }
     const [anim, frame, k] = this.heroAnim(b, dt);
     const flip = p.face < 0;
-    // 提供素材（正式アニメーション → 戦闘用 1 枚絵）。武器は画像に描かれているので重ねて描かない
+    // 提供素材（戦闘用 1 枚絵）。武器は画像に描かれているので重ねて描かない
     const asset = this.useArt ? heroAssetSprite(def.id, anim, frame, HERO_VIS_H, this.s, this.time) : null;
     if (asset) { this.drawPlayerArt(g, b, asset, anim, k, flip); return; }
     const L = def.look;
@@ -666,8 +689,9 @@ export class BattleRenderer {
     const p = b.player, def = b.charDef, L = def.look;
     const [sp, , formal] = asset;
     const P = heroPose(anim, k, this.time, formal, this.pose);
-    const bodyH = sp.h;
-    if (anim !== 'death') this.drawSprite(g, this.shadow(), p.x, p.y - 1, sp.w * 0.5 / 20, 0.9);
+    // 正式アニメーションのコマは余白を詰めてあり大きさがコマごとに違うので、身長・影はキャラ共通の値を使う
+    const bodyH = formal ? HERO_VIS_H : sp.h;
+    if (anim !== 'death') this.drawSprite(g, this.shadow(), p.x, p.y - 1, (formal ? HERO_VIS_H * 0.5 : sp.w * 0.5) / 20, 0.9);
     if ((L.aura || p.buffs.berserk) && anim !== 'death') {
       const col = p.buffs.berserk ? '#ff2a2a' : L.aura;
       this.drawSprite(g, this.glow(col, 44), p.x, p.y - bodyH * 0.45, 1.1 + Math.sin(this.time * 4) * 0.06, p.buffs.berserk ? 0.45 : 0.28);
@@ -683,8 +707,9 @@ export class BattleRenderer {
       const base = basePose(), col = L.aura || def.color || '#9fd8ff';
       for (const q of T) { base.alpha = 0.4 * (1 - q.t / 0.22); this.drawPosed(g, sp, q.x, q.y, base, q.flip, col); }
     }
-    // 無敵時間の点滅
-    const blink = p.iframes > 0 && p.iframes < 5 && Math.floor(this.time * 20) % 2 === 0 && b.phase === 'play' && anim !== 'death';
+    // 無敵時間の点滅（正式アニメーションの回避・ダッシュ・必殺技は、動作そのものが無敵の合図なので点滅させない）
+    const blink = p.iframes > 0 && p.iframes < 5 && Math.floor(this.time * 20) % 2 === 0 && b.phase === 'play' && anim !== 'death'
+      && !(formal && (anim === 'dash' || anim === 'dodge' || anim === 'ult'));
     if (blink) P.alpha *= 0.45;
     this.drawPosed(g, outlinedSprite(sp), p.x, p.y, P, flip);
     if (anim === 'death') return;
@@ -840,11 +865,14 @@ export class BattleRenderer {
             const dir = f.flip ? -1 : 1;
             const rot = f.ang + (sweep - 0.5) * f.arc * 0.35 * dir;
             const R = f.r * (0.85 + 0.15 * Math.min(1, k * 3));
-            const cx = f.x + Math.cos(rot) * R * 0.45, cy = f.y + Math.sin(rot) * R * 0.45;
+            // 正式アニメーションのキャラは剣を振るコマが体の前に描かれているので、三日月を少し外側に置いて体と重ねない（範囲の内側に収まる）
+            const off = this.formalNow && f.lv !== undefined ? 0.55 : 0.45;
+            const cx = f.x + Math.cos(rot) * R * off, cy = f.y + Math.sin(rot) * R * off;
             const rank = f.lv !== undefined ? this.wRank : 4;
             if (rank >= 3 || f.evo) this.drawSprite(g, this.glow(f.color, 40), cx, cy, R / 40 * (0.6 + rank * 0.05), a * 0.35);
             g.save(); g.translate(cx, cy); g.rotate(rot); if (f.flip) g.scale(1, -1);
-            const ok = this.drawFxBox(g, name, 0, 0, R * 1.1, R * 1.1 * Math.min(1.4, 2 * Math.sin(Math.min(Math.PI / 2, f.arc / 2)) + 0.2), 0, a);
+            const bw = R * (off > 0.45 ? 0.95 : 1.1);
+            const ok = this.drawFxBox(g, name, 0, 0, bw, bw * Math.min(1.4, 2 * Math.sin(Math.min(Math.PI / 2, f.arc / 2)) + 0.2), 0, a);
             g.restore();
             if (ok) break;
           }
@@ -1018,7 +1046,9 @@ export class BattleRenderer {
   drawParticles(g, b) {
     for (const q of b.parts) {
       const a = 1 - q.t / q.life;
-      if (q.kind === 'ghost') { g.fillStyle = rgba(q.color, a * 0.35); g.beginPath(); g.arc(q.x, q.y, q.size * 1.6, 0, TAU); g.fill(); continue; }
+      if (q.kind === 'ghost') {
+        if (this.formalNow) continue; // 正式アニメーションでは回避の残像（シルエット）で表すので、緑の玉は重ねない
+        g.fillStyle = rgba(q.color, a * 0.35); g.beginPath(); g.arc(q.x, q.y, q.size * 1.6, 0, TAU); g.fill(); continue; }
       if (q.kind === 'smoke') { g.fillStyle = rgba(q.color, a * 0.4); g.beginPath(); g.arc(q.x, q.y, q.size * (1 + (1 - a)), 0, TAU); g.fill(); continue; }
       if (q.kind === 'glow') { this.drawSprite(g, this.glow(q.color, 16), q.x, q.y, q.size / 10, a * 0.7); continue; }
       g.fillStyle = q.color; g.globalAlpha = a;
