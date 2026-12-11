@@ -63,7 +63,7 @@ test('マニフェスト：完成済み 21 体は 12 動作のシートがあり
   assert.equal(sheetsOf('n_kuro').combo.frames, 9);
 });
 
-test('向き：同じキャラでも動作ごとに素材の向きが違うものを登録どおり反映（テトラ・セイラ・ダンテ・カイト・ルシア・シルフ）', () => {
+test('向き：同じキャラでも動作ごとに素材の向きが違うものを登録どおり反映（テトラ・セイラ・ダンテ・カイト・ルシア・シルフィ）', () => {
   const face = (id, act) => (E['banim/' + id + '_' + act].face === -1 ? 'L' : 'R');
   assert.equal(face('n_tetra', 'run'), 'L'); assert.equal(face('n_tetra', 'attack'), 'R'); assert.equal(face('n_tetra', 'ult'), 'R');
   assert.equal(face('r_seira', 'idle'), 'L'); assert.equal(face('r_seira', 'dash'), 'R');
@@ -271,7 +271,7 @@ test('近接の連続攻撃は攻撃が 2 本以上のとき：雷鳴衝（ボ�
   assert.deepEqual(seen(1, true), { attack: false, combo: true });
 });
 
-test('通常攻撃か連続攻撃かは武器そのものの攻撃数で決める（パッシブ・装備の弾数は数えない）：シルフ（弾数 +2）も弓 Lv1 は通常攻撃', () => {
+test('通常攻撃か連続攻撃かは武器そのものの攻撃数で決める（パッシブ・装備の弾数は数えない）：シルフィ（弾数 +2）も弓 Lv1 は通常攻撃', () => {
   const resolve = resolverFor('ssr_sylph');
   const seen = (amount, bonus) => {
     const A = new HeroAnimator(); A.setProfile('ranged');
