@@ -123,12 +123,14 @@ export class BattleRenderer {
     this.drawFxImgs(g, b, true);
     this.drawPickups(g, b);
     this.drawAura(g, b);
-    this.drawEntities(g, b);
+    const heroTop = this.heroOverFx(b);
+    this.drawEntities(g, b, heroTop);
     this.drawOrbits(g, b);
     this.drawProjs(g, b);
     this.drawUltFx(g, b);
     this.drawFx(g, b);
     this.drawFxImgs(g, b, false);
+    if (heroTop) this.drawPlayer(g, b); // 必殺技の動作中は本体をエフェクトの手前に（heroOverFx）
     this.drawEnemyBullets(g, b);
     if (fxs > 0) this.drawParticles(g, b);
     this.drawTelegraphEdges(g, b);
@@ -396,7 +398,7 @@ export class BattleRenderer {
     }
   }
 
-  drawEntities(g, b) {
+  drawEntities(g, b, heroTop = false) {
     const L = this.drawList; L.length = 0;
     const p = b.player;
     for (const e of b.enemies) {
@@ -416,7 +418,7 @@ export class BattleRenderer {
     L.sort((a, c) => a.rsy - c.rsy);
     const sh = this.shadow();
     for (const o of L) {
-      if (o === p) this.drawPlayer(g, b);
+      if (o === p) { if (!heroTop) this.drawPlayer(g, b); } // 手前に描くときは drawFx のあとで 1 回だけ
       else if (o.isProp) this.drawProp(g, o, p);
       else if (o.isCorpse) this.drawCorpse(g, o);
       else if (o.kind) this.drawAlly(g, o, b);
@@ -566,6 +568,16 @@ export class BattleRenderer {
   heroState() { return this.hero || (this.hero = { atkT: 0, combo: false, lastAtk: 0, ultT: 0, sumT: 0, allies: 0 }); }
   /** このキャラは正式アニメーション（スプライトシート）で描くか */
   formalHero(b) { return this.useArt && !!b.charDef && hasCharAnims(b.charDef.id) && !(typeof window !== 'undefined' && window.__noFormalAnim); }
+  /**
+   * 必殺技の動作中、本体をエフェクト（ブラックホールなど）の手前に描くか。
+   * 「放つ」コマ（ultPeak）を持つ正式アニメーションのキャラだけ。大きな演出の下で必殺技の動作が隠れないようにする。
+   * ultPeak のない既存のキャラ（リオ・ミナを含む）は今までどおり本体 → エフェクトの順。判定・ダメージは変えない
+   */
+  heroOverFx(b) {
+    const a = this.animator.act;
+    return this.animB === b && !!a && a.name === 'ult' && !!b.player && !b.player.dead
+      && ultPeakFrame(b.charDef.id) !== null && this.formalHero(b);
+  }
   /** 発動したばかりの必殺技の継続時間（エンジンの値を読むだけ） */
   ultDur(b) { const u = b.ultFx && b.ultFx[b.ultFx.length - 1]; return u && u.dur ? u.dur : 1.2; }
   /** 必殺技の発動（戦闘画面のイベントから呼ばれる） */

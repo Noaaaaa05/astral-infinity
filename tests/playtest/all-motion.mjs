@@ -77,13 +77,23 @@ async function startBattle(page, fps, charId) {
       // 描画：正式アニメーションで描いたか、左右の反転
       const dp = R.drawPlayer.bind(R), da = R.drawPlayerArt.bind(R);
       R.drawPlayerArt = (g, bb, asset, anim, k, flip) => { R.__art = { formal: !!asset[2], flip, key: asset[1] }; return da(g, bb, asset, anim, k, flip); };
+      // 描く順：drawEntities（本体はふつうここ）→ drawFx → 必殺技中は本体を手前に（renderer.heroOverFx）。1 フレームに本体は 1 回
+      const de = R.drawEntities.bind(R), dfx = R.drawFx.bind(R);
+      R.drawEntities = (...a) => { R.__fxDone = false; R.__pDrawn = 0; return de(...a); };
+      R.drawFx = (...a) => { R.__fxDone = true; return dfx(...a); };
       R.drawPlayer = (g, bb) => {
         R.__art = null;
+        R.__pDrawn = (R.__pDrawn || 0) + 1;
+        if (R.__pDrawn > 1) R.__dupDraw = (R.__dupDraw || 0) + 1;
         const r = dp(g, bb);
         const S = R.__drawStat || (R.__drawStat = { formal: 0, other: 0 });
         if (R.formalNow) S.formal++; else S.other++;
         // 必殺技の間：本体を正式アニメーションで描いたか（描かなかった＝消えた）
-        if (A.out.anim === 'ult') { const U = R.__ultDraw || (R.__ultDraw = { drawn: 0, missing: 0 }); if (R.__art && R.__art.formal) U.drawn++; else U.missing++; }
+        if (A.out.anim === 'ult') {
+          const U = R.__ultDraw || (R.__ultDraw = { drawn: 0, missing: 0, top: 0, under: 0 });
+          if (R.__art && R.__art.formal) U.drawn++; else U.missing++;
+          if (R.__fxDone) U.top++; else U.under++; // エフェクトの手前／奥
+        }
         return r;
       };
       // 必殺技の提供エフェクトを出した瞬間の表示（動作・コマ）
@@ -93,7 +103,7 @@ async function startBattle(page, fps, charId) {
     }
     A.__log = [];
     R.__drawStat = { formal: 0, other: 0 };
-    R.__ultDraw = { drawn: 0, missing: 0 }; R.__fxLog = [];
+    R.__ultDraw = { drawn: 0, missing: 0, top: 0, under: 0 }; R.__fxLog = []; R.__dupDraw = 0;
   });
   await wait(250);
 }
@@ -122,6 +132,8 @@ const placeEnemies = (page, list) => st(page, (list) => {
     if (e) { e.hp = e.maxHp = 1e9; e.speed = 0; e.atk = 0; e.kbRes = 1; }
   }
 }, list);
+/** 撮影用：武器を止め、残っている弾・演出（ブラックホールなど）を消す。本体の動作を見やすくするためだけ（判定には使わない） */
+const clearFx = (page) => st(page, () => { const b = window.__battle.b; for (const w of b.weapons) { w.cdT = 999; if (w.beh === 'aura') w.tickT = 999; } for (const pr of b.projs) pr.dead = true; for (const f of b.fx) f.t = f.life; });
 const clearEnemies = (page) => st(page, () => { const b = window.__battle.b; for (const e of b.enemies) e.dead = true; b.enemies.length = 0; });
 const dash = (page) => st(page, () => { const b = window.__battle.b; b.player.dashCharges = 9; b.requestDash(); });
 const hurt = (page) => st(page, () => { const b = window.__battle.b, p = b.player; p.iframes = 0; p.shield = false; p.buffs.invuln = 0; p.dashT = 0; p.hp = p.maxHp; b.hurtPlayer(5, p.x + 20, p.y); });
@@ -183,7 +195,7 @@ async function runChar(page, id) {
   R.sheets = meta.sheets; R.sheetFaces = meta.faces; R.liveProfile = meta.profile; R.deployed = meta.char;
 
   // 待機
-  await holdFire(page, true);
+  await holdFire(page, true); await clearFx(page); // 敵のいない待機：出始めの弾（重力球など）が本体に重なったままになるので消す
   await scene('idle', async () => { await input(page, 0, 0); await wait(1500); await shotWhen(page, path.join(dir, '01-idle.png'), () => true, 10); });
   // 走行（右・左）。画面上の向き
   await holdFire(page, false);
@@ -233,7 +245,7 @@ async function runChar(page, id) {
   await placeEnemies(page, [[-140, 0], [140, 30], [0, -150], [60, 140]]);
   await wait(300);
   await scene('ult', async () => {
-    await st(page, () => { const R = window.__battle.renderer; R.__ultDraw = { drawn: 0, missing: 0 }; R.__fxLog = []; });
+    await st(page, () => { const R = window.__battle.renderer; R.__ultDraw = { drawn: 0, missing: 0, top: 0, under: 0 }; R.__fxLog = []; });
     await st(page, () => { const b = window.__battle.b; b.player.ult = 100; b.requestUlt(); });
     await wait(3000);
     // 必殺技の提供エフェクト（fxArt の ultFxFor）を出した瞬間の動作・コマ
@@ -251,7 +263,8 @@ async function runChar(page, id) {
     return { ultFx: ux };
   });
   await clearEnemies(page);
-  // 被弾
+  // 被弾（撮影の前に武器を止めて残った演出を消す）
+  await clearFx(page); await wait(300);
   await scene('hurt', async () => {
     for (let i = 0; i < 2; i++) { await hurt(page); await wait(700); }
     if (SHOTS) { await hurt(page); await shotWhen(page, path.join(dir, '11-hurt.png'), (q) => q.anim === 'hurt' && q.frame >= 1, 800); await wait(500); }
@@ -266,8 +279,10 @@ async function runChar(page, id) {
   // クリア後は 0.9 秒で結果画面へ移る。次の戦闘はその後に始める
   await page.waitForFunction(() => window.__app.curName === 'result', null, { timeout: 8000 });
   R.draw1 = await st(page, () => window.__battle.renderer.__drawStat);
+  R.dupDraw = await st(page, () => window.__battle.renderer.__dupDraw || 0);
   // 死亡（新しい戦闘で）
   await startBattle(page, FPS, id);
+  await clearFx(page); await wait(200);
   await scene('death', async () => {
     await st(page, () => { const b = window.__battle.b, p = b.player; p.iframes = 0; p.shield = false; p.hp = 1; b.special.revive = 0; p.reviveUsed = true; b.hurtPlayer(1e9, p.x + 10, p.y); });
     // 倒れた最後のコマ（ゲームオーバーの暗転の前）を撮る
@@ -275,6 +290,7 @@ async function runChar(page, id) {
     await wait(2000);
   });
   R.draw2 = await st(page, () => window.__battle.renderer.__drawStat);
+  R.dupDraw += await st(page, () => window.__battle.renderer.__dupDraw || 0);
 
   // ---- 判定 ----
   const all = {};
@@ -307,6 +323,9 @@ async function runChar(page, id) {
   const U = sc.ult.ultFx, pk = ultPeakFrame(id);
   R.ult = { peak: pk, fxNames: U.names, fxAt: U.at, body: U.body };
   R.checks.ultBody = U.body.drawn > 0 && U.body.missing === 0;
+  // 描く順：放つコマのあるキャラは必殺技の間ずっとエフェクトの手前。ほかは今までどおり（本体 → エフェクト）
+  R.checks.ultOrder = pk !== null ? U.body.top > 0 && U.body.under === 0 : U.body.top === 0;
+  R.checks.drawOnce = !R.dupDraw;
   if (pk !== null) R.checks.ultFxAtPeak = U.at.length >= U.names.length && U.at.every((x) => x === 'ult:' + pk);
   // 守護星環：星環が現れた更新（立ち止まっていて何もしていなければ、詠唱の手を掲げるコマ）
   const orb = Object.values(sc).flatMap((q) => (q.log || []).filter((x) => x.k === 'orbit'));

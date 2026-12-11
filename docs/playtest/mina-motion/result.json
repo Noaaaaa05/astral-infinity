@@ -20,7 +20,7 @@
      "anim": "idle",
      "sheet": "idle",
      "face": 1,
-     "frame": 3,
+     "frame": 2,
      "pface": 1,
      "profile": "mage",
      "log": [
@@ -30,7 +30,7 @@
        "s": "attack",
        "f": 3,
        "moving": false,
-       "t": 1.290499999999953
+       "t": 1.3103000000000928
       }
      ]
     },
@@ -52,7 +52,7 @@
      "anim": "run",
      "sheet": "run",
      "face": 1,
-     "frame": 5,
+     "frame": 4,
      "pface": 1,
      "profile": "mage",
      "log": [
@@ -62,57 +62,12 @@
        "s": "run",
        "f": 0,
        "moving": true,
-       "t": 4.833729999999947
-      },
-      {
-       "k": "main",
-       "beh": "bolt",
-       "s": "run",
-       "f": 5,
-       "moving": true,
-       "t": 5.733729999999956
+       "t": 3.34360000000009
       }
      ],
      "flipRight": 1
     },
     "run-left": {
-     "frames": {
-      "run": [
-       0,
-       1,
-       2,
-       3,
-       4,
-       5
-      ]
-     },
-     "anim": "run",
-     "sheet": "run",
-     "face": -1,
-     "frame": 4,
-     "pface": -1,
-     "profile": "mage",
-     "log": [
-      {
-       "k": "main",
-       "beh": "bolt",
-       "s": "run",
-       "f": 4,
-       "moving": true,
-       "t": 6.6278019999999875
-      },
-      {
-       "k": "main",
-       "beh": "bolt",
-       "s": "run",
-       "f": 3,
-       "moving": true,
-       "t": 7.527601999999999
-      }
-     ],
-     "flipLeft": -1
-    },
-    "run-up": {
      "frames": {
       "run": [
        0,
@@ -134,13 +89,14 @@
        "k": "main",
        "beh": "bolt",
        "s": "run",
-       "f": 2,
+       "f": 4,
        "moving": true,
-       "t": 8.421673999999978
+       "t": 5.126900000000101
       }
-     ]
+     ],
+     "flipLeft": -1
     },
-    "run-down": {
+    "run-up": {
      "frames": {
       "run": [
        0,
@@ -162,13 +118,13 @@
        "k": "main",
        "beh": "bolt",
        "s": "run",
-       "f": 1,
+       "f": 3,
        "moving": true,
-       "t": 9.32167399999996
+       "t": 6.026800000000109
       }
      ]
     },
-    "run-diagonal": {
+    "run-down": {
      "frames": {
       "run": [
        0,
@@ -190,32 +146,52 @@
        "k": "main",
        "beh": "bolt",
        "s": "run",
+       "f": 2,
+       "moving": true,
+       "t": 6.92680000000012
+      }
+     ]
+    },
+    "run-diagonal": {
+     "frames": {
+      "run": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ]
+     },
+     "anim": "run",
+     "sheet": "run",
+     "face": -1,
+     "frame": 5,
+     "pface": -1,
+     "profile": "mage",
+     "log": [
+      {
+       "k": "main",
+       "beh": "bolt",
+       "s": "run",
+       "f": 1,
+       "moving": true,
+       "t": 7.82670000000013
+      },
+      {
+       "k": "main",
+       "beh": "bolt",
+       "s": "run",
        "f": 0,
        "moving": true,
-       "t": 10.221573999999958
-      },
-      {
-       "k": "main",
-       "beh": "bolt",
-       "s": "run",
-       "f": 5,
-       "moving": true,
-       "t": 11.12157399999994
-      },
-      {
-       "k": "main",
-       "beh": "bolt",
-       "s": "run",
-       "f": 4,
-       "moving": true,
-       "t": 12.018257999999857
+       "t": 8.72670000000012
       }
      ]
     },
     "walk": {
      "frames": {
       "run": [
-       1
+       5
       ],
       "walk": [
        0,
@@ -237,9 +213,9 @@
        "k": "main",
        "beh": "bolt",
        "s": "run",
-       "f": 1,
+       "f": 5,
        "moving": true,
-       "t": 12.302853999999787
+       "t": 9.17670000000011
       }
      ]
     },
@@ -260,10 +236,10 @@
        5
       ]
      },
-     "anim": "idle",
-     "sheet": "idle",
+     "anim": "attack",
+     "sheet": "attack",
      "face": -1,
-     "frame": 1,
+     "frame": 3,
      "pface": 1,
      "profile": "mage",
      "log": [
@@ -273,7 +249,7 @@
        "s": "attack",
        "f": 3,
        "moving": false,
-       "t": 16.202778999999786
+       "t": 11.576600000000074
       },
       {
        "k": "main",
@@ -281,7 +257,7 @@
        "s": "attack",
        "f": 3,
        "moving": false,
-       "t": 17.119378999999732
+       "t": 12.493200000000062
       },
       {
        "k": "main",
@@ -289,7 +265,7 @@
        "s": "attack",
        "f": 3,
        "moving": false,
-       "t": 18.0193789999997
+       "t": 13.393200000000046
       },
       {
        "k": "main",
@@ -297,15 +273,7 @@
        "s": "attack",
        "f": 3,
        "moving": false,
-       "t": 18.91927899999967
-      },
-      {
-       "k": "main",
-       "beh": "bolt",
-       "s": "attack",
-       "f": 3,
-       "moving": false,
-       "t": 19.80463899999975
+       "t": 14.293200000000033
       }
      ]
     },
@@ -335,33 +303,9 @@
        "k": "main",
        "beh": "bolt",
        "s": "run",
-       "f": 2,
-       "moving": true,
-       "t": 20.717934999999738
-      },
-      {
-       "k": "main",
-       "beh": "bolt",
-       "s": "run",
-       "f": 1,
-       "moving": true,
-       "t": 21.61783499999968
-      },
-      {
-       "k": "main",
-       "beh": "bolt",
-       "s": "run",
-       "f": 0,
-       "moving": true,
-       "t": 22.517734999999654
-      },
-      {
-       "k": "main",
-       "beh": "bolt",
-       "s": "run",
        "f": 5,
        "moving": true,
-       "t": 23.417734999999638
+       "t": 15.193100000000017
       },
       {
        "k": "main",
@@ -369,7 +313,7 @@
        "s": "run",
        "f": 4,
        "moving": true,
-       "t": 24.317734999999598
+       "t": 16.0931
       },
       {
        "k": "main",
@@ -377,15 +321,28 @@
        "s": "run",
        "f": 3,
        "moving": true,
-       "t": 25.217634999999547
+       "t": 16.99299999999997
+      },
+      {
+       "k": "main",
+       "beh": "bolt",
+       "s": "run",
+       "f": 2,
+       "moving": true,
+       "t": 17.89299999999997
+      },
+      {
+       "k": "main",
+       "beh": "bolt",
+       "s": "run",
+       "f": 1,
+       "moving": true,
+       "t": 18.792999999999974
       }
      ]
     },
     "combo": {
      "frames": {
-      "attack": [
-       5
-      ],
       "idle": [
        0,
        1,
@@ -406,7 +363,7 @@
      "anim": "combo",
      "sheet": "combo",
      "face": -1,
-     "frame": 1,
+     "frame": 7,
      "pface": 1,
      "profile": "mage",
      "log": [
@@ -416,7 +373,7 @@
        "s": "combo",
        "f": 2,
        "moving": false,
-       "t": 27.0041229999996
+       "t": 19.692899999999934
       },
       {
        "k": "main",
@@ -424,7 +381,7 @@
        "s": "combo",
        "f": 2,
        "moving": false,
-       "t": 27.90422299999956
+       "t": 20.59289999999989
       },
       {
        "k": "main",
@@ -432,7 +389,7 @@
        "s": "combo",
        "f": 2,
        "moving": false,
-       "t": 28.804122999999514
+       "t": 21.492899999999867
       },
       {
        "k": "main",
@@ -440,7 +397,7 @@
        "s": "combo",
        "f": 2,
        "moving": false,
-       "t": 29.70471099999951
+       "t": 22.392899999999877
       }
      ],
      "amount": 3
@@ -480,12 +437,34 @@
      "profile": "mage",
      "log": [
       {
+       "k": "sub",
+       "beh": "lightning",
+       "s": "cast",
+       "f": 3,
+       "moving": false,
+       "t": 23.042799999999872
+      },
+      {
+       "k": "castPeak",
+       "s": "cast",
+       "f": 3,
+       "t": 23.042799999999872
+      },
+      {
+       "k": "main",
+       "beh": "bolt",
+       "s": "cast",
+       "f": 5,
+       "moving": false,
+       "t": 23.292799999999872
+      },
+      {
        "k": "main",
        "beh": "bolt",
        "s": "combo",
        "f": 2,
        "moving": false,
-       "t": 30.619378999999544
+       "t": 24.192799999999828
       },
       {
        "k": "sub",
@@ -493,13 +472,13 @@
        "s": "cast",
        "f": 3,
        "moving": false,
-       "t": 30.85267899999955
+       "t": 24.47609999999981
       },
       {
        "k": "castPeak",
        "s": "cast",
        "f": 3,
-       "t": 30.85267899999955
+       "t": 24.47609999999981
       },
       {
        "k": "main",
@@ -507,7 +486,7 @@
        "s": "combo",
        "f": 2,
        "moving": false,
-       "t": 31.519378999999546
+       "t": 25.09269999999979
       },
       {
        "k": "sub",
@@ -515,21 +494,67 @@
        "s": "cast",
        "f": 3,
        "moving": false,
-       "t": 32.30267899999957
+       "t": 25.909399999999767
       },
       {
        "k": "castPeak",
        "s": "cast",
        "f": 3,
-       "t": 32.30267899999957
+       "t": 25.909399999999767
       },
       {
        "k": "main",
        "beh": "bolt",
        "s": "cast",
+       "f": 3,
+       "moving": false,
+       "t": 25.99269999999977
+      },
+      {
+       "k": "main",
+       "beh": "bolt",
+       "s": "combo",
+       "f": 2,
+       "moving": false,
+       "t": 26.89259999999977
+      },
+      {
+       "k": "sub",
+       "beh": "lightning",
+       "s": "cast",
+       "f": 3,
+       "moving": false,
+       "t": 27.359299999999763
+      },
+      {
+       "k": "castPeak",
+       "s": "cast",
+       "f": 3,
+       "t": 27.359299999999763
+      },
+      {
+       "k": "main",
+       "beh": "bolt",
+       "s": "combo",
+       "f": 2,
+       "moving": false,
+       "t": 27.79259999999975
+      },
+      {
+       "k": "main",
+       "beh": "bolt",
+       "s": "combo",
+       "f": 2,
+       "moving": false,
+       "t": 28.692599999999707
+      },
+      {
+       "k": "sub",
+       "beh": "lightning",
+       "s": "combo",
        "f": 4,
        "moving": false,
-       "t": 32.41927899999957
+       "t": 28.7925999999997
       },
       {
        "k": "main",
@@ -537,7 +562,7 @@
        "s": "combo",
        "f": 2,
        "moving": false,
-       "t": 33.319278999999625
+       "t": 29.59259999999967
       },
       {
        "k": "sub",
@@ -545,13 +570,21 @@
        "s": "cast",
        "f": 3,
        "moving": false,
-       "t": 33.73597899999966
+       "t": 30.242499999999666
       },
       {
        "k": "castPeak",
        "s": "cast",
        "f": 3,
-       "t": 33.73597899999966
+       "t": 30.242499999999666
+      },
+      {
+       "k": "main",
+       "beh": "bolt",
+       "s": "cast",
+       "f": 5,
+       "moving": false,
+       "t": 30.49249999999966
       },
       {
        "k": "main",
@@ -559,31 +592,7 @@
        "s": "combo",
        "f": 2,
        "moving": false,
-       "t": 34.21927899999967
-      },
-      {
-       "k": "main",
-       "beh": "bolt",
-       "s": "combo",
-       "f": 2,
-       "moving": false,
-       "t": 35.11927899999972
-      },
-      {
-       "k": "sub",
-       "beh": "lightning",
-       "s": "combo",
-       "f": 3,
-       "moving": false,
-       "t": 35.18587899999973
-      },
-      {
-       "k": "main",
-       "beh": "bolt",
-       "s": "combo",
-       "f": 2,
-       "moving": false,
-       "t": 36.019178999999795
+       "t": 31.392499999999654
       },
       {
        "k": "sub",
@@ -591,95 +600,13 @@
        "s": "cast",
        "f": 3,
        "moving": false,
-       "t": 36.61907899999982
+       "t": 31.675899999999643
       },
       {
        "k": "castPeak",
        "s": "cast",
        "f": 3,
-       "t": 36.61907899999982
-      },
-      {
-       "k": "main",
-       "beh": "bolt",
-       "s": "combo",
-       "f": 2,
-       "moving": false,
-       "t": 36.91907899999983
-      },
-      {
-       "k": "main",
-       "beh": "bolt",
-       "s": "combo",
-       "f": 2,
-       "moving": false,
-       "t": 37.8190789999999
-      },
-      {
-       "k": "sub",
-       "beh": "lightning",
-       "s": "cast",
-       "f": 3,
-       "moving": false,
-       "t": 38.06907899999991
-      },
-      {
-       "k": "castPeak",
-       "s": "cast",
-       "f": 3,
-       "t": 38.06907899999991
-      },
-      {
-       "k": "main",
-       "beh": "bolt",
-       "s": "combo",
-       "f": 2,
-       "moving": false,
-       "t": 38.718978999999955
-      },
-      {
-       "k": "sub",
-       "beh": "lightning",
-       "s": "cast",
-       "f": 3,
-       "moving": false,
-       "t": 39.502379000000005
-      },
-      {
-       "k": "castPeak",
-       "s": "cast",
-       "f": 3,
-       "t": 39.502379000000005
-      },
-      {
-       "k": "main",
-       "beh": "bolt",
-       "s": "cast",
-       "f": 3,
-       "moving": false,
-       "t": 39.60306300000001
-      },
-      {
-       "k": "main",
-       "beh": "bolt",
-       "s": "combo",
-       "f": 2,
-       "moving": false,
-       "t": 40.50302700000005
-      },
-      {
-       "k": "sub",
-       "beh": "lightning",
-       "s": "cast",
-       "f": 3,
-       "moving": false,
-       "t": 40.93301100000007
-      },
-      {
-       "k": "castPeak",
-       "s": "cast",
-       "f": 3,
-       "t": 40.93301100000007
+       "t": 31.675899999999643
       }
      ]
     },
@@ -712,24 +639,23 @@
       "cast": [
        2,
        3,
-       4,
-       5
+       4
       ]
      },
-     "anim": "idle",
-     "sheet": "idle",
+     "anim": "cast",
+     "sheet": "cast",
      "face": -1,
-     "frame": 1,
+     "frame": 4,
      "pface": 1,
      "profile": "mage",
      "log": [
       {
        "k": "main",
        "beh": "bolt",
-       "s": "dodge",
-       "f": 3,
+       "s": "combo",
+       "f": 2,
        "moving": false,
-       "t": 42.30901900000015
+       "t": 32.29249999999962
       },
       {
        "k": "sub",
@@ -737,7 +663,15 @@
        "s": "dodge",
        "f": 4,
        "moving": false,
-       "t": 42.37561900000016
+       "t": 33.108999999999675
+      },
+      {
+       "k": "main",
+       "beh": "bolt",
+       "s": "dodge",
+       "f": 5,
+       "moving": false,
+       "t": 33.19239999999969
       },
       {
        "k": "main",
@@ -745,7 +679,7 @@
        "s": "combo",
        "f": 2,
        "moving": false,
-       "t": 43.20891900000023
+       "t": 34.09229999999973
       },
       {
        "k": "sub",
@@ -753,7 +687,7 @@
        "s": "dodge",
        "f": 5,
        "moving": false,
-       "t": 43.82551900000026
+       "t": 34.559099999999766
       },
       {
        "k": "main",
@@ -761,15 +695,15 @@
        "s": "combo",
        "f": 2,
        "moving": false,
-       "t": 44.1089190000003
+       "t": 34.9923999999998
       },
       {
        "k": "main",
        "beh": "bolt",
        "s": "dodge",
-       "f": 4,
+       "f": 5,
        "moving": false,
-       "t": 45.00891900000037
+       "t": 35.89229999999986
       },
       {
        "k": "sub",
@@ -777,21 +711,13 @@
        "s": "cast",
        "f": 3,
        "moving": false,
-       "t": 45.25881900000038
+       "t": 35.992299999999865
       },
       {
        "k": "castPeak",
        "s": "cast",
        "f": 3,
-       "t": 45.25881900000038
-      },
-      {
-       "k": "main",
-       "beh": "bolt",
-       "s": "dodge",
-       "f": 0,
-       "moving": false,
-       "t": 45.90412300000041
+       "t": 35.992299999999865
       }
      ]
     },
@@ -817,76 +743,32 @@
        4,
        5
       ],
+      "cast": [
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
       "idle": [
        0,
-       1,
-       2,
-       3
-      ],
-      "cast": [
-       0,
-       1,
-       2,
-       3
-      ],
-      "combo": [
-       0
+       1
       ]
      },
-     "anim": "run",
-     "sheet": "run",
-     "face": 1,
-     "frame": 5,
-     "pface": 1,
+     "anim": "cast",
+     "sheet": "cast",
+     "face": -1,
+     "frame": 4,
+     "pface": -1,
      "profile": "mage",
      "log": [
       {
-       "k": "sub",
-       "beh": "lightning",
-       "s": "run",
-       "f": 4,
-       "moving": true,
-       "t": 46.69799500000045
-      },
-      {
        "k": "main",
        "beh": "bolt",
-       "s": "run",
-       "f": 5,
-       "moving": true,
-       "t": 46.814795000000466
-      },
-      {
-       "k": "main",
-       "beh": "bolt",
-       "s": "run",
-       "f": 2,
-       "moving": true,
-       "t": 47.714695000000525
-      },
-      {
-       "k": "sub",
-       "beh": "lightning",
        "s": "dash",
        "f": 2,
        "moving": true,
-       "t": 48.14799500000056
-      },
-      {
-       "k": "main",
-       "beh": "bolt",
-       "s": "run",
-       "f": 5,
-       "moving": true,
-       "t": 48.61469500000059
-      },
-      {
-       "k": "main",
-       "beh": "bolt",
-       "s": "run",
-       "f": 1,
-       "moving": true,
-       "t": 49.51459500000064
+       "t": 36.792299999999905
       },
       {
        "k": "sub",
@@ -894,7 +776,61 @@
        "s": "run",
        "f": 2,
        "moving": true,
-       "t": 49.581295000000644
+       "t": 37.44219999999994
+      },
+      {
+       "k": "main",
+       "beh": "bolt",
+       "s": "run",
+       "f": 5,
+       "moving": true,
+       "t": 37.692199999999964
+      },
+      {
+       "k": "main",
+       "beh": "bolt",
+       "s": "run",
+       "f": 2,
+       "moving": true,
+       "t": 38.592200000000005
+      },
+      {
+       "k": "sub",
+       "beh": "lightning",
+       "s": "run",
+       "f": 5,
+       "moving": true,
+       "t": 38.87550000000003
+      },
+      {
+       "k": "main",
+       "beh": "bolt",
+       "s": "run",
+       "f": 4,
+       "moving": true,
+       "t": 39.492200000000075
+      },
+      {
+       "k": "sub",
+       "beh": "lightning",
+       "s": "cast",
+       "f": 3,
+       "moving": false,
+       "t": 40.308800000000126
+      },
+      {
+       "k": "castPeak",
+       "s": "cast",
+       "f": 3,
+       "t": 40.308800000000126
+      },
+      {
+       "k": "main",
+       "beh": "bolt",
+       "s": "cast",
+       "f": 3,
+       "moving": false,
+       "t": 40.392100000000134
       },
       {
        "k": "main",
@@ -902,53 +838,21 @@
        "s": "dash",
        "f": 4,
        "moving": false,
-       "t": 50.4145950000007
+       "t": 41.2921000000002
       },
       {
        "k": "sub",
        "beh": "lightning",
        "s": "cast",
        "f": 3,
-       "moving": true,
-       "t": 51.01459500000074
+       "moving": false,
+       "t": 41.75880000000022
       },
       {
        "k": "castPeak",
        "s": "cast",
        "f": 3,
-       "t": 51.01459500000074
-      },
-      {
-       "k": "main",
-       "beh": "bolt",
-       "s": "run",
-       "f": 2,
-       "moving": true,
-       "t": 51.314495000000754
-      },
-      {
-       "k": "main",
-       "beh": "bolt",
-       "s": "run",
-       "f": 2,
-       "moving": true,
-       "t": 52.21459500000084
-      },
-      {
-       "k": "sub",
-       "beh": "lightning",
-       "s": "run",
-       "f": 5,
-       "moving": true,
-       "t": 52.464595000000855
-      },
-      {
-       "k": "main",
-       "beh": "bolt",
-       "s": "run",
-       "f": 5,
-       "moving": true,
-       "t": 53.104475000000875
+       "t": 41.75880000000022
       }
      ]
     },
@@ -974,85 +878,60 @@
        2,
        3
       ],
-      "combo": [
-       0,
-       1,
-       2,
-       3,
-       4,
-       5,
-       6,
-       7
-      ],
       "cast": [
        0,
        1,
        2,
        3,
-       4
+       4,
+       5
       ]
      },
      "anim": "idle",
      "sheet": "idle",
      "face": -1,
-     "frame": 2,
-     "pface": 1,
+     "frame": 0,
+     "pface": -1,
      "profile": "mage",
      "log": [
+      {
+       "k": "main",
+       "beh": "bolt",
+       "s": "ult",
+       "f": 4,
+       "moving": false,
+       "t": 42.18706500000021
+      },
       {
        "k": "ultPeak",
        "s": "ult",
        "f": 6,
-       "t": 53.61363200000093,
-       "ultT": 0.4783649999999975
-      },
-      {
-       "k": "sub",
-       "beh": "lightning",
-       "s": "ult",
-       "f": 8,
-       "moving": false,
-       "t": 53.896932000000945
+       "t": 42.35376500000022,
+       "ultT": 0.47836499999999954
       },
       {
        "k": "main",
        "beh": "bolt",
+       "s": "ult",
+       "f": 8,
+       "moving": false,
+       "t": 43.08706500000029
+      },
+      {
+       "k": "sub",
+       "beh": "lightning",
        "s": "ult",
        "f": 9,
        "moving": false,
-       "t": 54.01353200000096
+       "t": 43.18706500000029
       },
       {
        "k": "main",
        "beh": "bolt",
        "s": "ult",
-       "f": 8,
+       "f": 11,
        "moving": false,
-       "t": 54.913532000001005
-      },
-      {
-       "k": "sub",
-       "beh": "lightning",
-       "s": "idle",
-       "f": 1,
-       "moving": false,
-       "t": 55.34683200000102
-      },
-      {
-       "k": "main",
-       "beh": "bolt",
-       "s": "combo",
-       "f": 2,
-       "moving": false,
-       "t": 55.813532000001075
-      },
-      {
-       "k": "main",
-       "beh": "bolt",
-       "s": "cast",
-       "f": 2,
-       "moving": false,
-       "t": 56.71343200000113
+       "t": 43.98706500000032
       },
       {
        "k": "sub",
@@ -1060,51 +939,28 @@
        "s": "cast",
        "f": 3,
        "moving": false,
-       "t": 56.78013200000113
+       "t": 44.636965000000366
       },
       {
        "k": "castPeak",
        "s": "cast",
        "f": 3,
-       "t": 56.78013200000113
-      },
-      {
-       "k": "ultPeak",
-       "s": "ult",
-       "f": 6,
-       "t": 57.39843800000102,
-       "ultT": 0.47830600000000123
+       "t": 44.636965000000366
       },
       {
        "k": "main",
        "beh": "bolt",
-       "s": "ult",
-       "f": 7,
+       "s": "cast",
+       "f": 5,
        "moving": false,
-       "t": 57.60509800000105
-      },
-      {
-       "k": "sub",
-       "beh": "lightning",
-       "s": "ult",
-       "f": 8,
-       "moving": false,
-       "t": 58.21507800000117
-      },
-      {
-       "k": "main",
-       "beh": "bolt",
-       "s": "ult",
-       "f": 7,
-       "moving": false,
-       "t": 58.50505800000116
+       "t": 44.88696500000039
       }
      ],
      "ultLog": {
-      "t0": 53.135267000000866,
-      "firstLand": 0.5783650000000691,
+      "t0": 41.87540000000023,
+      "firstLand": 0.578364999999998,
       "showerAtStart": false,
-      "showerAtPeak": 0.47836500000006765
+      "showerAtPeak": 0.4783649999999895
      }
     },
     "hurt": {
@@ -1114,13 +970,6 @@
        1,
        2,
        3
-      ],
-      "cast": [
-       1,
-       2,
-       3,
-       4,
-       5
       ],
       "idle": [
        0,
@@ -1132,87 +981,54 @@
        0,
        1,
        2,
-       3,
-       4,
-       5,
-       6,
-       7
+       3
+      ],
+      "cast": [
+       0,
+       1,
+       2
       ]
      },
-     "anim": "combo",
-     "sheet": "combo",
+     "anim": "cast",
+     "sheet": "cast",
      "face": -1,
-     "frame": 3,
-     "pface": 1,
+     "frame": 2,
+     "pface": -1,
      "profile": "mage",
      "log": [
       {
        "k": "main",
        "beh": "bolt",
-       "s": "hurt",
+       "s": "combo",
        "f": 2,
        "moving": false,
-       "t": 59.41501800000125
+       "t": 45.786965000000436
       },
       {
        "k": "sub",
        "beh": "lightning",
-       "s": "cast",
+       "s": "hurt",
        "f": 3,
        "moving": false,
-       "t": 59.66501800000126
-      },
-      {
-       "k": "castPeak",
-       "s": "cast",
-       "f": 3,
-       "t": 59.66501800000126
+       "t": 46.07026500000045
       },
       {
        "k": "main",
        "beh": "bolt",
-       "s": "combo",
-       "f": 2,
-       "moving": false,
-       "t": 60.31491800000132
-      },
-      {
-       "k": "sub",
-       "beh": "lightning",
-       "s": "combo",
+       "s": "hurt",
        "f": 0,
        "moving": false,
-       "t": 61.098318000001356
-      },
-      {
-       "k": "main",
-       "beh": "bolt",
-       "s": "combo",
-       "f": 2,
-       "moving": false,
-       "t": 61.21491800000136
-      },
-      {
-       "k": "main",
-       "beh": "bolt",
-       "s": "combo",
-       "f": 2,
-       "moving": false,
-       "t": 62.10289400000134
+       "t": 46.68686500000049
       }
      ]
     },
     "switch": {
      "frames": {
-      "combo": [
+      "cast": [
        0,
        1,
        2,
-       3,
-       4,
-       5,
-       6,
-       7
+       3
       ],
       "run": [
        0,
@@ -1234,13 +1050,15 @@
        2,
        3
       ],
-      "cast": [
+      "combo": [
        0,
        1,
        2,
        3,
        4,
-       5
+       5,
+       6,
+       7
       ],
       "hurt": [
        0,
@@ -1249,50 +1067,50 @@
        3
       ]
      },
-     "anim": "cast",
-     "sheet": "cast",
+     "anim": "idle",
+     "sheet": "idle",
      "face": -1,
-     "frame": 3,
+     "frame": 1,
      "pface": -1,
      "profile": "mage",
      "log": [
       {
        "k": "sub",
        "beh": "lightning",
+       "s": "cast",
+       "f": 3,
+       "moving": true,
+       "t": 47.52026500000054
+      },
+      {
+       "k": "castPeak",
+       "s": "cast",
+       "f": 3,
+       "t": 47.52026500000054
+      },
+      {
+       "k": "main",
+       "beh": "bolt",
+       "s": "cast",
+       "f": 3,
+       "moving": true,
+       "t": 47.58686500000054
+      },
+      {
+       "k": "main",
+       "beh": "bolt",
        "s": "run",
        "f": 2,
        "moving": true,
-       "t": 62.53419400000134
+       "t": 48.48686500000061
       },
       {
-       "k": "main",
-       "beh": "bolt",
+       "k": "sub",
+       "beh": "lightning",
        "s": "run",
-       "f": 0,
+       "f": 2,
        "moving": true,
-       "t": 63.0174940000014
-      },
-      {
-       "k": "main",
-       "beh": "bolt",
-       "s": "cast",
-       "f": 2,
-       "moving": false,
-       "t": 63.91749400000145
-      },
-      {
-       "k": "sub",
-       "beh": "lightning",
-       "s": "cast",
-       "f": 3,
-       "moving": false,
-       "t": 63.98419400000144
-      },
-      {
-       "k": "castPeak",
-       "s": "cast",
-       "f": 3,
-       "t": 63.98419400000144
+       "t": 48.95346500000064
       },
       {
        "k": "main",
@@ -1300,7 +1118,15 @@
        "s": "combo",
        "f": 2,
        "moving": false,
-       "t": 64.81749400000164
+       "t": 49.38676500000066
+      },
+      {
+       "k": "main",
+       "beh": "bolt",
+       "s": "cast",
+       "f": 1,
+       "moving": false,
+       "t": 50.28676500000072
       },
       {
        "k": "sub",
@@ -1308,126 +1134,45 @@
        "s": "cast",
        "f": 3,
        "moving": false,
-       "t": 65.41739400000178
+       "t": 50.38676500000072
       },
       {
        "k": "castPeak",
        "s": "cast",
        "f": 3,
-       "t": 65.41739400000178
-      },
-      {
-       "k": "main",
-       "beh": "bolt",
-       "s": "combo",
-       "f": 2,
-       "moving": false,
-       "t": 65.71739400000185
-      },
-      {
-       "k": "main",
-       "beh": "bolt",
-       "s": "combo",
-       "f": 2,
-       "moving": false,
-       "t": 66.60904400000204
-      },
-      {
-       "k": "sub",
-       "beh": "lightning",
-       "s": "cast",
-       "f": 3,
-       "moving": false,
-       "t": 66.8590440000021
-      },
-      {
-       "k": "castPeak",
-       "s": "cast",
-       "f": 3,
-       "t": 66.8590440000021
-      },
-      {
-       "k": "main",
-       "beh": "bolt",
-       "s": "combo",
-       "f": 2,
-       "moving": false,
-       "t": 67.50899400000226
-      },
-      {
-       "k": "sub",
-       "beh": "lightning",
-       "s": "cast",
-       "f": 3,
-       "moving": false,
-       "t": 68.30064400000244
-      },
-      {
-       "k": "castPeak",
-       "s": "cast",
-       "f": 3,
-       "t": 68.30064400000244
+       "t": 50.38676500000072
       }
      ],
      "samples": [
       {
        "anim": "run",
-       "x": 1509.5025411520357,
-       "y": 201.68711996837072
+       "x": 492.3358279010342,
+       "y": -508.24592243564655
       },
       {
        "anim": "dash",
-       "x": 1629.5625411520305,
-       "y": 201.68711996837072
+       "x": 612.395827901029,
+       "y": -508.24592243564655
       },
       {
        "anim": "run",
-       "x": 1655.6123091882773,
-       "y": 222.8071895574972
+       "x": 638.4596759836668,
+       "y": -487.13007686043824
       },
       {
-       "anim": "combo",
-       "x": 1655.6123091882773,
-       "y": 222.8071895574972
+       "anim": "cast",
+       "x": 638.4596759836668,
+       "y": -487.13007686043824
       },
       {
        "anim": "hurt",
-       "x": 1647.6123091882773,
-       "y": 222.8071895574972
-      },
-      {
-       "anim": "run",
-       "x": 1684.362309188276,
-       "y": 222.8071895574972
-      },
-      {
-       "anim": "dash",
-       "x": 1736.8773091882815,
-       "y": 222.8071895574972
-      },
-      {
-       "anim": "run",
-       "x": 1820.1347432063958,
-       "y": 233.36722435206028
-      },
-      {
-       "anim": "idle",
-       "x": 1820.1347432063958,
-       "y": 233.36722435206028
-      },
-      {
-       "anim": "hurt",
-       "x": 1812.1347432063958,
-       "y": 233.36722435206028
+       "x": 630.4596759836668,
+       "y": -487.13007686043824
       }
      ]
     },
     "victory": {
      "frames": {
-      "cast": [
-       3,
-       4
-      ],
       "victory": [
        0,
        1,
@@ -1443,23 +1188,10 @@
      "frame": 5,
      "pface": -1,
      "profile": "mage",
-     "log": [
-      {
-       "k": "main",
-       "beh": "bolt",
-       "s": "cast",
-       "f": 3,
-       "moving": false,
-       "t": 68.40314400000244
-      }
-     ]
+     "log": []
     },
     "death": {
      "frames": {
-      "attack": [
-       3,
-       4
-      ],
       "death": [
        0,
        1,
@@ -1475,16 +1207,7 @@
      "frame": 5,
      "pface": 1,
      "profile": "mage",
-     "log": [
-      {
-       "k": "main",
-       "beh": "bolt",
-       "s": "attack",
-       "f": 3,
-       "moving": false,
-       "t": 1.2030099999999455
-      }
-     ]
+     "log": []
     }
    },
    "errors": [],
@@ -1595,10 +1318,10 @@
     }
    ],
    "perf": {
-    "frameMs": 1.2512257277423395,
-    "avgMs": 0.9871671588861632,
-    "fps": 60.00393468424128,
-    "enemies": 113,
+    "frameMs": 1.5910875676092346,
+    "avgMs": 1.355865931853461,
+    "fps": 55.08557938225507,
+    "enemies": 112,
     "sheetMB": 4.75,
     "framesMB": 9.767227172851562,
     "frames": 76,
@@ -1612,19 +1335,19 @@
     "n_mina_dodge.webp",
     "n_mina_attack.webp",
     "n_mina_combo.webp",
-    "n_mina_cast.webp",
     "n_mina_ult.webp",
+    "n_mina_cast.webp",
     "n_mina_hurt.webp",
     "n_mina_death.webp",
     "n_mina_victory.webp",
     "n_lio_idle.webp",
     "n_lio_walk.webp",
     "n_lio_run.webp",
+    "n_lio_attack.webp",
     "n_lio_dash.webp",
     "n_lio_dodge.webp",
-    "n_lio_attack.webp",
-    "n_lio_combo.webp",
     "n_lio_cast.webp",
+    "n_lio_combo.webp",
     "n_lio_ult.webp",
     "n_lio_hurt.webp",
     "n_lio_death.webp",
@@ -1651,6 +1374,232 @@
      "anim": "idle",
      "sheet": "idle",
      "face": 1,
+     "frame": 2,
+     "pface": 1,
+     "profile": "mage",
+     "log": [
+      {
+       "k": "main",
+       "beh": "bolt",
+       "s": "attack",
+       "f": 3,
+       "moving": false,
+       "t": 1.2433
+      }
+     ]
+    },
+    "run-right": {
+     "frames": {
+      "walk": [
+       0
+      ],
+      "run": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ]
+     },
+     "anim": "run",
+     "sheet": "run",
+     "face": 1,
+     "frame": 4,
+     "pface": 1,
+     "profile": "mage",
+     "log": [
+      {
+       "k": "main",
+       "beh": "bolt",
+       "s": "run",
+       "f": 5,
+       "moving": true,
+       "t": 3.2098999999999958
+      }
+     ],
+     "flipRight": 1
+    },
+    "run-left": {
+     "frames": {
+      "run": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ]
+     },
+     "anim": "run",
+     "sheet": "run",
+     "face": -1,
+     "frame": 2,
+     "pface": -1,
+     "profile": "mage",
+     "log": [
+      {
+       "k": "main",
+       "beh": "bolt",
+       "s": "run",
+       "f": 4,
+       "moving": true,
+       "t": 4.143199999999993
+      },
+      {
+       "k": "main",
+       "beh": "bolt",
+       "s": "run",
+       "f": 3,
+       "moving": true,
+       "t": 5.043099999999997
+      }
+     ],
+     "flipLeft": -1
+    },
+    "run-up": {
+     "frames": {
+      "run": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ]
+     },
+     "anim": "run",
+     "sheet": "run",
+     "face": -1,
+     "frame": 1,
+     "pface": -1,
+     "profile": "mage",
+     "log": [
+      {
+       "k": "main",
+       "beh": "bolt",
+       "s": "run",
+       "f": 2,
+       "moving": true,
+       "t": 5.943100000000001
+      }
+     ]
+    },
+    "run-down": {
+     "frames": {
+      "run": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ]
+     },
+     "anim": "run",
+     "sheet": "run",
+     "face": -1,
+     "frame": 0,
+     "pface": -1,
+     "profile": "mage",
+     "log": [
+      {
+       "k": "main",
+       "beh": "bolt",
+       "s": "run",
+       "f": 1,
+       "moving": true,
+       "t": 6.843000000000005
+      }
+     ]
+    },
+    "run-diagonal": {
+     "frames": {
+      "run": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ]
+     },
+     "anim": "run",
+     "sheet": "run",
+     "face": -1,
+     "frame": 4,
+     "pface": -1,
+     "profile": "mage",
+     "log": [
+      {
+       "k": "main",
+       "beh": "bolt",
+       "s": "run",
+       "f": 0,
+       "moving": true,
+       "t": 7.743000000000009
+      },
+      {
+       "k": "main",
+       "beh": "bolt",
+       "s": "run",
+       "f": 5,
+       "moving": true,
+       "t": 8.643000000000008
+      }
+     ]
+    },
+    "walk": {
+     "frames": {
+      "run": [
+       4
+      ],
+      "walk": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ]
+     },
+     "anim": "walk",
+     "sheet": "walk",
+     "face": 1,
+     "frame": 3,
+     "pface": 1,
+     "profile": "mage",
+     "log": [
+      {
+       "k": "main",
+       "beh": "bolt",
+       "s": "run",
+       "f": 4,
+       "moving": true,
+       "t": 9.076300000000005
+      }
+     ]
+    },
+    "attack": {
+     "frames": {
+      "idle": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "attack": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ]
+     },
+     "anim": "attack",
+     "sheet": "attack",
+     "face": -1,
      "frame": 3,
      "pface": 1,
      "profile": "mage",
@@ -1661,11 +1610,35 @@
        "s": "attack",
        "f": 3,
        "moving": false,
-       "t": 1.2321999999998603
+       "t": 11.509500000000001
+      },
+      {
+       "k": "main",
+       "beh": "bolt",
+       "s": "attack",
+       "f": 3,
+       "moving": false,
+       "t": 12.409499999999998
+      },
+      {
+       "k": "main",
+       "beh": "bolt",
+       "s": "attack",
+       "f": 3,
+       "moving": false,
+       "t": 13.3094
+      },
+      {
+       "k": "main",
+       "beh": "bolt",
+       "s": "attack",
+       "f": 3,
+       "moving": false,
+       "t": 14.209400000000002
       }
      ]
     },
-    "run-right": {
+    "attack-moving": {
      "frames": {
       "walk": [
        0
@@ -1690,46 +1663,17 @@
        "k": "main",
        "beh": "bolt",
        "s": "run",
-       "f": 5,
-       "moving": true,
-       "t": 4.815439999999852
-      },
-      {
-       "k": "main",
-       "beh": "bolt",
-       "s": "run",
        "f": 4,
        "moving": true,
-       "t": 5.7154399999998535
-      }
-     ],
-     "flipRight": 1
-    },
-    "run-left": {
-     "frames": {
-      "run": [
-       0,
-       1,
-       2,
-       3,
-       4,
-       5
-      ]
-     },
-     "anim": "run",
-     "sheet": "run",
-     "face": -1,
-     "frame": 4,
-     "pface": -1,
-     "profile": "mage",
-     "log": [
+       "t": 15.1094
+      },
       {
        "k": "main",
        "beh": "bolt",
        "s": "run",
        "f": 3,
        "moving": true,
-       "t": 6.605415999999856
+       "t": 16.0093
       },
       {
        "k": "main",
@@ -1737,140 +1681,27 @@
        "s": "run",
        "f": 2,
        "moving": true,
-       "t": 7.505315999999861
-      }
-     ],
-     "flipLeft": -1
-    },
-    "run-up": {
-     "frames": {
-      "run": [
-       0,
-       1,
-       2,
-       3,
-       4,
-       5
-      ]
-     },
-     "anim": "run",
-     "sheet": "run",
-     "face": -1,
-     "frame": 3,
-     "pface": -1,
-     "profile": "mage",
-     "log": [
+       "t": 16.909300000000044
+      },
       {
        "k": "main",
        "beh": "bolt",
        "s": "run",
        "f": 1,
        "moving": true,
-       "t": 8.397295999999862
-      }
-     ]
-    },
-    "run-down": {
-     "frames": {
-      "run": [
-       0,
-       1,
-       2,
-       3,
-       4,
-       5
-      ]
-     },
-     "anim": "run",
-     "sheet": "run",
-     "face": -1,
-     "frame": 2,
-     "pface": -1,
-     "profile": "mage",
-     "log": [
+       "t": 17.80930000000009
+      },
       {
        "k": "main",
        "beh": "bolt",
        "s": "run",
        "f": 0,
        "moving": true,
-       "t": 9.297195999999861
+       "t": 18.709200000000134
       }
      ]
     },
-    "run-diagonal": {
-     "frames": {
-      "run": [
-       0,
-       1,
-       2,
-       3,
-       4,
-       5
-      ]
-     },
-     "anim": "run",
-     "sheet": "run",
-     "face": -1,
-     "frame": 1,
-     "pface": -1,
-     "profile": "mage",
-     "log": [
-      {
-       "k": "main",
-       "beh": "bolt",
-       "s": "run",
-       "f": 5,
-       "moving": true,
-       "t": 10.197195999999858
-      },
-      {
-       "k": "main",
-       "beh": "bolt",
-       "s": "run",
-       "f": 4,
-       "moving": true,
-       "t": 11.097195999999858
-      },
-      {
-       "k": "main",
-       "beh": "bolt",
-       "s": "run",
-       "f": 3,
-       "moving": true,
-       "t": 12.000403999999858
-      }
-     ]
-    },
-    "walk": {
-     "frames": {
-      "walk": [
-       0,
-       1,
-       2,
-       3,
-       4,
-       5
-      ]
-     },
-     "anim": "walk",
-     "sheet": "walk",
-     "face": 1,
-     "frame": 4,
-     "pface": 1,
-     "profile": "mage",
-     "log": [
-      {
-       "k": "main",
-       "beh": "bolt",
-       "s": "walk",
-       "f": 1,
-       "moving": true,
-       "t": 12.353683999999857
-      }
-     ]
-    },
-    "attack": {
+    "combo": {
      "frames": {
       "idle": [
        0,
@@ -1878,134 +1709,6 @@
        2,
        3
       ],
-      "attack": [
-       0,
-       1,
-       2,
-       3,
-       4,
-       5
-      ]
-     },
-     "anim": "idle",
-     "sheet": "idle",
-     "face": -1,
-     "frame": 1,
-     "pface": 1,
-     "profile": "mage",
-     "log": [
-      {
-       "k": "main",
-       "beh": "bolt",
-       "s": "attack",
-       "f": 3,
-       "moving": false,
-       "t": 16.286933999999874
-      },
-      {
-       "k": "main",
-       "beh": "bolt",
-       "s": "attack",
-       "f": 3,
-       "moving": false,
-       "t": 17.220233999999916
-      },
-      {
-       "k": "main",
-       "beh": "bolt",
-       "s": "attack",
-       "f": 3,
-       "moving": false,
-       "t": 18.12013399999996
-      },
-      {
-       "k": "main",
-       "beh": "bolt",
-       "s": "attack",
-       "f": 3,
-       "moving": false,
-       "t": 19.020134000000006
-      },
-      {
-       "k": "main",
-       "beh": "bolt",
-       "s": "attack",
-       "f": 3,
-       "moving": false,
-       "t": 19.900714000000058
-      }
-     ]
-    },
-    "attack-moving": {
-     "frames": {
-      "run": [
-       0,
-       1,
-       2,
-       3,
-       4,
-       5
-      ]
-     },
-     "anim": "run",
-     "sheet": "run",
-     "face": 1,
-     "frame": 0,
-     "pface": 1,
-     "profile": "mage",
-     "log": [
-      {
-       "k": "main",
-       "beh": "bolt",
-       "s": "run",
-       "f": 1,
-       "moving": true,
-       "t": 20.8186020000001
-      },
-      {
-       "k": "main",
-       "beh": "bolt",
-       "s": "run",
-       "f": 0,
-       "moving": true,
-       "t": 21.718602000000146
-      },
-      {
-       "k": "main",
-       "beh": "bolt",
-       "s": "run",
-       "f": 5,
-       "moving": true,
-       "t": 22.61860200000019
-      },
-      {
-       "k": "main",
-       "beh": "bolt",
-       "s": "run",
-       "f": 4,
-       "moving": true,
-       "t": 23.518502000000236
-      },
-      {
-       "k": "main",
-       "beh": "bolt",
-       "s": "run",
-       "f": 3,
-       "moving": true,
-       "t": 24.41850200000028
-      },
-      {
-       "k": "main",
-       "beh": "bolt",
-       "s": "run",
-       "f": 3,
-       "moving": true,
-       "t": 25.318402000000315
-      }
-     ]
-    },
-    "combo": {
-     "frames": {
       "combo": [
        0,
        1,
@@ -2015,18 +1718,12 @@
        5,
        6,
        7
-      ],
-      "idle": [
-       0,
-       1,
-       2,
-       3
       ]
      },
      "anim": "combo",
      "sheet": "combo",
      "face": -1,
-     "frame": 2,
+     "frame": 7,
      "pface": 1,
      "profile": "mage",
      "log": [
@@ -2036,7 +1733,7 @@
        "s": "combo",
        "f": 2,
        "moving": false,
-       "t": 27.10707000000042
+       "t": 19.60920000000018
       },
       {
        "k": "main",
@@ -2044,7 +1741,7 @@
        "s": "combo",
        "f": 2,
        "moving": false,
-       "t": 28.007070000000464
+       "t": 20.50910000000022
       },
       {
        "k": "main",
@@ -2052,7 +1749,7 @@
        "s": "combo",
        "f": 2,
        "moving": false,
-       "t": 28.906970000000502
+       "t": 21.40920000000027
       },
       {
        "k": "main",
@@ -2060,15 +1757,7 @@
        "s": "combo",
        "f": 2,
        "moving": false,
-       "t": 29.80957000000055
-      },
-      {
-       "k": "main",
-       "beh": "bolt",
-       "s": "combo",
-       "f": 2,
-       "moving": false,
-       "t": 30.693538000000597
+       "t": 22.30910000000031
       }
      ],
      "amount": 3
@@ -2103,7 +1792,7 @@
      "anim": "cast",
      "sheet": "cast",
      "face": -1,
-     "frame": 4,
+     "frame": 3,
      "pface": 1,
      "profile": "mage",
      "log": [
@@ -2113,13 +1802,13 @@
        "s": "cast",
        "f": 3,
        "moving": false,
-       "t": 31.003534000000613
+       "t": 22.90910000000034
       },
       {
        "k": "castPeak",
        "s": "cast",
        "f": 3,
-       "t": 31.003534000000613
+       "t": 22.90910000000034
       },
       {
        "k": "main",
@@ -2127,7 +1816,15 @@
        "s": "combo",
        "f": 2,
        "moving": false,
-       "t": 31.603434000000636
+       "t": 23.209000000000355
+      },
+      {
+       "k": "main",
+       "beh": "bolt",
+       "s": "combo",
+       "f": 2,
+       "moving": false,
+       "t": 24.1091000000004
       },
       {
        "k": "sub",
@@ -2135,21 +1832,13 @@
        "s": "cast",
        "f": 3,
        "moving": false,
-       "t": 32.43673400000066
+       "t": 24.375700000000414
       },
       {
        "k": "castPeak",
        "s": "cast",
        "f": 3,
-       "t": 32.43673400000066
-      },
-      {
-       "k": "main",
-       "beh": "bolt",
-       "s": "cast",
-       "f": 3,
-       "moving": false,
-       "t": 32.50343400000066
+       "t": 24.375700000000414
       },
       {
        "k": "main",
@@ -2157,7 +1846,7 @@
        "s": "combo",
        "f": 2,
        "moving": false,
-       "t": 33.403434000000665
+       "t": 25.009000000000444
       },
       {
        "k": "sub",
@@ -2165,13 +1854,21 @@
        "s": "cast",
        "f": 3,
        "moving": false,
-       "t": 33.903334000000676
+       "t": 25.808900000000484
       },
       {
        "k": "castPeak",
        "s": "cast",
        "f": 3,
-       "t": 33.903334000000676
+       "t": 25.808900000000484
+      },
+      {
+       "k": "main",
+       "beh": "bolt",
+       "s": "cast",
+       "f": 3,
+       "moving": false,
+       "t": 25.90900000000049
       },
       {
        "k": "main",
@@ -2179,31 +1876,7 @@
        "s": "combo",
        "f": 2,
        "moving": false,
-       "t": 34.30333400000068
-      },
-      {
-       "k": "main",
-       "beh": "bolt",
-       "s": "combo",
-       "f": 2,
-       "moving": false,
-       "t": 35.203334000000694
-      },
-      {
-       "k": "sub",
-       "beh": "lightning",
-       "s": "combo",
-       "f": 4,
-       "moving": false,
-       "t": 35.3366340000007
-      },
-      {
-       "k": "main",
-       "beh": "bolt",
-       "s": "combo",
-       "f": 2,
-       "moving": false,
-       "t": 36.1033340000007
+       "t": 26.80890000000053
       },
       {
        "k": "sub",
@@ -2211,21 +1884,13 @@
        "s": "cast",
        "f": 3,
        "moving": false,
-       "t": 36.76993400000068
+       "t": 27.24220000000055
       },
       {
        "k": "castPeak",
        "s": "cast",
        "f": 3,
-       "t": 36.76993400000068
-      },
-      {
-       "k": "main",
-       "beh": "bolt",
-       "s": "cast",
-       "f": 5,
-       "moving": false,
-       "t": 37.00323400000069
+       "t": 27.24220000000055
       },
       {
        "k": "main",
@@ -2233,21 +1898,7 @@
        "s": "combo",
        "f": 2,
        "moving": false,
-       "t": 37.903234000000694
-      },
-      {
-       "k": "sub",
-       "beh": "lightning",
-       "s": "cast",
-       "f": 3,
-       "moving": false,
-       "t": 38.2032340000007
-      },
-      {
-       "k": "castPeak",
-       "s": "cast",
-       "f": 3,
-       "t": 38.2032340000007
+       "t": 27.708900000000575
       },
       {
        "k": "main",
@@ -2255,29 +1906,15 @@
        "s": "combo",
        "f": 2,
        "moving": false,
-       "t": 38.80323400000071
+       "t": 28.608800000000617
       },
       {
        "k": "sub",
        "beh": "lightning",
-       "s": "cast",
+       "s": "combo",
        "f": 3,
        "moving": false,
-       "t": 39.636534000000715
-      },
-      {
-       "k": "castPeak",
-       "s": "cast",
-       "f": 3,
-       "t": 39.636534000000715
-      },
-      {
-       "k": "main",
-       "beh": "bolt",
-       "s": "cast",
-       "f": 3,
-       "moving": false,
-       "t": 39.70313400000072
+       "t": 28.67560000000062
       },
       {
        "k": "main",
@@ -2285,7 +1922,7 @@
        "s": "combo",
        "f": 2,
        "moving": false,
-       "t": 40.61849400000073
+       "t": 29.508800000000658
       },
       {
        "k": "sub",
@@ -2293,13 +1930,43 @@
        "s": "cast",
        "f": 3,
        "moving": false,
-       "t": 41.09447400000074
+       "t": 30.14220000000069
       },
       {
        "k": "castPeak",
        "s": "cast",
        "f": 3,
-       "t": 41.09447400000074
+       "t": 30.14220000000069
+      },
+      {
+       "k": "main",
+       "beh": "bolt",
+       "s": "combo",
+       "f": 2,
+       "moving": false,
+       "t": 30.408800000000703
+      },
+      {
+       "k": "main",
+       "beh": "bolt",
+       "s": "combo",
+       "f": 2,
+       "moving": false,
+       "t": 31.308700000000744
+      },
+      {
+       "k": "sub",
+       "beh": "lightning",
+       "s": "cast",
+       "f": 3,
+       "moving": false,
+       "t": 31.57540000000076
+      },
+      {
+       "k": "castPeak",
+       "s": "cast",
+       "f": 3,
+       "t": 31.57540000000076
       }
      ]
     },
@@ -2328,42 +1995,22 @@
        3,
        4,
        5
-      ],
-      "cast": [
-       0,
-       1
       ]
      },
-     "anim": "cast",
-     "sheet": "cast",
+     "anim": "combo",
+     "sheet": "combo",
      "face": -1,
-     "frame": 1,
+     "frame": 6,
      "pface": 1,
      "profile": "mage",
      "log": [
       {
        "k": "main",
        "beh": "bolt",
-       "s": "dodge",
-       "f": 0,
-       "moving": false,
-       "t": 42.409774000000745
-      },
-      {
-       "k": "sub",
-       "beh": "lightning",
-       "s": "dodge",
-       "f": 3,
-       "moving": false,
-       "t": 42.54307400000075
-      },
-      {
-       "k": "main",
-       "beh": "bolt",
        "s": "combo",
        "f": 2,
        "moving": false,
-       "t": 43.30967400000074
+       "t": 32.20870000000077
       },
       {
        "k": "sub",
@@ -2371,31 +2018,15 @@
        "s": "dodge",
        "f": 4,
        "moving": false,
-       "t": 43.97637400000074
-      },
-      {
-       "k": "main",
-       "beh": "bolt",
-       "s": "combo",
-       "f": 2,
-       "moving": false,
-       "t": 44.209674000000746
+       "t": 33.00870000000077
       },
       {
        "k": "main",
        "beh": "bolt",
        "s": "dodge",
-       "f": 2,
+       "f": 5,
        "moving": false,
-       "t": 45.10957400000076
-      },
-      {
-       "k": "sub",
-       "beh": "lightning",
-       "s": "idle",
-       "f": 1,
-       "moving": false,
-       "t": 45.40957400000077
+       "t": 33.10870000000077
       },
       {
        "k": "main",
@@ -2403,17 +2034,46 @@
        "s": "combo",
        "f": 2,
        "moving": false,
-       "t": 46.00957400000077
+       "t": 34.00860000000079
+      },
+      {
+       "k": "sub",
+       "beh": "lightning",
+       "s": "dodge",
+       "f": 5,
+       "moving": false,
+       "t": 34.44190000000079
+      },
+      {
+       "k": "main",
+       "beh": "bolt",
+       "s": "combo",
+       "f": 2,
+       "moving": false,
+       "t": 34.908600000000796
+      },
+      {
+       "k": "main",
+       "beh": "bolt",
+       "s": "combo",
+       "f": 2,
+       "moving": false,
+       "t": 35.808600000000794
+      },
+      {
+       "k": "sub",
+       "beh": "lightning",
+       "s": "combo",
+       "f": 3,
+       "moving": false,
+       "t": 35.875200000000795
       }
      ]
     },
     "dash": {
      "frames": {
-      "cast": [
-       0,
-       1,
-       2,
-       3
+      "walk": [
+       0
       ],
       "run": [
        0,
@@ -2431,64 +2091,64 @@
        4,
        5
       ],
-      "idle": [
-       0,
-       1,
-       2
-      ],
-      "combo": [
-       0,
+      "cast": [
        1,
        2,
        3,
        4,
        5
+      ],
+      "idle": [
+       1,
+       2
       ]
      },
-     "anim": "run",
-     "sheet": "run",
-     "face": 1,
-     "frame": 2,
-     "pface": 1,
+     "anim": "cast",
+     "sheet": "cast",
+     "face": -1,
+     "frame": 3,
+     "pface": -1,
      "profile": "mage",
      "log": [
       {
-       "k": "sub",
-       "beh": "lightning",
-       "s": "cast",
-       "f": 3,
-       "moving": true,
-       "t": 46.86145400000076
-      },
-      {
-       "k": "castPeak",
-       "s": "cast",
-       "f": 3,
-       "t": 46.86145400000076
-      },
-      {
        "k": "main",
        "beh": "bolt",
-       "s": "cast",
+       "s": "dash",
        "f": 3,
        "moving": true,
-       "t": 46.894854000000755
-      },
-      {
-       "k": "main",
-       "beh": "bolt",
-       "s": "run",
-       "f": 2,
-       "moving": true,
-       "t": 47.79475400000077
+       "t": 36.708500000000804
       },
       {
        "k": "sub",
        "beh": "lightning",
        "s": "run",
-       "f": 2,
+       "f": 1,
        "moving": true,
-       "t": 48.29475400000077
+       "t": 37.34190000000081
+      },
+      {
+       "k": "main",
+       "beh": "bolt",
+       "s": "run",
+       "f": 5,
+       "moving": true,
+       "t": 37.60850000000082
+      },
+      {
+       "k": "main",
+       "beh": "bolt",
+       "s": "run",
+       "f": 1,
+       "moving": true,
+       "t": 38.508400000000826
+      },
+      {
+       "k": "sub",
+       "beh": "lightning",
+       "s": "dash",
+       "f": 0,
+       "moving": true,
+       "t": 38.775100000000826
       },
       {
        "k": "main",
@@ -2496,31 +2156,7 @@
        "s": "run",
        "f": 4,
        "moving": true,
-       "t": 48.69485400000077
-      },
-      {
-       "k": "main",
-       "beh": "bolt",
-       "s": "dash",
-       "f": 3,
-       "moving": true,
-       "t": 49.59465400000079
-      },
-      {
-       "k": "sub",
-       "beh": "lightning",
-       "s": "run",
-       "f": 2,
-       "moving": true,
-       "t": 49.728154000000785
-      },
-      {
-       "k": "main",
-       "beh": "bolt",
-       "s": "dash",
-       "f": 1,
-       "moving": false,
-       "t": 50.49465400000079
+       "t": 39.40840000000083
       },
       {
        "k": "sub",
@@ -2528,45 +2164,43 @@
        "s": "cast",
        "f": 3,
        "moving": false,
-       "t": 51.1613540000008
+       "t": 40.20840000000082
       },
       {
        "k": "castPeak",
        "s": "cast",
        "f": 3,
-       "t": 51.1613540000008
+       "t": 40.20840000000082
       },
       {
        "k": "main",
        "beh": "bolt",
-       "s": "run",
-       "f": 1,
-       "moving": true,
-       "t": 51.394654000000806
-      },
-      {
-       "k": "main",
-       "beh": "bolt",
-       "s": "combo",
-       "f": 2,
+       "s": "cast",
+       "f": 3,
        "moving": false,
-       "t": 52.29455400000083
+       "t": 40.30840000000082
+      },
+      {
+       "k": "main",
+       "beh": "bolt",
+       "s": "dash",
+       "f": 4,
+       "moving": false,
+       "t": 41.20830000000083
       },
       {
        "k": "sub",
        "beh": "lightning",
-       "s": "run",
-       "f": 1,
-       "moving": true,
-       "t": 52.59465400000082
+       "s": "cast",
+       "f": 3,
+       "moving": false,
+       "t": 41.641600000000835
       },
       {
-       "k": "main",
-       "beh": "bolt",
-       "s": "run",
-       "f": 0,
-       "moving": true,
-       "t": 53.20263000000083
+       "k": "castPeak",
+       "s": "cast",
+       "f": 3,
+       "t": 41.641600000000835
       }
      ]
     },
@@ -2588,117 +2222,43 @@
       ],
       "idle": [
        0,
-       1,
        2,
        3
       ],
-      "combo": [
+      "cast": [
        0,
        1,
        2,
        3,
        4,
-       5,
-       6,
-       7
+       5
       ],
-      "cast": [
-       0,
-       1
+      "combo": [
+       2,
+       3
       ]
      },
-     "anim": "cast",
-     "sheet": "cast",
+     "anim": "combo",
+     "sheet": "combo",
      "face": -1,
-     "frame": 1,
-     "pface": 1,
+     "frame": 3,
+     "pface": -1,
      "profile": "mage",
      "log": [
       {
-       "k": "ultPeak",
-       "s": "ult",
-       "f": 6,
-       "t": 53.889683000000794,
-       "ultT": 0.4782649999999914
-      },
-      {
-       "k": "sub",
-       "beh": "lightning",
-       "s": "ult",
-       "f": 7,
-       "moving": false,
-       "t": 54.056283000000796
-      },
-      {
        "k": "main",
        "beh": "bolt",
        "s": "ult",
-       "f": 7,
+       "f": 5,
        "moving": false,
-       "t": 54.08968300000079
-      },
-      {
-       "k": "main",
-       "beh": "bolt",
-       "s": "ult",
-       "f": 7,
-       "moving": false,
-       "t": 54.9896830000008
-      },
-      {
-       "k": "sub",
-       "beh": "lightning",
-       "s": "ult",
-       "f": 11,
-       "moving": false,
-       "t": 55.4896830000008
-      },
-      {
-       "k": "main",
-       "beh": "bolt",
-       "s": "combo",
-       "f": 2,
-       "moving": false,
-       "t": 55.88958300000082
-      },
-      {
-       "k": "main",
-       "beh": "bolt",
-       "s": "combo",
-       "f": 2,
-       "moving": false,
-       "t": 56.78958300000083
-      },
-      {
-       "k": "sub",
-       "beh": "lightning",
-       "s": "combo",
-       "f": 4,
-       "moving": false,
-       "t": 56.92288300000084
-      },
-      {
-       "k": "main",
-       "beh": "bolt",
-       "s": "ult",
-       "f": 4,
-       "moving": false,
-       "t": 57.70124900000081
+       "t": 42.108345000000774
       },
       {
        "k": "ultPeak",
        "s": "ult",
        "f": 6,
-       "t": 57.8012290000008,
-       "ultT": 0.4783059999999985
-      },
-      {
-       "k": "sub",
-       "beh": "lightning",
-       "s": "ult",
-       "f": 6,
-       "moving": false,
-       "t": 58.36786900000079
+       "t": 42.208345000000776,
+       "ultT": 0.5000449999999961
       },
       {
        "k": "main",
@@ -2706,7 +2266,15 @@
        "s": "ult",
        "f": 8,
        "moving": false,
-       "t": 58.60120900000077
+       "t": 43.008245000000784
+      },
+      {
+       "k": "sub",
+       "beh": "lightning",
+       "s": "ult",
+       "f": 9,
+       "moving": false,
+       "t": 43.07494500000079
       },
       {
        "k": "main",
@@ -2714,24 +2282,40 @@
        "s": "ult",
        "f": 11,
        "moving": false,
-       "t": 59.50114900000076
+       "t": 43.908145000000786
+      },
+      {
+       "k": "sub",
+       "beh": "lightning",
+       "s": "cast",
+       "f": 3,
+       "moving": false,
+       "t": 44.5414450000008
+      },
+      {
+       "k": "castPeak",
+       "s": "cast",
+       "f": 3,
+       "t": 44.5414450000008
+      },
+      {
+       "k": "main",
+       "beh": "bolt",
+       "s": "combo",
+       "f": 2,
+       "moving": false,
+       "t": 44.8081450000008
       }
      ],
      "ultLog": {
-      "t0": 53.411418000000836,
-      "firstLand": 0.7115649999999576,
+      "t0": 41.70830000000084,
+      "firstLand": 0.7332449999999469,
       "showerAtStart": false,
-      "showerAtPeak": 0.47826499999995775
+      "showerAtPeak": 0.5000449999999361
      }
     },
     "hurt": {
      "frames": {
-      "cast": [
-       0,
-       1,
-       2,
-       3
-      ],
       "hurt": [
        0,
        1,
@@ -2747,62 +2331,44 @@
       "combo": [
        0,
        1,
-       2,
-       3
+       2
+      ],
+      "cast": [
+       0,
+       1,
+       2
       ]
      },
      "anim": "cast",
      "sheet": "cast",
      "face": -1,
      "frame": 2,
-     "pface": 1,
+     "pface": -1,
      "profile": "mage",
      "log": [
-      {
-       "k": "sub",
-       "beh": "lightning",
-       "s": "hurt",
-       "f": 1,
-       "moving": false,
-       "t": 59.811189000000745
-      },
       {
        "k": "main",
        "beh": "bolt",
        "s": "combo",
        "f": 2,
        "moving": false,
-       "t": 60.411089000000736
+       "t": 45.7081450000008
       },
       {
        "k": "sub",
        "beh": "lightning",
-       "s": "cast",
+       "s": "idle",
        "f": 3,
        "moving": false,
-       "t": 61.24448900000077
-      },
-      {
-       "k": "castPeak",
-       "s": "cast",
-       "f": 3,
-       "t": 61.24448900000077
+       "t": 45.9747450000008
       },
       {
        "k": "main",
        "beh": "bolt",
        "s": "hurt",
-       "f": 0,
+       "f": 1,
        "moving": false,
-       "t": 61.31108900000075
-      },
-      {
-       "k": "main",
-       "beh": "bolt",
-       "s": "hurt",
-       "f": 0,
-       "moving": false,
-       "t": 62.21307700000075
+       "t": 46.608045000000814
       }
      ]
     },
@@ -2812,9 +2378,7 @@
        0,
        1,
        2,
-       3,
-       4,
-       5
+       3
       ],
       "run": [
        0,
@@ -2851,15 +2415,12 @@
        1,
        2,
        3
-      ],
-      "walk": [
-       0
       ]
      },
-     "anim": "combo",
-     "sheet": "combo",
+     "anim": "idle",
+     "sheet": "idle",
      "face": -1,
-     "frame": 6,
+     "frame": 1,
      "pface": -1,
      "profile": "mage",
      "log": [
@@ -2869,37 +2430,37 @@
        "s": "cast",
        "f": 3,
        "moving": true,
-       "t": 62.69306900000073
+       "t": 47.40804500000082
       },
       {
        "k": "castPeak",
        "s": "cast",
        "f": 3,
-       "t": 62.69306900000073
+       "t": 47.40804500000082
       },
       {
        "k": "main",
        "beh": "bolt",
-       "s": "run",
+       "s": "cast",
        "f": 3,
        "moving": true,
-       "t": 63.09306900000074
+       "t": 47.50804500000082
       },
       {
        "k": "main",
        "beh": "bolt",
        "s": "run",
-       "f": 0,
+       "f": 2,
        "moving": true,
-       "t": 63.99306900000075
+       "t": 48.408045000000826
       },
       {
        "k": "sub",
        "beh": "lightning",
-       "s": "idle",
-       "f": 2,
-       "moving": false,
-       "t": 64.12636900000075
+       "s": "run",
+       "f": 1,
+       "moving": true,
+       "t": 48.84134500000082
       },
       {
        "k": "main",
@@ -2907,7 +2468,15 @@
        "s": "combo",
        "f": 2,
        "moving": false,
-       "t": 64.89296900000062
+       "t": 49.307945000000835
+      },
+      {
+       "k": "main",
+       "beh": "bolt",
+       "s": "cast",
+       "f": 2,
+       "moving": false,
+       "t": 50.20794500000084
       },
       {
        "k": "sub",
@@ -2915,121 +2484,39 @@
        "s": "hurt",
        "f": 0,
        "moving": false,
-       "t": 65.55966900000047
-      },
-      {
-       "k": "main",
-       "beh": "bolt",
-       "s": "combo",
-       "f": 2,
-       "moving": false,
-       "t": 65.79296900000044
-      },
-      {
-       "k": "main",
-       "beh": "bolt",
-       "s": "run",
-       "f": 4,
-       "moving": true,
-       "t": 66.69291900000024
-      },
-      {
-       "k": "sub",
-       "beh": "lightning",
-       "s": "cast",
-       "f": 3,
-       "moving": false,
-       "t": 67.02621900000018
-      },
-      {
-       "k": "castPeak",
-       "s": "cast",
-       "f": 3,
-       "t": 67.02621900000018
-      },
-      {
-       "k": "main",
-       "beh": "bolt",
-       "s": "combo",
-       "f": 2,
-       "moving": false,
-       "t": 67.59286900000006
-      },
-      {
-       "k": "sub",
-       "beh": "lightning",
-       "s": "combo",
-       "f": 1,
-       "moving": false,
-       "t": 68.4595189999999
-      },
-      {
-       "k": "main",
-       "beh": "bolt",
-       "s": "combo",
-       "f": 2,
-       "moving": false,
-       "t": 68.49281899999988
+       "t": 50.27464500000084
       }
      ],
      "samples": [
       {
        "anim": "run",
-       "x": 1619.7004765742897,
-       "y": 206.68268538995275
+       "x": 496.43457401387934,
+       "y": -554.8329666203763
       },
       {
        "anim": "dash",
-       "x": 1709.6104765743107,
-       "y": 206.68268538995275
+       "x": 616.4945740138807,
+       "y": -554.8329666203763
       },
       {
        "anim": "run",
-       "x": 1773.4002446105349,
-       "y": 227.80275497907905
+       "x": 655.0294420501243,
+       "y": -533.7128970312501
       },
       {
        "anim": "cast",
-       "x": 1773.4002446105349,
-       "y": 227.80275497907905
+       "x": 655.0294420501243,
+       "y": -533.7128970312501
       },
       {
        "anim": "hurt",
-       "x": 1765.4002446105349,
-       "y": 227.80275497907905
-      },
-      {
-       "anim": "run",
-       "x": 1799.7026946105364,
-       "y": 227.80275497907905
-      },
-      {
-       "anim": "dash",
-       "x": 1859.6876946105313,
-       "y": 227.80275497907905
-      },
-      {
-       "anim": "run",
-       "x": 1951.9432509042597,
-       "y": 239.06608809096062
-      },
-      {
-       "anim": "combo",
-       "x": 1951.9432509042597,
-       "y": 239.06608809096062
-      },
-      {
-       "anim": "hurt",
-       "x": 1943.9432509042597,
-       "y": 239.06608809096062
+       "x": 647.0294420501243,
+       "y": -533.7128970312501
       }
      ]
     },
     "victory": {
      "frames": {
-      "combo": [
-       7
-      ],
       "idle": [
        2
       ],
@@ -3052,10 +2539,6 @@
     },
     "death": {
      "frames": {
-      "attack": [
-       3,
-       4
-      ],
       "death": [
        0,
        1,
@@ -3071,16 +2554,7 @@
      "frame": 5,
      "pface": 1,
      "profile": "mage",
-     "log": [
-      {
-       "k": "main",
-       "beh": "bolt",
-       "s": "attack",
-       "f": 3,
-       "moving": false,
-       "t": 1.2315000000001457
-      }
-     ]
+     "log": []
     }
    },
    "errors": [],
@@ -3191,9 +2665,9 @@
     }
    ],
    "perf": {
-    "frameMs": 2.4923734040814556,
-    "avgMs": 1.6034691787735065,
-    "fps": 30,
+    "frameMs": 2.254896009997827,
+    "avgMs": 1.6296130554145474,
+    "fps": 30.00387146728619,
     "enemies": 113,
     "sheetMB": 4.75,
     "framesMB": 9.767227172851562,
@@ -3204,24 +2678,24 @@
     "n_mina_idle.webp",
     "n_mina_walk.webp",
     "n_mina_run.webp",
+    "n_mina_dodge.webp",
     "n_mina_attack.webp",
     "n_mina_dash.webp",
-    "n_mina_dodge.webp",
     "n_mina_combo.webp",
+    "n_mina_ult.webp",
     "n_mina_cast.webp",
     "n_mina_hurt.webp",
-    "n_mina_ult.webp",
     "n_mina_death.webp",
     "n_mina_victory.webp",
-    "n_lio_idle.webp",
     "n_lio_walk.webp",
     "n_lio_run.webp",
+    "n_lio_idle.webp",
     "n_lio_dash.webp",
     "n_lio_dodge.webp",
     "n_lio_attack.webp",
     "n_lio_combo.webp",
-    "n_lio_cast.webp",
     "n_lio_ult.webp",
+    "n_lio_cast.webp",
     "n_lio_hurt.webp",
     "n_lio_death.webp",
     "n_lio_victory.webp"
