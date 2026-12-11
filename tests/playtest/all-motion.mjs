@@ -2,7 +2,7 @@
 // 完成済みキャラ全員（リオ・ミナ以外の 21 人）の戦闘モーションのプレイテスト（iPhone 13 の画面サイズ・Chromium）
 //   node tests/playtest/all-motion.mjs                    … 60fps で 21 人の全動作を確認し、結果を JSON で出力
 //   node tests/playtest/all-motion.mjs --fps 30           … 30fps で同じ確認
-//   node tests/playtest/all-motion.mjs --only n_kuro,r_fei … 指定したキャラだけ
+//   node tests/playtest/all-motion.mjs --only n_kuro,r_fei … 指定したキャラだけ（前回の結果の該当キャラを差し替える）
 //   node tests/playtest/all-motion.mjs --shots            … 動作ごとに主人公のまわりを撮る（→ tools/make-motion-sheet.py）
 //
 // 確認すること（キャラごと）：
@@ -191,8 +191,8 @@ async function runChar(page, id) {
     const n = await shotWhen(page, path.join(dir, '05-attack.png'), (q) => q.anim === 'attack' && hitFrames(profile, 'attack', R.sheets.attack).includes(q.frame));
     return { drawnAtk: n ? n.drawn : (await now(page)).drawn };
   });
-  // 連続攻撃：主武器を強化（Lv5 以上。斬撃・弾が増える／常駐型・小精霊は強化で連続攻撃）
-  await st(page, () => { const b = window.__battle.b, w = b.weapons[0]; for (let i = 0; i < 6; i++) b.addWeapon(w.beh, true); });
+  // 連続攻撃：主武器を最大 Lv8 に（斬撃・弾が増える。雷鳴衝は Lv8 の二重衝撃波で。常駐型・小精霊は Lv5 以上で連続攻撃）
+  await st(page, () => { const b = window.__battle.b, w = b.weapons[0]; for (let i = 0; i < 7; i++) b.addWeapon(w.beh, true); });
   await wait(300);
   await scene('combo', async () => {
     await wait(3600);
@@ -264,8 +264,10 @@ async function runChar(page, id) {
     if (miss.length) R.missing[sheet] = miss;
   }
   const sc = R.scenes;
-  R.checks.runRight = sc['run-right'].anim === 'run' && sc['run-right'].drawn === 1;
-  R.checks.runLeft = sc['run-left'].anim === 'run' && sc['run-left'].drawn === -1;
+  // 走りながら撃つ（近接は足を止めずに振る）こともあるので、走りのコマが出ていて、そのときの画面上の向きが進む向きか
+  const moveAnim = (q) => ['run', 'attack', 'combo'].includes(q.anim) && q.frames.run && q.frames.run.length === R.sheets.run;
+  R.checks.runRight = moveAnim(sc['run-right']) && sc['run-right'].drawn === 1;
+  R.checks.runLeft = moveAnim(sc['run-left']) && sc['run-left'].drawn === -1;
   R.checks.walk = sc.walk.anim === 'walk' && sc.walk.drawn === 1;
   if (SHOTS) R.checks.attackFacesEnemy = sc.attack.drawnAtk === -1;
   // 立ち止まって撃った（斬った・発動した）更新のうち、攻撃のコマが出ていた割合
@@ -301,7 +303,7 @@ if (!ONLY) {
   const pend = [];
   for (const id of PENDING_MOTION_IDS) {
     await startBattle(page, FPS, id);
-    pend.push(await st(page, (id) => ({ selected: id, deployed: window.__battle.b.charDef.id, formal: window.__battle.renderer.formalNow, selectedKept: window.__app.state.selectedChar })));
+    pend.push(await st(page, (id) => ({ selected: id, deployed: window.__battle.b.charDef.id, formal: window.__battle.renderer.formalNow, selectedKept: window.__app.state.selectedChar }), id));
   }
   const req = await st(page, () => performance.getEntriesByType('resource').filter((e) => /battle\/animations\//.test(e.name)).map((e) => e.name.split('/').pop()));
   report.pending = { runs: pend, loadedPendingSheets: req.filter((r) => PENDING_MOTION_IDS.some((p) => r.startsWith(p + '_'))) };
@@ -313,7 +315,14 @@ await browser.close();
 srv.close();
 
 fs.mkdirSync(OUT, { recursive: true });
-const file = path.join(OUT, `result-${FPS}${ONLY ? '-partial' : ''}.json`);
+const file = path.join(OUT, `result-${FPS}.json`);
+if (ONLY && fs.existsSync(file)) {
+  // 指定したキャラだけやり直したとき：前回の結果の該当キャラを差し替える
+  const prev = JSON.parse(fs.readFileSync(file, 'utf8'));
+  for (const R of report.chars) { const i = prev.chars.findIndex((c) => c.id === R.id); if (i >= 0) prev.chars[i] = R; else prev.chars.push(R); }
+  prev.errors = prev.errors.concat(report.errors);
+  report.chars = prev.chars; report.pending = prev.pending; report.errors = prev.errors;
+}
 fs.writeFileSync(file, JSON.stringify(report, null, 1));
 const allShown = report.chars.reduce((a, R) => a + Object.values(R.shown).reduce((s, v) => s + Number(v.split('/')[0]), 0), 0);
 const allN = report.chars.reduce((a, R) => a + Object.values(R.sheets).reduce((s, v) => s + v, 0), 0);

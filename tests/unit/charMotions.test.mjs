@@ -256,3 +256,34 @@ test('移動中は攻撃の動作を出さず走りのまま（射撃・常駐�
     assert.ok(seq.filter((s) => s.startsWith('run:')).length > 100, id);
   }
 });
+
+test('近接の連続攻撃は攻撃が 2 本以上のとき：雷鳴衝（ボルグ）は Lv7 まで通常攻撃、Lv8 の二重衝撃波・進化で連続攻撃', () => {
+  const resolve = resolverFor('r_bolg');
+  const seen = (amount, evolved) => {
+    const A = new HeroAnimator(); A.setProfile('melee');
+    const b = fakeBattle('quake', 3.0);
+    b.weapons[0].p.amount = amount; b.weapons[0].evolved = evolved; b.weapons[0].cdT = 0.3;
+    const { seq } = play(A, b, 2.0, 1 / 60, resolve, fireStep);
+    return { attack: framesOf(seq, 'attack').length > 0, combo: framesOf(seq, 'combo').length > 0 };
+  };
+  assert.deepEqual(seen(1, false), { attack: true, combo: false });
+  assert.deepEqual(seen(2, false), { attack: false, combo: true });
+  assert.deepEqual(seen(1, true), { attack: false, combo: true });
+});
+
+test('通常攻撃か連続攻撃かは武器そのものの攻撃数で決める（パッシブ・装備の弾数は数えない）：シルフ（弾数 +2）も弓 Lv1 は通常攻撃', () => {
+  const resolve = resolverFor('ssr_sylph');
+  const seen = (amount, bonus) => {
+    const A = new HeroAnimator(); A.setProfile('ranged');
+    const b = fakeBattle('arrow', 1.35);
+    b.weapons[0].p.amount = amount; b.st.amount = bonus;
+    const { seq, fires } = play(A, b, 3.0, 1 / 60, resolve, fireStep);
+    return { attack: framesOf(seq, 'attack').length > 0, combo: framesOf(seq, 'combo').length > 0, fires };
+  };
+  const lv1 = seen(1, 2);
+  assert.equal(lv1.attack, true); assert.equal(lv1.combo, false);
+  for (const s of lv1.fires) assert.equal(s, 'attack:3');
+  const lv5 = seen(3, 2);
+  assert.equal(lv5.attack, false); assert.equal(lv5.combo, true);
+  for (const s of lv5.fires) assert.equal(s, 'combo:2');
+});

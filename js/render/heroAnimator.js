@@ -71,6 +71,13 @@ const SHOTS = new Set(['bolt', 'arrow', 'dagger', 'frost', 'skull', 'lightning',
 const PULSE = new Set(['aura', 'firetrail']);
 /** 常駐型の武器で攻撃の動作を出す最短の間隔（秒）。発動のたびに出すと動きっぱなしになるため */
 const PULSE_GAP = 1.6;
+/** 撃ち出す武器が何発も出すときの間隔（秒。js/battle/weapons.js の schedule と同じ値）。連続攻撃の突き出しのコマを 1 発ずつに合わせる */
+const SHOT_GAP = { bolt: 0.07, arrow: 0.06, dagger: 0.035, frost: 0.05, skull: 0.1, lightning: 0.05 };
+/**
+ * 汎用の再生設定で、通常攻撃と連続攻撃を選ぶための「武器そのものの攻撃数」（武器のレベルで増えた分。進化は連続攻撃）。
+ * パッシブ・装備で増えた弾数は数えない（シルフは最初から 3 本射るが、武器が育つまでは通常攻撃の動作）
+ */
+function ownCount(w) { return w.evolved ? 99 : Math.max(1, (w.p && w.p.amount) || 1); }
 /**
  * キャラ → 再生設定の名前。リオ＝sword、ミナ＝mage。ほかのキャラは初期武器の種類から melee / ranged / support。
  * どれにも当てはまらないときは従来どおり（魔術師＝mage、それ以外＝sword）。
@@ -325,7 +332,7 @@ export class HeroAnimator {
   melee(b, w, fired, a, moving, resolve) {
     const p = b.player;
     if (b.phase !== 'play' || p.dead) return a;
-    const name = slashCount(b, w) >= 2 ? 'combo' : 'attack';
+    const name = (this.generic ? ownCount(w) : slashCount(b, w)) >= 2 ? 'combo' : 'attack';
     const r = resolve(name);
     if (!r) return a;
     const spec = this.spec[r.name] || {};
@@ -396,7 +403,7 @@ export class HeroAnimator {
     if (b.phase !== 'play' || p.dead) return a;
     if (a && a.name === 'cast') return a;
     const mine = !!(a && a.cycle === w && (a.name === 'attack' || a.name === 'combo'));
-    const name = w.evolved || shotCount(b, w) >= 3 ? 'combo' : 'attack';
+    const name = w.evolved || (this.generic ? ownCount(w) : shotCount(b, w)) >= 3 ? 'combo' : 'attack';
     const r = resolve(name);
     if (!r) return a;
     const spec = this.spec[r.name] || {};
@@ -410,7 +417,7 @@ export class HeroAnimator {
     times = times.map((v) => v * scale);
     // 何発も出るとき：魔弾は 0.07 秒おき（進化後はクールダウンごと）に 1 発ずつ → 突き出すコマをそれぞれの発射に合わせる
     if (hits.length > 1) {
-      const gap = w.evolved ? cd : 0.07;
+      const gap = this.generic ? (SHOT_GAP[w.beh] || 0.07) : w.evolved ? cd : 0.07;
       for (let k = 0; k + 1 < hits.length; k++) {
         const per = Math.max(0.035, gap / (hits[k + 1] - hits[k]));
         for (let i = hits[k]; i < hits[k + 1]; i++) times[i] = per;
