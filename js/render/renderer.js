@@ -593,7 +593,9 @@ export class BattleRenderer {
           const alpha = pos === 'under' ? 0.9 : size > 260 ? 0.55 : size > 160 ? 0.72 : 0.9;
           // 正式アニメーションのキャラは、本人の周りの演出（self）を足元側に描き、コマに描かれた斬撃・魔力が隠れないようにする
           const under = pos === 'under' || (formal && pos === 'self');
-          const args = [name, 0, pos === 'above' ? -70 - size * 0.25 : pos === 'under' ? 0 : -24, size, life, 0, { follow: true, under, grow: 0.15, spin: spin || 0, alpha: formal && pos === 'self' ? alpha * 0.85 : alpha }];
+          // 魔術師は掲げた杖の上から降るように、頭上の演出を少し高く（杖・帽子に重ならないように）
+          const ay = pos === 'above' ? -70 - size * 0.25 - (wait ? 36 : 0) : pos === 'under' ? 0 : -24;
+          const args = [name, 0, ay, size, life, 0, { follow: true, under, grow: 0.15, spin: spin || 0, alpha: formal && pos === 'self' ? alpha * 0.85 : alpha }];
           if (wait) this.pendingUltFx.push(args); else this.addFxImg(...args);
         }
         break;
@@ -710,7 +712,8 @@ export class BattleRenderer {
       const hs = animHotspot('banim', def.id + '_' + A.sheet, A.frame);
       if (hs) { const wpp = HERO_VIS_H / info.bh; tip = { dx: (hs.x - info.ax) * wpp * (flip ? -1 : 1), dy: (hs.y - info.ay) * wpp }; }
     }
-    this.staff = tip; this.mageNow = drawn;
+    // 倒れている間は弾が止まる（エンジンの仕様）ので、杖先へ寄せない（地面の杖が燃えて見えないように）
+    this.staff = b.player.dead ? null : tip; this.mageNow = drawn;
     const S = this.animator.sig, seen = this.sigSeen;
     const t = tip || { dx: 0, dy: -HERO_VIS_H * 0.6 };
     const w0 = b.weapons && b.weapons[0];

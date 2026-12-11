@@ -83,6 +83,9 @@ for sc in sorted(os.path.basename(p) for p in glob.glob(os.path.join(SRC, '_fram
         bf = [label(f, 'BEFORE') for f in resample(*b)]
         af = [label(f, 'AFTER ' + NAMES.get(sc, sc)) for f in resample(*a)]
         W, H = af[0].size
+        if W > 150:  # 広く撮った場面（必殺技）は比較用だけ小さくして容量を抑える
+            W, H = int(W * 0.72), int(H * 0.72)
+            af = [f.resize((W, H), Image.LANCZOS) for f in af]
         comp = []
         for i in range(max(len(bf), len(af))):
             o = Image.new('RGB', (W * 2 + 3, H), (0, 0, 0))
