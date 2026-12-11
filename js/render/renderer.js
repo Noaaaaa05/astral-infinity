@@ -19,9 +19,9 @@ import { heroSprite, heroSpriteKey, summonSprite, summonStyle } from './heroSpri
 import { heroBox } from './charArt.js';
 import {
   heroAssetSprite, assetSprite, assetSpriteFit, assetFrames, assetEntry, assetsEnabled, tintedSprite, outlinedSprite,
-  hasCharAnims, resolveCharAnim, charAnimInfo, animFrameSprite,
+  hasCharAnims, resolveCharAnim, charAnimInfo, animFrameSprite, animHotspot,
 } from './assets.js';
-import { HeroAnimator } from './heroAnimator.js';
+import { HeroAnimator, motionProfileFor } from './heroAnimator.js';
 import { fmtScaled } from '../core/format.js';
 import { rgba } from '../core/util.js';
 import { ENEMIES } from '../data/enemies.js';
@@ -56,6 +56,11 @@ export class BattleRenderer {
     this.pose = basePose();
     this.animator = new HeroAnimator(); // 正式アニメーション（スプライトシート）の再生管理
     this.animB = null;
+    // 魔術師の正式アニメーション：杖先の位置（主人公の足元からのずれ）・演出の合図の既読・必殺技の演出の待ち・着弾済みの弾
+    this.staff = null; this.mageNow = false;
+    this.sigSeen = { shot: 0, castPeak: 0, ultPeak: 0 };
+    this.pendingUltFx = null;
+    this.boltBurst = new WeakMap();
     this.resize();
   }
 
@@ -576,6 +581,9 @@ export class BattleRenderer {
         // 正式アニメーションのキャラは、コマに描かれた溜めの光が隠れないようにオーラを足元側・薄めに
         const formal = this.formalHero(b);
         if (formal) this.animator.startUlt(this.ultDur(b), (a) => resolveCharAnim(b.charDef.id, a));
+        // 魔術師は杖を掲げたコマ（流星を呼ぶ瞬間）に必殺技の演出を出す（mageFx が受け取る）
+        const wait = formal && this.animator.profile === 'mage' && this.animator.act && this.animator.act.name === 'ult';
+        if (wait) this.pendingUltFx = [];
         this.addFxImg(b.charDef.rarity === 'EX' || b.charDef.rarity === 'GR' ? 'transcend_awaken' : 'awaken_aura', 0, -40, 150, 0.9, 0, formal ? { follow: true, under: true, alpha: 0.5 } : { follow: true });
         // 必殺技ごとの提供エフェクト。大きさは実際の範囲（基準半径 × 範囲倍率）に合わせる
         const area = (b.st && b.st.area) || 1;
@@ -585,7 +593,8 @@ export class BattleRenderer {
           const alpha = pos === 'under' ? 0.9 : size > 260 ? 0.55 : size > 160 ? 0.72 : 0.9;
           // 正式アニメーションのキャラは、本人の周りの演出（self）を足元側に描き、コマに描かれた斬撃・魔力が隠れないようにする
           const under = pos === 'under' || (formal && pos === 'self');
-          this.addFxImg(name, 0, pos === 'above' ? -70 - size * 0.25 : pos === 'under' ? 0 : -24, size, life, 0, { follow: true, under, grow: 0.15, spin: spin || 0, alpha: formal && pos === 'self' ? alpha * 0.85 : alpha });
+          const args = [name, 0, pos === 'above' ? -70 - size * 0.25 : pos === 'under' ? 0 : -24, size, life, 0, { follow: true, under, grow: 0.15, spin: spin || 0, alpha: formal && pos === 'self' ? alpha * 0.85 : alpha }];
+          if (wait) this.pendingUltFx.push(args); else this.addFxImg(...args);
         }
         break;
       }
@@ -649,14 +658,19 @@ export class BattleRenderer {
   drawPlayer(g, b) {
     const p = b.player, def = b.charDef;
     const dt = this.lastDt || 0.016;
-    if (this.animB !== b) { this.animB = b; this.animator.reset(); }
-    // 正式アニメーション（スプライトシート）：経過時間・進んだ距離でコマを決める。武器はコマに描かれているので重ねない
-    this.formalNow = false;
+    if (this.animB !== b) {
+      this.animB = b; this.animator.reset(); this.animator.setProfile(motionProfileFor(def));
+      this.sigSeen = { shot: 0, castPeak: 0, ultPeak: 0 }; this.pendingUltFx = null;
+    }
+    // 正式アニメーション（スプライトシート）：経過時間・進んだ距離でコマを決める。武器（剣・杖）はコマに描かれているので重ねない
+    this.formalNow = false; this.mageNow = false; this.staff = null;
     if (this.formalHero(b)) {
       const info = charAnimInfo(def.id);
       const A = this.animator.update(b, dt, (a) => resolveCharAnim(def.id, a));
       const fsp = animFrameSprite('banim', def.id + '_' + A.sheet, A.frame, HERO_VIS_H / info.bh, this.s);
-      if (fsp) { this.formalNow = true; this.drawPlayerArt(g, b, [fsp, 'banim/' + def.id + '_' + A.sheet + '#' + A.frame, true], A.anim, A.k, A.face * info.face < 0); return; }
+      const flip = A.face * info.face < 0;
+      if (this.animator.profile === 'mage') this.mageFx(b, def, info, A, flip, !!fsp);
+      if (fsp) { this.formalNow = true; this.drawPlayerArt(g, b, [fsp, 'banim/' + def.id + '_' + A.sheet + '#' + A.frame, true], A.anim, A.k, flip); return; }
       // シートが読み込めていない（通信エラーなど）ときは、下の 1 枚絵＋仮アニメーションに戻る
     }
     const [anim, frame, k] = this.heroAnim(b, dt);
@@ -683,6 +697,50 @@ export class BattleRenderer {
     this.drawHero(g, sp, p.x, p.y, flip, HERO_SCALE, blink ? 0.45 : 1);
     this.drawPlayerBuffs(g, p, 22, false);
     this.drawPlayerHp(g, p);
+  }
+  /**
+   * 魔術師（ミナ）の正式アニメーションに合わせた演出（見た目のみ。判定・威力・タイミングは変えない）
+   *   杖先 … いま表示しているコマの「杖の炎」の位置（animHotspot）。魔弾はここから飛び出すように描く（drawProjs）
+   *   発射 … 杖先に小さな炎の光／詠唱で杖を掲げた瞬間 … 杖先の光と足元の魔法陣
+   *   必殺技で杖を掲げた瞬間 … 杖先の閃光・足元の魔法陣・流星群の演出（発動時から待たせておいたもの）
+   */
+  mageFx(b, def, info, A, flip, drawn) {
+    let tip = null;
+    if (drawn) {
+      const hs = animHotspot('banim', def.id + '_' + A.sheet, A.frame);
+      if (hs) { const wpp = HERO_VIS_H / info.bh; tip = { dx: (hs.x - info.ax) * wpp * (flip ? -1 : 1), dy: (hs.y - info.ay) * wpp }; }
+    }
+    this.staff = tip; this.mageNow = drawn;
+    const S = this.animator.sig, seen = this.sigSeen;
+    const t = tip || { dx: 0, dy: -HERO_VIS_H * 0.6 };
+    const w0 = b.weapons && b.weapons[0];
+    const col = (w0 && w0.color) || '#ff9a5a';
+    if (S.shot !== seen.shot) {
+      seen.shot = S.shot;
+      if (drawn) this.addFxImg(fxFor('burst', col, 'fire_burst'), t.dx, t.dy, 26, 0.18, 0, { follow: true, grow: 0.6, alpha: 0.9 });
+    }
+    if (S.castPeak !== seen.castPeak) {
+      seen.castPeak = S.castPeak;
+      const cw = this.animator.castW, cc = (cw && cw.color) || col;
+      if (drawn) {
+        this.addFxImg(fxFor('ball', cc, 'light_ball'), t.dx, t.dy, 30, 0.35, 0, { follow: true, grow: 0.5, alpha: 0.95 });
+        this.addFxImg('summon_circle', 0, 0, 70, 0.6, 0, { follow: true, under: true, grow: 0.1, alpha: 0.55 });
+      }
+    }
+    if (S.ultPeak !== seen.ultPeak) {
+      seen.ultPeak = S.ultPeak;
+      if (drawn) {
+        this.addFxImg(fxFor('burst', col, 'fire_burst'), t.dx, t.dy, 44, 0.35, 0, { follow: true, grow: 0.7 });
+        this.addFxImg('summon_circle', 0, 0, 96, 1.5, 0, { follow: true, under: true, grow: 0.05, spin: 0.6, alpha: 0.7 });
+      }
+      for (const f of this.pendingUltFx || []) this.addFxImg(...f);
+      this.pendingUltFx = null;
+    }
+    // 掲げる前に必殺技が終わった・中断された（移動など）ときも、待たせた演出は出す
+    if (this.pendingUltFx && !(this.animator.act && this.animator.act.name === 'ult')) {
+      for (const f of this.pendingUltFx) this.addFxImg(...f);
+      this.pendingUltFx = null;
+    }
   }
   /** 提供素材の主人公：影 → オーラ → 残像 → 本体（仮アニメーション）→ バフ → HP */
   drawPlayerArt(g, b, asset, anim, k, flip) {
@@ -770,6 +828,11 @@ export class BattleRenderer {
   }
   drawProjs(g, b) {
     for (const pr of b.projs) {
+      // 魔術師の魔弾が敵に当たって消える瞬間：着弾の小さな炎（爆発する進化魔弾はエンジンの爆発があるので重ねない）
+      if (pr.dead && this.mageNow && pr.sprite === 'orb' && !pr.onHit && pr.t < pr.life - 0.02 && this.boltBurst.get(pr) !== b.t && this.inView(pr.x, pr.y, 40)) {
+        this.boltBurst.set(pr, b.t);
+        this.addFxImg(fxFor('burst', pr.color, 'fire_burst'), pr.x, pr.y, Math.max(20, pr.r * 3.6), 0.22, 0, { grow: 0.5, alpha: 0.9 });
+      }
       if (pr.dead || !this.inView(pr.x, pr.y, 80)) continue;
       switch (pr.kind) {
         case 'falling': {
@@ -806,7 +869,13 @@ export class BattleRenderer {
         }
         case 'wave': break;
         default: {
-          if (this.useArt && this.drawProjArt(g, pr)) break;
+          // 魔術師の魔弾：出た直後は杖先から飛び出すように描く（0.12 秒で本来の位置へ。判定の位置は変えない）
+          let ox = 0, oy = 0;
+          if (this.staff && pr.sprite === 'orb' && pr.t < 0.12) { const k = 1 - pr.t / 0.12; ox = this.staff.dx * k; oy = (this.staff.dy + 14) * k; }
+          if (ox || oy) { g.save(); g.translate(ox, oy); }
+          const done = this.useArt && this.drawProjArt(g, pr);
+          if (ox || oy) g.restore();
+          if (done) break;
           const sp = pr.sprite ? projSprite(pr.sprite, pr.color) : projSprite('orb', pr.color);
           const sc = pr.r / ({ orb: 8, dagger: 7, arrow: 7, icelance: 9, axe: 17, skull: 10, demonblade: 18, swordwave: 22 }[pr.sprite] || 8);
           const ang = pr.rot !== undefined ? pr.rot : (pr.sprite === 'orb' || pr.sprite === 'skull' ? 0 : Math.atan2(pr.vy || 0, pr.vx || 1));

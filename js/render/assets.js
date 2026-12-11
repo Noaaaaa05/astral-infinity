@@ -214,8 +214,8 @@ export function resolveCharAnim(charId, anim) {
 export function charAnimInfo(charId) {
   const e = assetEntry('banim', charId + '_idle') || assetEntry('banim', charId + '_run');
   if (!e) return null;
-  const fh = e.fh || e.h;
-  return { face: e.face || 1, bh: e.bh || fh * 0.77, fh, fw: e.fw || e.w / (e.frames || 1) };
+  const fh = e.fh || e.h, fw = e.fw || e.w / (e.frames || 1);
+  return { face: e.face || 1, bh: e.bh || fh * 0.77, fh, fw, ax: e.ax !== undefined ? e.ax : fw / 2, ay: e.ay !== undefined ? e.ay : fh };
 }
 
 /**
@@ -252,6 +252,58 @@ function frameBoxes(rec) {
   }
   rec.boxes = boxes;
   return boxes;
+}
+
+/**
+ * 正式アニメーションの 1 コマの中で、いちばん大きい「明るい暖色の塊」の中心（杖の先の炎など）。
+ *   { x, y, n }（コマ内の px と画素数）か null。見た目の演出（発射の光・弾の出る位置）だけに使い、判定には使わない。
+ *   必要になったコマだけ一度だけ調べて覚える（1 コマ 128×128 の読み取り）。
+ */
+export function animHotspot(cat, id, frame) {
+  const img = assetImage(cat, id);
+  if (!img) return null;
+  const rec = images.get(cat + '/' + id), e = rec.entry;
+  const n = e.frames || 1, f = ((frame % n) + n) % n;
+  const H = rec.hot || (rec.hot = new Array(n));
+  if (H[f] !== undefined) return H[f];
+  const fw = e.fw || Math.floor(img.naturalWidth / n), fh = e.fh || img.naturalHeight;
+  let res = null;
+  try {
+    const c = newCanvas(fw, fh), g = c.getContext('2d', { willReadFrequently: true });
+    g.drawImage(img, fw * f, 0, fw, fh, 0, 0, fw, fh);
+    const d = g.getImageData(0, 0, fw, fh).data;
+    const hot = new Uint8Array(fw * fh);
+    for (let i = 0; i < fw * fh; i++) {
+      const r = d[i * 4], gg = d[i * 4 + 1], b = d[i * 4 + 2], a = d[i * 4 + 3];
+      if (a > 180 && r > 225 && gg > 120 && b < 150 && r - b > 110) hot[i] = 1;
+    }
+    // 8 近傍でつながった塊のうち最大のもの
+    const stack = [];
+    let best = 0, bx = 0, by = 0;
+    for (let s = 0; s < hot.length; s++) {
+      if (hot[s] !== 1) continue;
+      hot[s] = 2; stack.push(s);
+      let cnt = 0, sx = 0, sy = 0;
+      while (stack.length) {
+        const q = stack.pop(), x = q % fw, y = (q - x) / fw;
+        cnt++; sx += x; sy += y;
+        for (let dy = -1; dy <= 1; dy++) {
+          const yy = y + dy;
+          if (yy < 0 || yy >= fh) continue;
+          for (let dx = -1; dx <= 1; dx++) {
+            const xx = x + dx;
+            if (xx < 0 || xx >= fw) continue;
+            const t = yy * fw + xx;
+            if (hot[t] === 1) { hot[t] = 2; stack.push(t); }
+          }
+        }
+      }
+      if (cnt > best) { best = cnt; bx = sx / cnt; by = sy / cnt; }
+    }
+    if (best >= 12) res = { x: bx, y: by, n: best };
+  } catch (err) { res = null; }
+  H[f] = res;
+  return res;
 }
 
 /**

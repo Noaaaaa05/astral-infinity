@@ -471,13 +471,13 @@ await section('画像素材：ID 対応・優先表示・遅延読み込み・�
     const st = R.animator.stats.frames;
     return {
       hero: !!fr && R.formalNow === true, heroFace: info.face, shown: Object.keys(st).length,
-      other: A.hasCharAnims('n_mina'),
+      other: A.hasCharAnims('n_kuro'), mina: A.hasCharAnims('n_mina'),
       slime: !!A.assetSpriteFit('bmon', 'slime', 42, 2), ground: !!A.assetImage('ground', 1),
       weapon: !!document.querySelector('.hud-weapon img'), unknown: A.assetSprite('bmon', '__none__', 30, 2),
     };
   });
   check(used.hero && used.heroFace === -1 && used.shown >= 1, '戦闘でリオは正式アニメーション（スプライトシート）で動く');
-  check(used.other === false, '正式アニメーションの無いキャラは静止画＋仮アニメーションのまま');
+  check(used.other === false && used.mina === true, '正式アニメーションはリオとミナ。無いキャラ（クロなど）は静止画＋仮アニメーションのまま');
   check(used.slime && used.ground, '戦闘でモンスターのドット絵と、ワールドの地面を使う');
   check(used.weapon, 'HUD に装備武器のドット絵を表示');
   check(used.unknown === null, '素材の無い ID は null（手続き描画に戻る）');
@@ -486,6 +486,22 @@ await section('画像素材：ID 対応・優先表示・遅延読み込み・�
   const animReq = imgReq.filter((u) => /\/battle\/animations\//.test(u));
   check(animReq.length <= 12 && animReq.every((u) => /n_lio_/.test(u)), '正式アニメーションは出撃キャラ（リオ）のシートだけ読む（' + animReq.length + ' 件）');
   await shot(page, '60-assets');
+  // ミナで出撃：魔術師の再生設定（mage）で動き、追加で読むのはミナのシートだけ
+  const reqBefore = imgReq.length;
+  await st(page, () => {
+    const s = window.__app.state;
+    if (!s.characters.n_mina) { s.characters.n_mina = { lv: 1, lb: 0, shards: 0, obtainedAt: Date.now(), isNew: false }; s.codex.chars.n_mina = true; }
+    s.selectedChar = 'n_mina';
+  });
+  await go(page, 'home'); await wait(300);
+  await st(page, () => { window.__battle = null; document.querySelectorAll('.modal, .bmodal').forEach((m) => m.remove()); });
+  await go(page, 'battle', { stageId: 1 });
+  await page.waitForFunction(() => window.__battle && window.__battle.b && window.__battle.b.charDef.id === 'n_mina'); await wait(1800);
+  const mina = await page.evaluate(() => { const R = window.__battle.renderer; return { formal: R.formalNow, profile: R.animator.profile }; });
+  const minaReq = imgReq.slice(reqBefore).filter((u) => /\/battle\/animations\//.test(u));
+  check(mina.formal && mina.profile === 'mage', 'ミナは魔術師の再生設定の正式アニメーションで動く');
+  check(minaReq.length >= 1 && minaReq.length <= 12 && minaReq.every((u) => /n_mina_/.test(u)), 'ミナで出撃すると、ミナのシートだけ追加で読む（' + minaReq.length + ' 件）');
+  await st(page, () => { window.__app.state.selectedChar = 'n_lio'; });
   // 設定で「使わない」にすると手続き描画へ戻る
   await st(page, () => { window.__app.state.settings.useAssets = false; window.__app.applySettings(); });
   await go(page, 'home'); await wait(300);

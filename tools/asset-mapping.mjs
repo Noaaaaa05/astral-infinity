@@ -87,4 +87,5 @@ export const PACK_CATEGORIES = {
  */
 export const ANIM_CHAR_META = {
   n_lio: { facing: 'left', bodyPx: 99 }, // 待機 1 コマ目：頭頂 y=17、足元 y=116
+  n_mina: { facing: 'left', bodyPx: 99 }, // 待機 1 コマ目：帽子の先 y=17、足元 y=116（戦闘用 1 枚絵と同じく帽子込みの高さ）
 };

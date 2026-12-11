@@ -1,25 +1,35 @@
 # =============================================================
-# プレイテストで撮った正式アニメーションのコマ → 確認用 GIF（docs/playtest/lio-motion/）
-#   python3 tools/make-motion-gif.py
-#   入力：tests/e2e/out/lio-motion/_frames（node tests/playtest/lio-motion.mjs --capture）
-#         tests/e2e/out/lio-motion/_frames_before（同 --capture --before：以前の 1 枚絵＋仮アニメ）
+# プレイテストで撮った正式アニメーションのコマ → 確認用 GIF（docs/playtest/{名前}/）
+#   python3 tools/make-motion-gif.py              … リオ（lio-motion）
+#   python3 tools/make-motion-gif.py mina-motion  … ミナ
+#   入力：tests/e2e/out/{名前}/_frames（node tests/playtest/{名前}.mjs --capture）
+#         tests/e2e/out/{名前}/_frames_before（同 --capture --before：以前の 1 枚絵＋仮アニメ）
 #   GIF はゲーム内の時間で再生（必殺技・クリア時のスローモーションは詰めて表示）。
 # =============================================================
 import glob
 import json
 import os
+import sys
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
-SRC = os.path.join(ROOT, 'tests/e2e/out/lio-motion')
-OUT = os.path.join(ROOT, 'docs/playtest/lio-motion')
+KIND = sys.argv[1] if len(sys.argv) > 1 else 'lio-motion'
+SRC = os.path.join(ROOT, 'tests/e2e/out', KIND)
+OUT = os.path.join(ROOT, 'docs/playtest', KIND)
 STEP = 0.04  # GIF の 1 コマ（秒）
 fonts = glob.glob('/usr/share/fonts/**/*DejaVuSans-Bold.ttf', recursive=True)
 font = ImageFont.truetype(fonts[0], 11) if fonts else ImageFont.load_default()
 NAMES = {'01-idle': 'idle', '02-run-right': 'run right', '03-run-left': 'run left', '04-run-diagonal': 'run diagonal', '05-walk': 'walk',
          '06-attack': 'attack', '07-combo': 'combo', '08-dodge': 'dodge', '09-dash': 'dash', '10-ult': 'ult', '11-hurt': 'hurt',
          '12-switch': 'switching', '13-victory': 'victory', '14-death': 'death'}
-COMPARE = ['02-run-right', '06-attack', '08-dodge', '10-ult', '11-hurt', '14-death']
+if KIND == 'mina-motion':
+    NAMES = {'01-idle': 'idle', '02-run-right': 'run right', '03-run-left': 'run left', '04-run-diagonal': 'run diagonal', '05-walk': 'walk',
+             '06-attack': 'attack (bolt)', '07-attack-moving': 'shoot while running', '08-combo': 'combo (3 bolts)', '09-cast': 'cast (lightning)',
+             '10-dodge': 'dodge', '11-dash': 'dash', '12-ult': 'ult (meteor)', '13-hurt': 'hurt', '14-switch': 'switching',
+             '15-victory': 'victory', '16-death': 'death'}
+    COMPARE = ['02-run-right', '06-attack', '08-combo', '12-ult', '13-hurt', '16-death']
+else:
+    COMPARE = ['02-run-right', '06-attack', '08-dodge', '10-ult', '11-hurt', '14-death']
 
 
 def load(base, scene):

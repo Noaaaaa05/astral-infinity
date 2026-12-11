@@ -1,0 +1,156 @@
+{
+  "character_id": "n_mina",
+  "frame_total": 76,
+  "actions": {
+    "idle": {
+      "path": "assets/battle/animations/n_mina_idle.webp",
+      "frame_count": 4,
+      "frame_width": 128,
+      "frame_height": 128,
+      "anchor_px": [
+        64,
+        116
+      ],
+      "preview_frame_ms": 170,
+      "loop": true
+    },
+    "walk": {
+      "path": "assets/battle/animations/n_mina_walk.webp",
+      "frame_count": 6,
+      "frame_width": 128,
+      "frame_height": 128,
+      "anchor_px": [
+        64,
+        116
+      ],
+      "preview_frame_ms": 110,
+      "loop": true
+    },
+    "run": {
+      "path": "assets/battle/animations/n_mina_run.webp",
+      "frame_count": 6,
+      "frame_width": 128,
+      "frame_height": 128,
+      "anchor_px": [
+        64,
+        116
+      ],
+      "preview_frame_ms": 80,
+      "loop": true
+    },
+    "attack": {
+      "path": "assets/battle/animations/n_mina_attack.webp",
+      "frame_count": 6,
+      "frame_width": 128,
+      "frame_height": 128,
+      "anchor_px": [
+        64,
+        116
+      ],
+      "preview_frame_ms": 75,
+      "loop": false
+    },
+    "combo": {
+      "path": "assets/battle/animations/n_mina_combo.webp",
+      "frame_count": 8,
+      "frame_width": 128,
+      "frame_height": 128,
+      "anchor_px": [
+        64,
+        116
+      ],
+      "preview_frame_ms": 75,
+      "loop": false
+    },
+    "cast": {
+      "path": "assets/battle/animations/n_mina_cast.webp",
+      "frame_count": 6,
+      "frame_width": 128,
+      "frame_height": 128,
+      "anchor_px": [
+        64,
+        116
+      ],
+      "preview_frame_ms": 120,
+      "loop": false
+    },
+    "dodge": {
+      "path": "assets/battle/animations/n_mina_dodge.webp",
+      "frame_count": 6,
+      "frame_width": 128,
+      "frame_height": 128,
+      "anchor_px": [
+        64,
+        116
+      ],
+      "preview_frame_ms": 75,
+      "loop": false
+    },
+    "dash": {
+      "path": "assets/battle/animations/n_mina_dash.webp",
+      "frame_count": 6,
+      "frame_width": 128,
+      "frame_height": 128,
+      "anchor_px": [
+        64,
+        116
+      ],
+      "preview_frame_ms": 65,
+      "loop": false
+    },
+    "ult": {
+      "path": "assets/battle/animations/n_mina_ult.webp",
+      "frame_count": 12,
+      "frame_width": 128,
+      "frame_height": 128,
+      "anchor_px": [
+        64,
+        116
+      ],
+      "preview_frame_ms": 85,
+      "loop": false
+    },
+    "hurt": {
+      "path": "assets/battle/animations/n_mina_hurt.webp",
+      "frame_count": 4,
+      "frame_width": 128,
+      "frame_height": 128,
+      "anchor_px": [
+        64,
+        116
+      ],
+      "preview_frame_ms": 100,
+      "loop": false
+    },
+    "death": {
+      "path": "assets/battle/animations/n_mina_death.webp",
+      "frame_count": 6,
+      "frame_width": 128,
+      "frame_height": 128,
+      "anchor_px": [
+        64,
+        116
+      ],
+      "preview_frame_ms": 135,
+      "loop": false
+    },
+    "victory": {
+      "path": "assets/battle/animations/n_mina_victory.webp",
+      "frame_count": 6,
+      "frame_width": 128,
+      "frame_height": 128,
+      "anchor_px": [
+        64,
+        116
+      ],
+      "preview_frame_ms": 155,
+      "loop": false
+    }
+  },
+  "notes": [
+    "Approximate alpha extraction from JPEG grid.",
+    "One diagonal front direction; horizontal mirror only.",
+    "Staff flame is part of sprite; independent skill VFX should be drawn by game.",
+    "Timing values are preview suggestions; use engine timing in production."
+  ]
+}

@@ -9,7 +9,7 @@
 - iPhone Safari 最優先（Android Chrome・PC ブラウザでも動作）
 - **課金・広告は一切ありません。** ダイヤはすべてゲーム内で獲得します。
 - グラフィックは提供素材（ドット絵・イラスト・地面・エフェクト 663 点中 517 点を使用）。素材の無いものと効果音・BGM はプログラムで生成。状況は [docs/ASSET_STATUS.md](docs/ASSET_STATUS.md)
-- **リオ（n_lio）は正式アニメーション（12 動作・76 コマ）で動きます**（待機・歩行・走行・攻撃・連続攻撃・詠唱・回避・ダッシュ・必殺技・被弾・死亡・勝利）。他のキャラは静止画＋仮アニメーション。プレイテストの GIF は [docs/playtest/lio-motion/](docs/playtest/lio-motion/)
+- **リオ（n_lio）とミナ（n_mina）は正式アニメーション（各 12 動作・76 コマ）で動きます**（待機・歩行・走行・攻撃・連続攻撃・詠唱・回避・ダッシュ・必殺技・被弾・死亡・勝利）。ミナは杖を振る・掲げる動作が魔弾・雷撃・流星の発動に合います。他のキャラは静止画＋仮アニメーション。プレイテストの GIF は [docs/playtest/lio-motion/](docs/playtest/lio-motion/)・[docs/playtest/mina-motion/](docs/playtest/mina-motion/)
 
 | タイトル | ホーム | 戦闘 | 必殺技 |
 |---|---|---|---|

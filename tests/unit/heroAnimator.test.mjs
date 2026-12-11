@@ -52,8 +52,8 @@ test('リオの 12 動作・76 コマがマニフェストに登録されてい�
     assert.equal(e.face, -1); assert.equal(e.px, 1); assert.equal(e.w, e.frames * 128);
     assert.ok(fs.existsSync(path.join(ROOT, 'assets', e.f)), e.f);
   }
-  // 他のキャラには正式アニメーションが無い（静止画＋仮アニメのまま）
-  assert.equal(Object.keys(E).filter((k) => k.startsWith('banim/') && !k.startsWith('banim/n_lio_')).length, 0);
+  // 正式アニメーションがあるのはリオとミナだけ（他のキャラは静止画＋仮アニメのまま。ミナは minaAnimator.test.mjs）
+  assert.equal(Object.keys(E).filter((k) => k.startsWith('banim/') && !k.startsWith('banim/n_lio_') && !k.startsWith('banim/n_mina_')).length, 0);
 });
 
 for (const fps of [60, 30]) {
