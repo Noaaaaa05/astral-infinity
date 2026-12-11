@@ -1,0 +1,132 @@
+// =============================================================
+// 戦闘報酬の計算と付与
+//   battleId による二重付与防止。初回クリア・ボス初討伐・隠しボス・ドロップ・機能解放を処理。
+// =============================================================
+import { BigNum } from '../core/bignum.js';
+import { rng as defaultRng } from '../core/rng.js';
+import { STAGE_BY_ID, stageScale } from '../data/stages.js';
+import { BOSSES } from '../data/enemies.js';
+import { newlyReached } from '../data/unlocks.js';
+import { addGold, recordMaxDamage } from '../state/state.js';
+import { rollDrop, createItem, INVENTORY_CAP, dismantleYield } from './equipment.js';
+import { trackMission } from './missions.js';
+
+export const REWARD = {
+  firstClear: 150,
+  hiddenFirstClear: 1000,
+  bossFirstKill: 300,
+  hiddenBossFirst: 3000,
+  hiddenBossRepeat: 500,
+};
+
+export function repeatDiamonds(n) { return Math.min(50, 10 + Math.round(n * 2)); }
+
+/**
+ * @param {object} state
+ * @param {object} sum 戦闘サマリ（battle/engine.js の summary()）
+ */
+export function applyBattleResult(state, sum, rng = defaultRng) {
+  if (!sum || !sum.battleId) return { ok: false, error: 'invalid' };
+  if (state.battle.claimed.includes(sum.battleId)) return { ok: false, duplicate: true };
+  state.battle.claimed.push(sum.battleId);
+  if (state.battle.claimed.length > 30) state.battle.claimed.splice(0, state.battle.claimed.length - 30);
+  state.battle.active = null;
+
+  const stage = STAGE_BY_ID[String(sum.stageId)];
+  const n = stage.hidden ? 10 : stage.num;
+  const sc = stageScale(n);
+  const cleared = !!sum.cleared;
+  const prevRec = state.progress.cleared[String(stage.id)];
+  const firstClear = cleared && !prevRec;
+  const out = { cleared, firstClear, gold: BigNum.ZERO, diamond: 0, stone: 0, awaken: 0, items: [], converted: null, lines: [], unlocks: [], newHidden: [] };
+
+  // --- ゴールド ---
+  const goldBase = (sum.goldCollected || 0) + (sum.kills || 0) * 0.8 + (cleared ? 120 : 30);
+  out.gold = sc.gold.mul(goldBase * (1 + (sum.goldMul || 0)) * (cleared ? 1 : 0.6)).floor();
+  // --- ダイヤ ---
+  let dia = Math.floor(sum.diamondsCollected || 0);
+  if (dia) out.lines.push({ label: '戦闘中に獲得', diamond: dia });
+  if (cleared) {
+    if (firstClear) { const v = stage.hidden ? REWARD.hiddenFirstClear : REWARD.firstClear; dia += v; out.lines.push({ label: '初回クリア報酬', diamond: v }); }
+    else { const v = repeatDiamonds(n); dia += v; out.lines.push({ label: 'クリア報酬', diamond: v }); }
+  }
+  if (sum.bossKilled && BOSSES[sum.bossKilled] && !BOSSES[sum.bossKilled].hidden) {
+    const first = !state.codex.bosses[sum.bossKilled];
+    if (first) { dia += REWARD.bossFirstKill; out.lines.push({ label: 'ボス初討伐', diamond: REWARD.bossFirstKill }); }
+  }
+  if (sum.hiddenKilled) {
+    const first = !state.codex.bosses[sum.hiddenKilled];
+    const v = first ? REWARD.hiddenBossFirst : REWARD.hiddenBossRepeat;
+    dia += v; out.lines.push({ label: first ? '隠しボス初討伐！' : '隠しボス討伐', diamond: v });
+  }
+  out.diamond = dia;
+  // --- 強化石・覚醒石 ---
+  out.stone = Math.floor(((sum.kills || 0) / 30 + (sum.eliteKills || 0) * 2 + (sum.bossKilled ? 10 : 0) + (cleared ? 5 : 1)) * (1 + n * 0.08));
+  if (sum.bossKilled) out.awaken += state.codex.bosses[sum.bossKilled] ? 1 : 5;
+  if (sum.hiddenKilled) out.awaken += 10;
+
+  // --- 装備ドロップ ---
+  const equipOpen = (state.progress.maxStage || 0) >= 3 || (cleared && n >= 3);
+  if (equipOpen) {
+    let cnt = (cleared ? 1 : 0) + Math.floor((sum.eliteKills || 0) * 0.35 + rng()) + (sum.bossKilled ? 2 : 0) + (sum.hiddenKilled ? 3 : 0);
+    cnt = Math.min(8, cnt);
+    for (let i = 0; i < cnt; i++) out.items.push(rollDrop(n, rng, (sum.bossKilled || sum.hiddenKilled) && i >= cnt - 2 ? 1 : 0));
+    if (firstClear && n === 3) out.items.unshift(createItem('w_sword_1', rng, { source: 'gift' }), createItem('a_body_1', rng, { source: 'gift' }));
+  }
+
+  // --- 付与 ---
+  addGold(state, out.gold);
+  state.currencies.diamond += out.diamond;
+  state.currencies.stone = (state.currencies.stone || 0) + out.stone;
+  state.currencies.awaken = (state.currencies.awaken || 0) + out.awaken;
+  const conv = { gold: 0, stone: 0, count: 0 };
+  for (const it of out.items) {
+    if (state.equipment.items.length >= INVENTORY_CAP) {
+      const y = dismantleYield(it); conv.gold += y.gold; conv.stone += y.stone; conv.count++;
+      continue;
+    }
+    state.equipment.items.push(it);
+    state.codex.equip[it.baseId] = (state.codex.equip[it.baseId] || 0) + 1;
+  }
+  if (conv.count) { addGold(state, conv.gold); state.currencies.stone += conv.stone; out.converted = conv; }
+
+  // --- 進行 ---
+  const prevMax = state.progress.maxStage || 0;
+  if (cleared) {
+    const rec = prevRec || { clears: 0, bestTime: null, firstAt: Date.now() };
+    rec.clears++;
+    if (rec.bestTime === null || sum.time < rec.bestTime) rec.bestTime = Math.round(sum.time);
+    state.progress.cleared[String(stage.id)] = rec;
+    if (!stage.hidden && stage.num > prevMax) state.progress.maxStage = stage.num;
+    state.progress.lastStage = stage.hidden ? state.progress.lastStage : Math.min(stage.num + 1, 20);
+  }
+  const reached = newlyReached(prevMax, state.progress.maxStage);
+  for (const f of reached) { out.unlocks.push(f.id); if (!state.pendingUnlocks.includes(f.id)) state.pendingUnlocks.push(f.id); }
+
+  // --- 統計・図鑑・ミッション ---
+  const S = state.stats;
+  S.totalBattles++; if (cleared) S.totalClears++;
+  S.totalKills += sum.kills || 0;
+  S.eliteKills += sum.eliteKills || 0;
+  S.goldgobKills += sum.goldgobKills || 0;
+  S.maxBattleLevel = Math.max(S.maxBattleLevel || 0, sum.level || 0);
+  S.evolutions += sum.evolutions || 0;
+  S.godCrits += sum.godCrits || 0;
+  S.dashes += sum.dashes || 0;
+  S.ultsUsed += sum.ults || 0;
+  if (sum.maxHit) recordMaxDamage(state, sum.maxHit);
+  if (sum.bossKilled) { S.bossKills++; state.codex.bosses[sum.bossKilled] = (state.codex.bosses[sum.bossKilled] || 0) + 1; }
+  if (sum.hiddenKilled) { S.hiddenKills++; S.bossKills++; state.codex.bosses[sum.hiddenKilled] = (state.codex.bosses[sum.hiddenKilled] || 0) + 1; }
+  for (const k in sum.enemyKills || {}) state.codex.enemies[k] = (state.codex.enemies[k] || 0) + sum.enemyKills[k];
+  trackMission(state, 'kills', sum.kills || 0);
+  if (cleared) trackMission(state, 'clears', 1);
+  if (sum.bossKilled || sum.hiddenKilled) trackMission(state, 'boss', 1);
+  if (sum.ults) trackMission(state, 'ults', sum.ults);
+
+  // --- 隠しステージ発見 ---
+  if (!state.progress.hiddenUnlocked.h1 && (S.goldgobKills >= 5 || S.hiddenKills >= 1)) {
+    state.progress.hiddenUnlocked.h1 = true;
+    out.newHidden.push('h1');
+  }
+  return Object.assign({ ok: true }, out);
+}

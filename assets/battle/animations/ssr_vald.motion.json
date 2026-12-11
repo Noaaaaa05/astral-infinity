@@ -1,0 +1,190 @@
+{
+  "character_id": "ssr_vald",
+  "name_ja": "ヴァルド",
+  "already_implemented": false,
+  "actions": {
+    "idle": {
+      "path": "assets/battle/animations/ssr_vald_idle.webp",
+      "frame_count": 4,
+      "frame_width": 128,
+      "frame_height": 128,
+      "anchor_px": [
+        64,
+        116
+      ],
+      "preview_frame_ms": 170,
+      "loop": true,
+      "review_only": false,
+      "missing_body_frames": [],
+      "expected_frame_count": 4
+    },
+    "walk": {
+      "path": "assets/battle/animations/ssr_vald_walk.webp",
+      "frame_count": 6,
+      "frame_width": 128,
+      "frame_height": 128,
+      "anchor_px": [
+        64,
+        116
+      ],
+      "preview_frame_ms": 110,
+      "loop": true,
+      "review_only": false,
+      "missing_body_frames": [],
+      "expected_frame_count": 6
+    },
+    "run": {
+      "path": "assets/battle/animations/ssr_vald_run.webp",
+      "frame_count": 6,
+      "frame_width": 128,
+      "frame_height": 128,
+      "anchor_px": [
+        64,
+        116
+      ],
+      "preview_frame_ms": 80,
+      "loop": true,
+      "review_only": false,
+      "missing_body_frames": [],
+      "expected_frame_count": 6
+    },
+    "attack": {
+      "path": "assets/battle/animations/ssr_vald_attack.webp",
+      "frame_count": 6,
+      "frame_width": 128,
+      "frame_height": 128,
+      "anchor_px": [
+        64,
+        116
+      ],
+      "preview_frame_ms": 75,
+      "loop": false,
+      "review_only": false,
+      "missing_body_frames": [],
+      "expected_frame_count": 6
+    },
+    "combo": {
+      "path": "assets/battle/animations/ssr_vald_combo.webp",
+      "frame_count": 8,
+      "frame_width": 128,
+      "frame_height": 128,
+      "anchor_px": [
+        64,
+        116
+      ],
+      "preview_frame_ms": 75,
+      "loop": false,
+      "review_only": false,
+      "missing_body_frames": [],
+      "expected_frame_count": 8
+    },
+    "cast": {
+      "path": "assets/battle/animations/ssr_vald_cast.webp",
+      "frame_count": 6,
+      "frame_width": 128,
+      "frame_height": 128,
+      "anchor_px": [
+        64,
+        116
+      ],
+      "preview_frame_ms": 120,
+      "loop": false,
+      "review_only": false,
+      "missing_body_frames": [],
+      "expected_frame_count": 6
+    },
+    "dodge": {
+      "path": "assets/battle/animations/ssr_vald_dodge.webp",
+      "frame_count": 6,
+      "frame_width": 128,
+      "frame_height": 128,
+      "anchor_px": [
+        64,
+        116
+      ],
+      "preview_frame_ms": 75,
+      "loop": false,
+      "review_only": false,
+      "missing_body_frames": [],
+      "expected_frame_count": 6
+    },
+    "dash": {
+      "path": "assets/battle/animations/ssr_vald_dash.webp",
+      "frame_count": 6,
+      "frame_width": 128,
+      "frame_height": 128,
+      "anchor_px": [
+        64,
+        116
+      ],
+      "preview_frame_ms": 65,
+      "loop": false,
+      "review_only": false,
+      "missing_body_frames": [],
+      "expected_frame_count": 6
+    },
+    "ult": {
+      "path": "assets/battle/animations/ssr_vald_ult.webp",
+      "frame_count": 12,
+      "frame_width": 128,
+      "frame_height": 128,
+      "anchor_px": [
+        64,
+        116
+      ],
+      "preview_frame_ms": 85,
+      "loop": false,
+      "review_only": false,
+      "missing_body_frames": [],
+      "expected_frame_count": 12
+    },
+    "hurt": {
+      "path": "assets/battle/animations/ssr_vald_hurt.webp",
+      "frame_count": 4,
+      "frame_width": 128,
+      "frame_height": 128,
+      "anchor_px": [
+        64,
+        116
+      ],
+      "preview_frame_ms": 90,
+      "loop": false,
+      "review_only": false,
+      "missing_body_frames": [],
+      "expected_frame_count": 4
+    },
+    "death": {
+      "path": "assets/battle/animations/ssr_vald_death.webp",
+      "frame_count": 6,
+      "frame_width": 128,
+      "frame_height": 128,
+      "anchor_px": [
+        64,
+        116
+      ],
+      "preview_frame_ms": 130,
+      "loop": false,
+      "review_only": false,
+      "missing_body_frames": [],
+      "expected_frame_count": 6
+    },
+    "victory": {
+      "path": "assets/battle/animations/ssr_vald_victory.webp",
+      "frame_count": 6,
+      "frame_width": 128,
+      "frame_height": 128,
+      "anchor_px": [
+        64,
+        116
+      ],
+      "preview_frame_ms": 140,
+      "loop": false,
+      "review_only": false,
+      "missing_body_frames": [],
+      "expected_frame_count": 6
+    }
+  },
+  "notes": [],
+  "source_facing": "mixed_or_right; verify action directions",
+  "frame_total": 76
+}
