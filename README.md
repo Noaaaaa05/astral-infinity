@@ -9,7 +9,7 @@
 - iPhone Safari 最優先（Android Chrome・PC ブラウザでも動作）
 - **課金・広告は一切ありません。** ダイヤはすべてゲーム内で獲得します。
 - グラフィックは提供素材（ドット絵・イラスト・地面・エフェクト 663 点中 517 点を使用）。素材の無いものと効果音・BGM はプログラムで生成。状況は [docs/ASSET_STATUS.md](docs/ASSET_STATUS.md)
-- **31 体中 23 体が正式アニメーション（12 動作）で動きます**（待機・歩行・走行・攻撃・連続攻撃・詠唱・回避・ダッシュ・必殺技・被弾・死亡・勝利）。攻撃のコマは斬撃・発射・発動の瞬間に合います（小精霊のポム・メルは、精霊が攻撃したときに指示する動作）。修正版を待っている 8 体（ガロ・ジーク・リン・グラキエス・セラフィナ・アビス・ゼノヴァ・ヴォイド・ゼロ）は「調整中」で、出撃キャラにはできません（育成・図鑑・ガチャはそのまま）。確認用の画像は [docs/playtest/lio-motion/](docs/playtest/lio-motion/)・[docs/playtest/mina-motion/](docs/playtest/mina-motion/)・[docs/playtest/all-motion/](docs/playtest/all-motion/)
+- **31 体すべてが本人の姿の正式アニメーション（12 動作）で動きます**（待機・歩行・走行・攻撃・連続攻撃・詠唱・回避・ダッシュ・必殺技・被弾・死亡・勝利）。攻撃のコマは斬撃・発射・発動の瞬間に合います（小精霊のポム・メルは精霊が攻撃したときに指示する動作、守護星環のゼノヴァは星環が現れる瞬間に手を掲げる詠唱）。修正版の 8 体（ガロ・ジーク・リン・グラキエス・セラフィナ・アビス・ゼノヴァ・ヴォイド・ゼロ）は、必殺技を放つコマで必殺技の演出が出ます。確認用の画像は [docs/playtest/lio-motion/](docs/playtest/lio-motion/)・[docs/playtest/mina-motion/](docs/playtest/mina-motion/)・[docs/playtest/all-motion/](docs/playtest/all-motion/)
 
 | タイトル | ホーム | 戦闘 | 必殺技 |
 |---|---|---|---|

@@ -1,6 +1,6 @@
 // =============================================================
-// 完成済みキャラ全員（リオ・ミナ以外の 21 人）の戦闘モーションのプレイテスト（iPhone 13 の画面サイズ・Chromium）
-//   node tests/playtest/all-motion.mjs                    … 60fps で 21 人の全動作を確認し、結果を JSON で出力
+// リオ・ミナ以外の全キャラ（完成済み 21 人＋修正版 8 人＝29 人）の戦闘モーションのプレイテスト（iPhone 13 の画面サイズ・Chromium）
+//   node tests/playtest/all-motion.mjs                    … 60fps で 29 人の全動作を確認し、結果を JSON で出力
 //   node tests/playtest/all-motion.mjs --fps 30           … 30fps で同じ確認
 //   node tests/playtest/all-motion.mjs --only n_kuro,r_fei … 指定したキャラだけ（前回の結果の該当キャラを差し替える）
 //   node tests/playtest/all-motion.mjs --shots            … 動作ごとに主人公のまわりを撮る（→ tools/make-motion-sheet.py）
@@ -10,12 +10,15 @@
 //   ・右へ走る／左へ走る／左の敵を攻撃するときに、画面上の向きが合っているか（シートごとの素材の向きを反転で吸収できているか）
 //   ・立ち止まって主武器を撃った（斬った・発動した）更新に、攻撃のコマ（振り抜き・発射）が出ていたか
 //   ・正式アニメーションが読み込めず 1 枚絵に戻った描画が無いか、JS エラーが無いか
-//   ・修正版待ちのキャラ（8 人）を選んでも出撃はリオになり、そのシートは読み込まれないか
+//   ・必殺技の間、本体が正式アニメーションで描かれ続けるか（消えないか）。必殺技の提供エフェクトがどのコマで出たか
+//     （「放つ」コマ ultPeak があるキャラはそのコマ、ほかは発動と同時）
+//   ・守護星環（ゼノヴァ）：星環が現れた更新に詠唱の手を掲げるコマが出ていたか
+//   ・修正版待ちのキャラがいれば、選んでも出撃はリオになり、そのシートは読み込まれないか（今は 0 人）
 // =============================================================
 import fs from 'node:fs';
 import path from 'node:path';
 import { chromium, devices, serve, newPage, go, st, wait, ROOT } from '../lib/harness.mjs';
-import { CHAR_MOTIONS, PENDING_MOTION_IDS } from '../../js/data/charMotions.js';
+import { CHAR_MOTIONS, PENDING_MOTION_IDS, ultPeakFrame } from '../../js/data/charMotions.js';
 import { CHAR_BY_ID } from '../../js/data/characters.js';
 import { motionProfileFor } from '../../js/render/heroAnimator.js';
 
@@ -65,6 +68,8 @@ async function startBattle(page, fps, charId) {
           const pc = prev.has(w) ? prev.get(w) : v;
           prev.set(w, v);
           if (v > pc + 0.02) L.push({ k: i === 0 ? 'main' : 'sub', beh: w.beh, s: o.sheet, f: o.frame, moving: !!bb.player.moving, t: bb.t });
+          // 守護星環：星環が現れた更新
+          if (w.beh === 'orbit') { const was = prev.has(w.orbs) ? prev.get(w.orbs) : !!w.active; prev.set(w.orbs, !!w.active); if (w.active && !was) L.push({ k: 'orbit', beh: w.beh, s: o.sheet, f: o.frame, moving: !!bb.player.moving, t: bb.t }); }
         });
         if (L.length > 400) L.splice(0, L.length - 400);
         return o;
@@ -77,11 +82,18 @@ async function startBattle(page, fps, charId) {
         const r = dp(g, bb);
         const S = R.__drawStat || (R.__drawStat = { formal: 0, other: 0 });
         if (R.formalNow) S.formal++; else S.other++;
+        // 必殺技の間：本体を正式アニメーションで描いたか（描かなかった＝消えた）
+        if (A.out.anim === 'ult') { const U = R.__ultDraw || (R.__ultDraw = { drawn: 0, missing: 0 }); if (R.__art && R.__art.formal) U.drawn++; else U.missing++; }
         return r;
       };
+      // 必殺技の提供エフェクトを出した瞬間の表示（動作・コマ）
+      const af = R.addFxImg.bind(R);
+      R.addFxImg = (name, ...rest) => { (R.__fxLog || (R.__fxLog = [])).push({ name, anim: A.out.anim, f: A.out.frame, t: bb0().t }); if (R.__fxLog.length > 200) R.__fxLog.shift(); return af(name, ...rest); };
+      const bb0 = () => window.__battle.b;
     }
     A.__log = [];
     R.__drawStat = { formal: 0, other: 0 };
+    R.__ultDraw = { drawn: 0, missing: 0 }; R.__fxLog = [];
   });
   await wait(250);
 }
@@ -183,14 +195,16 @@ async function runChar(page, id) {
   await scene('walk', async () => { await input(page, 0.4, 0); await wait(1300); const n = await now(page); await shotWhen(page, path.join(dir, '04-walk.png'), () => true, 10); return { drawn: n.drawn, anim: n.anim }; });
   await input(page, 0, 0); await wait(300);
   await holdFire(page, false);
-  // 攻撃：左の敵（近接は間合いの中）。小精霊のキャラは精霊が攻撃したときの「指示」
-  const near = profile === 'melee' ? [[-55, 0], [-62, 26]] : [[-150, 0], [-160, 40]];
+  // 攻撃：左の敵（近接は間合いの中）。小精霊のキャラは精霊が攻撃したときの「指示」。守護星環は星が回る半径（88）の上
+  const near = profile === 'melee' ? [[-55, 0], [-62, 26]] : def.weapon === 'orbit' ? [[-88, -10], [-62, -72]] : [[-150, 0], [-160, 40]];
   await placeEnemies(page, near);
   await scene('attack', async () => {
     await wait(3600);
     const n = await shotWhen(page, path.join(dir, '05-attack.png'), (q) => q.anim === 'attack' && hitFrames(profile, 'attack', R.sheets.attack).includes(q.frame));
     return { drawnAtk: n ? n.drawn : (await now(page)).drawn };
   });
+  // 守護星環：強化（Lv7 で常時展開）の前に、立ち止まって星環が現れるのを待つ（消えている 3 秒＋出ている 3.2 秒）
+  if (def.weapon === 'orbit') await scene('orbit', async () => { await input(page, 0, 0); await wait(7000); });
   // 連続攻撃：主武器を最大 Lv8 に（斬撃・弾が増える。雷鳴衝は Lv8 の二重衝撃波で。常駐型・小精霊は Lv5 以上で連続攻撃）
   await st(page, () => { const b = window.__battle.b, w = b.weapons[0]; for (let i = 0; i < 7; i++) b.addWeapon(w.beh, true); });
   await wait(300);
@@ -219,13 +233,22 @@ async function runChar(page, id) {
   await placeEnemies(page, [[-140, 0], [140, 30], [0, -150], [60, 140]]);
   await wait(300);
   await scene('ult', async () => {
+    await st(page, () => { const R = window.__battle.renderer; R.__ultDraw = { drawn: 0, missing: 0 }; R.__fxLog = []; });
     await st(page, () => { const b = window.__battle.b; b.player.ult = 100; b.requestUlt(); });
     await wait(3000);
+    // 必殺技の提供エフェクト（fxArt の ultFxFor）を出した瞬間の動作・コマ
+    const ux = await st(page, async () => {
+      const F = await import('/js/render/fxArt.js');
+      const R = window.__battle.renderer, names = F.ultFxFor(window.__battle.b.charDef).map((x) => x[0]);
+      return { names, at: (R.__fxLog || []).filter((q) => names.includes(q.name)).map((q) => q.anim + ':' + q.f), body: Object.assign({}, R.__ultDraw) };
+    });
     if (SHOTS) {
       await st(page, () => { const b = window.__battle.b; b.player.ult = 100; b.requestUlt(); });
-      await shotWhen(page, path.join(dir, '10-ult.png'), (q) => q.anim === 'ult' && q.frame >= Math.floor(R.sheets.ult / 2), 2500);
+      const pk = ultPeakFrame(id);
+      await shotWhen(page, path.join(dir, '10-ult.png'), (q) => q.anim === 'ult' && (pk !== null ? q.frame === pk + 1 : q.frame >= Math.floor(R.sheets.ult / 2)), 2500);
       await wait(2500);
     }
+    return { ultFx: ux };
   });
   await clearEnemies(page);
   // 被弾
@@ -280,6 +303,18 @@ async function runChar(page, id) {
   R.sync = { attack: syncOf('attack'), combo: syncOf('combo') };
   const subs = (sc.cast ? sc.cast.log : []).filter((q) => q.k === 'sub');
   R.sync.cast = { subFires: subs.length, inCast: subs.filter((q) => q.s === 'cast').length };
+  // 必殺技：本体が消えずに描かれていたか。提供エフェクトが「放つ」コマ（無ければ発動と同時）に出たか
+  const U = sc.ult.ultFx, pk = ultPeakFrame(id);
+  R.ult = { peak: pk, fxNames: U.names, fxAt: U.at, body: U.body };
+  R.checks.ultBody = U.body.drawn > 0 && U.body.missing === 0;
+  if (pk !== null) R.checks.ultFxAtPeak = U.at.length >= U.names.length && U.at.every((x) => x === 'ult:' + pk);
+  // 守護星環：星環が現れた更新（立ち止まっていて何もしていなければ、詠唱の手を掲げるコマ）
+  const orb = Object.values(sc).flatMap((q) => (q.log || []).filter((x) => x.k === 'orbit'));
+  if (orb.length) R.sync.orbit = { appear: orb.length, still: orb.filter((x) => !x.moving).length, onPeak: orb.filter((x) => x.s === 'cast' && x.f === 3).length, at: orb.map((x) => x.s + ':' + x.f + (x.moving ? '(移動中)' : '')) };
+  if (def.weapon === 'orbit') {
+    const o = ((sc.orbit && sc.orbit.log) || []).filter((x) => x.k === 'orbit' && !x.moving);
+    R.checks.orbitCast = o.length >= 1 && o.every((x) => x.s === 'cast' && x.f === 3);
+  }
   R.draw = { formal: R.draw1.formal + R.draw2.formal, other: R.draw1.other + R.draw2.other };
   for (const s of Object.values(R.scenes)) if (s.log && s.log.length > 40) s.log = s.log.slice(0, 40);
   return R;
@@ -295,7 +330,7 @@ for (const id of IDS) {
   R.sec = Math.round((Date.now() - t0) / 1000);
   report.chars.push(R);
   const bad = Object.entries(R.checks).filter(([, v]) => !v).map(([k]) => k);
-  console.log(`${id.padEnd(12)} ${R.profile.padEnd(7)} 未表示 ${JSON.stringify(R.missing)} ${bad.length ? '× ' + bad.join(',') : '向き OK'} 同期(攻撃のコマ/攻撃中/全発射) 攻撃 ${R.sync.attack.onHit}/${R.sync.attack.inAttack}/${R.sync.attack.fires} 連続 ${R.sync.combo.onHit}/${R.sync.combo.inAttack}/${R.sync.combo.fires} 詠唱 ${R.sync.cast.inCast}/${R.sync.cast.subFires} 1枚絵 ${R.draw.other} エラー ${R.errors.length} (${R.sec}s)`);
+  console.log(`${id.padEnd(12)} ${R.profile.padEnd(7)} 未表示 ${JSON.stringify(R.missing)} ${bad.length ? '× ' + bad.join(',') : '向き・必殺技 OK'} 同期(攻撃のコマ/攻撃中/全発射) 攻撃 ${R.sync.attack.onHit}/${R.sync.attack.inAttack}/${R.sync.attack.fires} 連続 ${R.sync.combo.onHit}/${R.sync.combo.inAttack}/${R.sync.combo.fires} 詠唱 ${R.sync.cast.inCast}/${R.sync.cast.subFires}${R.sync.orbit ? ' 星環 ' + R.sync.orbit.at.join(',') : ''} 必殺技の演出 ${R.ult.fxAt.join(',')} 本体 ${R.ult.body.drawn}/${R.ult.body.drawn + R.ult.body.missing} 1枚絵 ${R.draw.other} エラー ${R.errors.length} (${R.sec}s)`);
 }
 
 // 修正版待ちのキャラを選んだ状態で出撃 → リオで出撃し、そのキャラのシートは読み込まない
@@ -307,7 +342,7 @@ if (!ONLY) {
   }
   const req = await st(page, () => performance.getEntriesByType('resource').filter((e) => /battle\/animations\//.test(e.name)).map((e) => e.name.split('/').pop()));
   report.pending = { runs: pend, loadedPendingSheets: req.filter((r) => PENDING_MOTION_IDS.some((p) => r.startsWith(p + '_'))) };
-  console.log('修正版待ち：' + pend.map((p) => `${p.selected}→${p.deployed}`).join(' ') + `／読み込んだシート ${report.pending.loadedPendingSheets.length} 件`);
+  console.log(`修正版待ち：${pend.length} 人` + (pend.length ? ' ' + pend.map((p) => `${p.selected}→${p.deployed}`).join(' ') : '') + `／読み込んだシート ${report.pending.loadedPendingSheets.length} 件`);
 }
 report.errors = page.errors.slice();
 await ctx.close();
