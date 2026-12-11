@@ -3,7 +3,8 @@
 #   python3 tools/make-motion-sheet.py
 #   入力：tests/e2e/out/all-motion/60/{キャラID}/NN-{動作}.png（node tests/playtest/all-motion.mjs --shots）
 #   出力：docs/playtest/all-motion/{キャラID}.webp … 1 キャラ 13 場面（戦闘画面から主人公のまわりを切り出し）
-#         docs/playtest/all-motion/overview-{1,2,3}.webp … 7 キャラずつ、待機・右へ走る・左へ走る・攻撃・必殺技・被弾・死亡
+#         docs/playtest/all-motion/overview-{1..5}.webp … 7 キャラずつ（レア度順）、待機・右へ走る・左へ走る・攻撃・必殺技・被弾・死亡
+#         docs/playtest/all-motion/overview-repair8.webp … 修正版 8 体だけの一覧（同じ 7 場面）
 # =============================================================
 import glob
 import os
@@ -20,6 +21,7 @@ NAMES = {'01-idle': 'idle', '02-run-right': 'run right', '03-run-left': 'run lef
          '12-victory': 'victory', '13-death': 'death'}
 OVERVIEW = ['01-idle', '02-run-right', '03-run-left', '05-attack', '10-ult', '11-hurt', '13-death']
 CELL = 150  # 1 場面の大きさ（px）
+REPAIRED = ['n_garo', 'r_zeke', 'sr_rin', 'ssr_glacies', 'lr_seraphina', 'lr_abyss', 'mr_zenova', 'ex_voidzero']  # 修正版 8 体
 
 
 def cell(path, label):
@@ -35,7 +37,7 @@ def cell(path, label):
 def main():
     os.makedirs(OUT, exist_ok=True)
     ids = sorted(d for d in os.listdir(SRC) if os.path.isdir(os.path.join(SRC, d)))
-    order = ['n_', 'r_', 'sr_', 'ssr_', 'ur_', 'gr_']
+    order = ['n_', 'r_', 'sr_', 'ssr_', 'ur_', 'lr_', 'mr_', 'gr_', 'ex_']  # js/data/rarity.js の順
     ids.sort(key=lambda i: (next(k for k, p in enumerate(order) if i.startswith(p)), i))
     # キャラごと：7 + 6 の 2 段
     for cid in ids:
@@ -47,16 +49,20 @@ def main():
         for i, k in enumerate(keys):
             sheet.paste(cell(os.path.join(SRC, cid, k + '.png'), NAMES[k]), ((i % cols) * CELL, 24 + (i // cols) * (CELL + 16)))
         sheet.save(os.path.join(OUT, cid + '.webp'), quality=84, method=6)
-    # 一覧：7 キャラずつ
-    for g in range(0, len(ids), 7):
-        part = ids[g:g + 7]
+    # 一覧：7 キャラずつ。修正版 8 体だけの一覧も
+    def overview(part, name):
         sheet = Image.new('RGB', (110 + len(OVERVIEW) * CELL, len(part) * (CELL + 16)), (10, 12, 22))
         d = ImageDraw.Draw(sheet)
         for r, cid in enumerate(part):
             d.text((6, r * (CELL + 16) + 70), cid, fill=(255, 220, 120), font=font)
             for c, k in enumerate(OVERVIEW):
                 sheet.paste(cell(os.path.join(SRC, cid, k + '.png'), NAMES[k]), (110 + c * CELL, r * (CELL + 16)))
-        sheet.save(os.path.join(OUT, 'overview-%d.webp' % (g // 7 + 1)), quality=84, method=6)
+        sheet.save(os.path.join(OUT, name), quality=84, method=6)
+    for g in range(0, len(ids), 7):
+        overview(ids[g:g + 7], 'overview-%d.webp' % (g // 7 + 1))
+    rep = [i for i in REPAIRED if i in ids]
+    if rep:
+        overview(rep, 'overview-repair8.webp')
     print('%d キャラ → %s' % (len(ids), os.path.relpath(OUT, ROOT)))
 
 
