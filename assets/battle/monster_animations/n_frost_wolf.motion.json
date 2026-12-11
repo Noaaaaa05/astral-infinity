@@ -1,0 +1,159 @@
+{
+  "monster_id": "n_frost_wolf",
+  "name": "フロストウルフ",
+  "frame_total": 67,
+  "frame_width": 128,
+  "frame_height": 128,
+  "source_facing": "right",
+  "actions": {
+    "idle": {
+      "path": "assets/battle/monster_animations/n_frost_wolf_idle.webp",
+      "frame_count": 4,
+      "frame_width": 128,
+      "frame_height": 128,
+      "anchor_px": [
+        64,
+        116
+      ],
+      "preview_frame_ms": 180,
+      "loop": true
+    },
+    "move": {
+      "path": "assets/battle/monster_animations/n_frost_wolf_move.webp",
+      "frame_count": 6,
+      "frame_width": 128,
+      "frame_height": 128,
+      "anchor_px": [
+        64,
+        116
+      ],
+      "preview_frame_ms": 120,
+      "loop": true
+    },
+    "run": {
+      "path": "assets/battle/monster_animations/n_frost_wolf_run.webp",
+      "frame_count": 6,
+      "frame_width": 128,
+      "frame_height": 128,
+      "anchor_px": [
+        64,
+        116
+      ],
+      "preview_frame_ms": 85,
+      "loop": true
+    },
+    "attack": {
+      "path": "assets/battle/monster_animations/n_frost_wolf_attack.webp",
+      "frame_count": 6,
+      "frame_width": 128,
+      "frame_height": 128,
+      "anchor_px": [
+        64,
+        116
+      ],
+      "preview_frame_ms": 90,
+      "loop": false
+    },
+    "special": {
+      "path": "assets/battle/monster_animations/n_frost_wolf_special.webp",
+      "frame_count": 9,
+      "frame_width": 128,
+      "frame_height": 128,
+      "anchor_px": [
+        64,
+        116
+      ],
+      "preview_frame_ms": 90,
+      "loop": false
+    },
+    "cast": {
+      "path": "assets/battle/monster_animations/n_frost_wolf_cast.webp",
+      "frame_count": 6,
+      "frame_width": 128,
+      "frame_height": 128,
+      "anchor_px": [
+        64,
+        116
+      ],
+      "preview_frame_ms": 130,
+      "loop": false
+    },
+    "hurt": {
+      "path": "assets/battle/monster_animations/n_frost_wolf_hurt.webp",
+      "frame_count": 4,
+      "frame_width": 128,
+      "frame_height": 128,
+      "anchor_px": [
+        64,
+        116
+      ],
+      "preview_frame_ms": 100,
+      "loop": false
+    },
+    "death": {
+      "path": "assets/battle/monster_animations/n_frost_wolf_death.webp",
+      "frame_count": 6,
+      "frame_width": 128,
+      "frame_height": 128,
+      "anchor_px": [
+        64,
+        116
+      ],
+      "preview_frame_ms": 130,
+      "loop": false
+    },
+    "spawn": {
+      "path": "assets/battle/monster_animations/n_frost_wolf_spawn.webp",
+      "frame_count": 4,
+      "frame_width": 128,
+      "frame_height": 128,
+      "anchor_px": [
+        64,
+        116
+      ],
+      "preview_frame_ms": 125,
+      "loop": false
+    },
+    "despawn": {
+      "path": "assets/battle/monster_animations/n_frost_wolf_despawn.webp",
+      "frame_count": 4,
+      "frame_width": 128,
+      "frame_height": 128,
+      "anchor_px": [
+        64,
+        116
+      ],
+      "preview_frame_ms": 110,
+      "loop": false
+    },
+    "unique_a": {
+      "path": "assets/battle/monster_animations/n_frost_wolf_unique_a.webp",
+      "frame_count": 6,
+      "frame_width": 128,
+      "frame_height": 128,
+      "anchor_px": [
+        64,
+        116
+      ],
+      "preview_frame_ms": 130,
+      "loop": false
+    },
+    "unique_b": {
+      "path": "assets/battle/monster_animations/n_frost_wolf_unique_b.webp",
+      "frame_count": 6,
+      "frame_width": 128,
+      "frame_height": 128,
+      "anchor_px": [
+        64,
+        116
+      ],
+      "preview_frame_ms": 130,
+      "loop": false
+    }
+  },
+  "notes": [
+    "Provisional ID: map to existing game monster ID.",
+    "Irregular source grids; inspect in-game.",
+    "Despawn rebuilt from death pose with alpha fade."
+  ]
+}
