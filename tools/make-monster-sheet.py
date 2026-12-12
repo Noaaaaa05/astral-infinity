@@ -124,7 +124,7 @@ def main():
         for c, k in enumerate(OV_SCENES):
             key = k
             if k == 'strike' and not os.path.exists(os.path.join(SHOT, gid, 'strike.png')):
-                key = next((x for x in ('fuse', 'charge-dash', 'escape') if os.path.exists(os.path.join(SHOT, gid, x + '.png'))), k)
+                key = next((x for x in ('fuse', 'charge-dash', 'escape', 'attack') if os.path.exists(os.path.join(SHOT, gid, x + '.png'))), k)
             if k == 'shot' and not os.path.exists(os.path.join(SHOT, gid, 'shot.png')):
                 key = 'elite-strike' if os.path.exists(os.path.join(SHOT, gid, 'elite-strike.png')) else 'attack'
             sheet.paste(shot(gid, key, dict(SCENES).get(key, key)), (90 + c * SC, r * (SC + 14)))

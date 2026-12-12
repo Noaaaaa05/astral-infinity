@@ -132,7 +132,7 @@ const spawn = (page, type, opt = {}) => st(page, ([type, opt]) => {
   const e = b.spawnEnemy(type, p.x + (opt.dx ?? 120), p.y + (opt.dy ?? 0), { elite: !!opt.elite, force: true });
   if (!e) return null;
   if (opt.still) { e.speed = 0; e.atk = 0; e.shootT = 1e9; e.stateT = 1e9; e.kbRes = 1; }
-  if (opt.tough) { e.hp = e.maxHp = 1e12; }
+  if (opt.tough) { e.hp = e.maxHp = 1e12; if (e.life > 0) e.life = 1e9; } // 宝ゴブリンが時間切れで逃げないように（逃走の確認では短くする）
   M.track.set(e.id, []);
   return e.id;
 }, [type, opt]);
@@ -303,6 +303,8 @@ async function runMonster(page, id) {
         if (hits.length >= 3) break;
         // 寄ってこない敵（周回・距離を取る）にはプレイヤーから近づく
         await st(page, (sid) => { const b = window.__battle.b, e = b.enemies.find((k) => k.id === sid); if (e) { const p = b.player, d = Math.hypot(e.x - p.x, e.y - p.y) || 1; window.__inp = d > 30 ? { x: (e.x - p.x) / d, y: (e.y - p.y) / d } : { x: 0, y: 0 }; } }, sid);
+        // それでも触れない（周回する鬼火など）ときは、敵をプレイヤーに触れる位置へ置く（当たるかどうかはエンジンが決める）
+        if (!hits.length && Date.now() - t0 > 4500) await st(page, (sid) => { const b = window.__battle.b, e = b.enemies.find((k) => k.id === sid); if (e) { const p = b.player, d = Math.hypot(e.x - p.x, e.y - p.y) || 1, k = (e.r + p.r - 6) / d; e.x = p.x + (e.x - p.x) * k; e.y = p.y + (e.y - p.y) * k; } }, sid);
       }
       await st(page, () => { window.__inp = { x: 0, y: 0 }; const p = window.__battle.b.player; p.buffs.invuln = 1e9; });
       const L = await track(page, sid);
