@@ -35,7 +35,8 @@
 | battle/animations | キャラの正式アニメ（横並びのコマ画像） | `{キャラID}_{動作}.webp`（動作：idle walk run dash dodge attack combo cast summon ult hurt death victory awaken） |
 | battle/monster_animations | 通常モンスターの正式アニメ（16 体導入済み） | 提供時の名前のまま `{素材ID}_{動作}.webp` ＋ `{素材ID}.motion.json`（下記「モンスターの正式アニメーション」） |
 | battle/boss_animations | 巨大ボスの正式アニメ（16 体導入済み） | 提供時の名前のまま `{boss_id}_{動作}.webp` ＋ `{boss_id}.motion.json`（下記「巨大ボスの正式アニメーション」） |
-| battle/elite_animations・hidden_boss_animations | 強敵・隠しボスの正式アニメ（今後） | 通常モンスターと同じ |
+| battle/elite_animations | 強敵モンスターの正式アニメ（16 体導入済み） | 提供時の名前のまま `{asset_id}_{動作}.webp` ＋ `{asset_id}.motion.json`（下記「強敵モンスターの正式アニメーション」） |
+| battle/hidden_boss_animations | 隠しボスの正式アニメ（今後） | 通常モンスターと同じ |
 | battle/effect_sheets | エフェクトのコマアニメ | `{エフェクト名}.webp` |
 | illustrations/cutins | 必殺技カットイン | `{キャラID}.webp` |
 | ui/backgrounds | 画面背景 | `{画面名}.webp`（home・gacha など） |
@@ -171,6 +172,18 @@
 - 先読み：そのステージの巨大ボスのシートだけを読み、ほかの巨大ボスのシートは解放（`releaseAssets('ganim', …)`）。
 - 素材の調整：`tools/clean-boss-sheets.py`（枠線・切れ端・端の切れ目・白フチ・堕天使の切り直し・大きさの補正・WebP 化。手順はファイルの先頭）。
 - 確認：`npm test`（`tests/unit/giant.test.mjs`）→ `node tests/playtest/giant-motion.mjs --only {boss_id} --shots` → `python3 tools/make-giant-sheet.py`（`docs/playtest/giant-motion/`）。
+
+### 強敵モンスターの正式アニメーション（16 体導入済み）
+
+提供 ZIP `astral_elite16_implementation`（説明書・一覧・攻撃の設計・元の切り出し枠は `assets/_source/motion/elite16/`）の 16 体、197 シート・1,388 コマ（160×160、基準点 [80,148]）。
+動作の数・名前は強敵ごとに違う（12〜15 動作。一覧は `docs/ASSET_STATUS.md`）。ゲーム ID は `em_{素材ID}`（`js/data/eliteMonsters.js`。既存の敵・ボス・巨大ボスの表とは別）。
+
+- 登録：`node tools/build-asset-manifest.mjs` が `elite_animations/*.motion.json` を読み、マニフェストに `eanim/{素材ID}_{動作}` を登録する（`frames`・`fw`/`fh`・基準点・コマの時間・ループ・`bh`（体の高さ）・`face`（左向きの素材は -1・右向きは 1・正面向きは無し＝反転しない））。コマ数は JSON の `frame_count` で、プログラムには書かない。戦闘用の 1 枚絵 `belite/{素材ID}` は予告・図鑑・読み込み失敗時の代わりに使う。
+- 使う場所：`js/render/eliteRender.js`（元のシートから直接切り出して滑らかに描く）。攻撃の動作は各攻撃の `motion`、素材に無い動作は `ELITE_ACT_FALLBACK` の順に代わりの動作（例：combo → special → attack、teleport → cast → despawn）。
+- 攻撃との同期：予兆の時間（予兆の始まり → 判定）に動作の前半を再生し、**判定の瞬間に「当たるコマ」**（攻撃ごとの `hitF`、省略時は 55%）、残りは攻撃後の硬直のあいだに再生する。2 段目・連射などの追加の判定は、前の判定の直後から動作をもう一度再生して、その判定に当たるコマを合わせる。
+- 先読み：そのステージの強敵のシートと、その強敵が使うエフェクト・弾・召喚する敵の素材だけを読み、ほかの強敵のシートは解放（`releaseAssets('eanim', …)`）。巨大ボスのシートも持たない。
+- 素材の調整：`tools/clean-elite-sheets.py`（足元の灰色の線・体のすき間の白背景・白フチ。手順はファイルの先頭）。
+- 確認：`npm test`（`tests/unit/elite.test.mjs`）→ `node tests/playtest/elite-motion.mjs --only em_{素材ID} --shots` → `python3 tools/make-elite-sheet.py`（`docs/playtest/elite-motion/`）。
 
 ## 素材を作り直すとき
 

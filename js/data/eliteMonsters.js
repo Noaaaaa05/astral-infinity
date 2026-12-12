@@ -79,7 +79,7 @@ const WORLD_THEME = { 1: 'forest', 2: 'cave', 3: 'ruins', 4: 'inferno', 5: 'tund
 /**
  * 強敵の項目
  *   art   … 素材 ID（eanim/{art}_{動作}・belite/{art}）。face … 素材の向き 'left'|'right'|'front'（front は左右反転しない）
- *   arch  … 行動の型 melee（近接）| fast（高速）| heavy（重装・鈍足）| guard（防御型）| magic（魔法・距離を取る）| summoner（召喚）| flying（飛行）
+ *   arch  … 行動の型 melee（近接）| fast（高速）| heavy（重装・鈍足）| charger（突進）| guard（防御型）| ranged（遠距離・間合いを保つ）| magic（魔法・距離を取る）| summoner（召喚）| flying（飛行）
  *   keep  … 距離を取る型が保つ距離。fly … 飛行の高さ（px）。size … 体の高さ（ゲーム座標 px）。r … 判定の半径
  *   body  … 素材の待機 1 コマ目の体の高さ（px。160×160 のコマの中）。size ÷ body が描く倍率（全動作で同じ倍率＝攻撃で体を伸ばしても大きさが変わらない）
  *   order … 動作のコマの再生順の上書き（素材の並びが不自然なもの）
@@ -219,7 +219,7 @@ export const ELITE_MONSTERS = {
     ],
   },
   em_abyss_octopus: {
-    no: 12, art: 'abyss_octopus', name: '深淵触手獣', title: '深海の捕食者', elem: 'ice', arch: 'guard', face: 'front', keep: 170,
+    no: 12, art: 'abyss_octopus', name: '深淵触手獣', title: '深海の捕食者', elem: 'ice', arch: 'ranged', face: 'front', keep: 200,
     hp: 10400, atk: 87, size: 138, body: 116, r: 36, speed: 46, c1: '#2a3a6a', c2: '#5ad0ff', aura: '#3a8aff', world: 7,
     phase2: { name: '深淵の渦', effect: '旋回が二重の渦に・水弾が三筋に' }, intro: '渦潮の中から触手が伸びる', defeat: '泡となって海に還る',
     fx: { circle: '#5ad0ff', dissolve: ['#5ad0ff', '#2a3a6a', '#ffffff'], spawn: 'water_wave', defeat: 'water_wave' },

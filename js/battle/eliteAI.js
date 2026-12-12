@@ -145,7 +145,7 @@ export function createEliteEntity(b, e, id) {
     id, def, state: 'enter', st: 0, phase: 1, enraged: false, p2Done: false, enrDone: false, queue: [],
     act: null, want: null, last: null, lastA: null, cds: {}, gap: 0.6, moveT: 0, strafe: b.rng() < 0.5 ? 1 : -1, strafeT: 0,
     stg: 0, stgLock: 0, stgT: 0, vulnT: 0, guardT: 0, guardCd: 4, burst: 0, telCd: 3, tel: null,
-    summons: [], used: {}, hits: 0, hov: def.fly || 0, hurtAt: -9, chain: null, transT: 0,
+    summons: [], used: {}, hits: 0, hov: def.fly || 0, hurtAt: -9, chain: null, transT: 0, leap: null, leapCd: 2.5, jumpH: 0,
   };
   if (b.ew && b.ew.skip) { e.invuln = e.enter = 0.4; b.ew.introT = Math.min(b.ew.introT, 0.5); }
   setAnim(b, e, 'spawn', { dur: e.enter });
@@ -170,11 +170,12 @@ export function updateElite(b, e, dt) {
   if (m.vulnT > 0) m.vulnT -= dt;
   if (m.guardCd > 0) m.guardCd -= dt;
   if (m.telCd > 0) m.telCd -= dt;
+  if (m.leapCd > 0) m.leapCd -= dt;
   m.burst = Math.max(0, m.burst - dt * e.maxHp * 0.02); // 直近の被ダメージ（防御の構えのきっかけ）
   for (const k in m.cds) if (m.cds[k] > 0) m.cds[k] -= dt;
   const armor = def.armor && m.vulnT <= 0 && m.state !== 'stagger' ? def.armor : 1;
   e.dmgTakenMul = armor * (m.state === 'stagger' ? STAGGER_MUL : 1) * (m.vulnT > 0 ? VULN_MUL : 1) * (m.state === 'guard' ? (def.guardMul || 0.5) : 1);
-  e.noTouch = m.state === 'enter' || m.state === 'trans' || m.state === 'stagger' || m.state === 'tele' || m.state === 'dead' || !!(m.act && m.act.dashing);
+  e.noTouch = m.state === 'enter' || m.state === 'trans' || m.state === 'stagger' || m.state === 'tele' || m.state === 'leap' || m.state === 'dead' || !!(m.act && m.act.dashing);
   if (m.summons.length) m.summons = m.summons.filter((s) => !s.dead && s.summonOf === e.id);
   updateHover(b, e, dt);
 
@@ -192,7 +193,7 @@ export function updateElite(b, e, dt) {
     if (m.transT <= 0) { e.invuln = 0; toIdle(b, e, 0.3); }
     return;
   }
-  if (m.queue.length && m.state !== 'stagger' && m.state !== 'tele') { startTransition(b, e, m.queue.shift()); return; }
+  if (m.queue.length && m.state !== 'stagger' && m.state !== 'tele' && m.state !== 'leap') { startTransition(b, e, m.queue.shift()); return; }
   if (m.state === 'stagger') {
     m.stgT -= dt;
     if (m.stgT <= 0) { m.stg = 0; m.stgLock = STAGGER_LOCK; setAnim(b, e, 'recover', { dur: 0.45 }); toIdle(b, e, 0.5, true); b.emit('eliteStagger', { on: false }); }
@@ -209,6 +210,7 @@ export function updateElite(b, e, dt) {
     return;
   }
   if (m.state === 'tele') { stepTeleport(b, e, dt); return; }
+  if (m.state === 'leap') { stepLeap(b, e, dt); return; }
   // 攻撃中
   if (m.act) {
     const a = m.act;
@@ -233,7 +235,7 @@ export function updateElite(b, e, dt) {
   if (def.teleport && m.telCd <= 0 && m.gap > -0.5) {
     const near = def.arch !== 'magic' || def.keep > 200 ? d < 105 : false;
     const far = def.arch === 'magic' && def.keep <= 200 && d > 330;
-    if (near || far) { startTeleport(b, e, near ? 'away' : 'behind'); return; }
+    if (near || far) { startTeleport(b, e, near ? 'away' : 'behind', near ? null : m.want); return; } // 狙った技があれば、その技が届く位置へ
   }
   // 防御の構え（魔導機兵）：短い時間に大きなダメージを受けたら構える
   if (def.guardMul && m.guardCd <= 0 && m.burst > e.maxHp * 0.035) { startGuard(b, e); return; }
@@ -254,11 +256,15 @@ export function updateElite(b, e, dt) {
       m.want = null; m.moveT = 0;
       if (m.act) return;
     } else {
+      // 間合いを詰める技（跳躍・疾駆・滑空。ダメージは無い）：逃げ続ける相手に追いつけないとき
+      if (d > want.max + 50 && m.moveT > 0.6 && m.leapCd <= 0 && def.arch !== 'magic' && def.arch !== 'summoner' && def.arch !== 'ranged') { startLeap(b, e, want, d); return; }
+      // 瞬間移動できる魔法型（深紅の魔王）：近接の技を狙って届かなければ、背後へ跳ぶ
+      if (def.teleport && def.arch === 'magic' && d > want.max + 50 && m.moveT > 0.6 && m.telCd <= 0) { startTeleport(b, e, 'behind', want); return; }
       const dir = d > want.max ? 1 : -1;
       mx = dx / d * dir; my = dy / d * dir;
       const close = want.a.kind === 'cone' || want.a.kind === 'arc' || want.a.at === 'self';
       // 近接の攻撃を選んだら走って詰める（高速型はプレイヤーの移動速度 150 より速い・重装型は遅い）
-      if (dir > 0 && (close || d > want.max + 160)) { sp *= def.arch === 'fast' ? 1.8 : def.arch === 'heavy' || def.arch === 'guard' ? 1.6 : 1.95; run = true; }
+      if (dir > 0 && (close || d > want.max + 160)) { sp *= (def.arch === 'fast' ? 1.8 : def.arch === 'heavy' || def.arch === 'guard' || def.arch === 'ranged' ? 1.6 : 1.95) * (1 + Math.min(0.3, m.moveT * 0.25)); run = true; }
     }
   } else if (m.gap <= 0) {
     const w = chooseAttack(b, e, d);
@@ -269,7 +275,7 @@ export function updateElite(b, e, dt) {
     m.strafeT -= dt;
     if (m.strafeT <= 0) { m.strafeT = 1.2 + b.rng() * 1.4; if (b.rng() < 0.5) m.strafe *= -1; }
     const radial = d > keep * 1.25 ? 1 : d < keep * 0.75 ? -1 : 0;
-    const side = def.arch === 'fast' || def.arch === 'magic' || def.arch === 'summoner' || def.arch === 'flying' ? 0.8 : 0.35;
+    const side = def.arch === 'fast' || def.arch === 'magic' || def.arch === 'summoner' || def.arch === 'flying' || def.arch === 'ranged' ? 0.8 : 0.35;
     mx = dx / d * radial - dy / d * m.strafe * side; my = dy / d * radial + dx / d * m.strafe * side;
     const l = Math.hypot(mx, my);
     if (l > 0.01) { mx /= l; my /= l; sp *= radial ? 1 : 0.6; } else { mx = 0; my = 0; }
@@ -764,18 +770,69 @@ function stepDash(b, e, a, dt) {
   clampArena(b, e);
   if (k >= 1) { a.dashing = false; e.vx = 0; e.vy = 0; if (a.dizzy && a.a.dizzy && a.t > a.recStart - DASH_DUR - 0.05) { e.em.vulnT = Math.max(e.em.vulnT, a.dizzy); b.emit('eliteWeak', { on: true, t: a.dizzy, dizzy: true }); } }
 }
+
+// ------------------------------------------------------------
+// 間合いを詰める技（攻撃ではない・ダメージは無い）
+//   重い型・近接型は跳躍（放物線）、高速型は疾駆、飛行型は滑空。プレイヤーの手前（狙った攻撃の届く距離の 6 割）に降り、
+//   続けてその攻撃の予兆を出す（予兆の長さはいつもどおり）。降りる位置はプレイヤーに重ならない。
+// ------------------------------------------------------------
+const LEAP_CD = [4.2, 3.4, 2.8];
+function startLeap(b, e, want, d) {
+  const m = e.em, def = m.def, p = b.player;
+  const dx = p.x - e.x, dy = p.y - e.y;
+  const stop = Math.max(e.r + 34, Math.min(140, want.max * 0.6));
+  const dist = Math.max(0, Math.min(d - stop, 330));
+  const kind = def.fly ? 'glide' : def.arch === 'fast' ? 'dash' : 'jump';
+  const dur = kind === 'jump' ? 0.62 : kind === 'dash' ? 0.4 : 0.5;
+  m.leap = { t: 0, dur, sx: e.x, sy: e.y, tx: e.x + dx / d * dist, ty: e.y + dy / d * dist, kind, stop, maxD: 360 };
+  m.state = 'leap';
+  m.leapCd = LEAP_CD[phaseIdx(m)];
+  if (Math.abs(dx) > 18) e.face = dx > 0 ? 1 : -1;
+  setAnim(b, e, kind === 'jump' ? 'move' : 'run', { loop: true });
+  b.emit('sfx', { name: 'dash' });
+  if (kind === 'jump') b.addFx({ type: 'ring', x: e.x, y: e.y + e.r * 0.6, r0: e.r * 0.5, r1: e.r * 1.6, life: 0.3, color: '#d8c8a8' });
+}
+function stepLeap(b, e, dt) {
+  const m = e.em, L = m.leap;
+  if (!L) { toIdle(b, e, 0); return; }
+  L.t += dt;
+  // 降りる位置は今のプレイヤーの手前（跳んでいる間に逃げても、手前に降りる。重なりはしない）
+  const p = b.player, ddx = p.x - L.sx, ddy = p.y - L.sy, dd = Math.hypot(ddx, ddy) || 1;
+  const dist = Math.max(0, Math.min(dd - L.stop, L.maxD));
+  L.tx = L.sx + ddx / dd * dist; L.ty = L.sy + ddy / dd * dist;
+  const k = Math.min(1, L.t / L.dur);
+  const s = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+  const px = e.x, py = e.y;
+  e.x = L.sx + (L.tx - L.sx) * s; e.y = L.sy + (L.ty - L.sy) * s;
+  clampArena(b, e);
+  e.vx = (e.x - px) / Math.max(dt, 1e-3); e.vy = (e.y - py) / Math.max(dt, 1e-3);
+  m.jumpH = L.kind === 'jump' ? Math.sin(k * Math.PI) * 54 : 0;
+  if (k >= 1) {
+    m.jumpH = 0; m.leap = null; e.vx = 0; e.vy = 0;
+    m.state = 'idle'; m.moveT = 0; // 狙っていた攻撃（m.want）へそのまま続ける
+    if (L.kind === 'jump') {
+      b.addFx({ type: 'ring', x: e.x, y: e.y + e.r * 0.6, r0: e.r * 0.6, r1: e.r * 2.4, life: 0.4, color: '#d8c8a8' });
+      b.emit('shake', { amt: 4 });
+      b.emit('sfx', { name: 'quake' });
+    }
+    setAnim(b, e, 'idle', { loop: true });
+  }
+}
+
 /** 瞬間移動：消える（0.35 秒）→ 移動 → 現れる（0.35 秒）。行き先には印だけ（ダメージなし）。消えている間は接触ダメージなし */
-function startTeleport(b, e, mode) {
+function startTeleport(b, e, mode, want = null) {
   const m = e.em, p = b.player;
   const dx = e.x - p.x, dy = e.y - p.y, d = Math.hypot(dx, dy) || 1;
   let ang, dist;
   if (mode === 'away') { ang = Math.atan2(dy, dx) + (b.rng() - 0.5) * 1.6; dist = (m.def.keep || 220) + 20; }
-  else { ang = Math.atan2(-dy, -dx) + (b.rng() - 0.5) * 1.0; dist = 150; } // 背後へ
-  let tx = p.x + Math.cos(ang) * dist, ty = p.y + Math.sin(ang) * dist;
+  else { ang = Math.atan2(-dy, -dx) + (b.rng() - 0.5) * 1.0; dist = want ? Math.max(e.r + 40, Math.min(150, want.max * 0.75)) : 150; } // 背後へ（狙った攻撃があれば届く距離まで）
+  // 狙った技へ詰めるときは、消えている 0.35 秒のあいだにプレイヤーが進む先を基準にする（行き先の印は先に出る）
+  const lead = mode !== 'away' && want && p.moving ? 55 : 0;
+  let tx = p.x + p.dirX * lead + Math.cos(ang) * dist, ty = p.y + p.dirY * lead + Math.sin(ang) * dist;
   const A = b.arena;
   if (A) { const ax = tx - A.x, ay = ty - A.y, ad = Math.hypot(ax, ay), R = A.r - e.r; if (ad > R) { tx = A.x + ax / ad * R; ty = A.y + ay / ad * R; } }
   m.tel = { t: 0, x0: e.x, y0: e.y, tx, ty, moved: false };
-  m.state = 'tele'; m.telCd = mode === 'away' ? 6 : 7.5; m.want = null;
+  m.state = 'tele'; m.telCd = mode === 'away' ? 6 : want ? 3.4 : 7.5; m.want = want; m.moveT = 0; // 狙った技へ詰める瞬間移動は短い間隔で
   setAnim(b, e, 'teleport', { dur: 0.7 });
   b.addFx({ type: 'ring', x: tx, y: ty, r0: 8, r1: 46, life: 0.7, color: m.def.c2 });
   b.emit('sfx', { name: 'magic' });
@@ -789,8 +846,16 @@ function stepTeleport(b, e, dt) {
     T.moved = true; e.x = T.tx; e.y = T.ty;
     b.addFx({ type: 'puff', x: e.x, y: e.y, r: 40, life: 0.4, color: m.def.c2 });
     e.face = b.player.x >= e.x ? 1 : -1;
+    // 狙った技が届く位置に現れたら、そのまま技の予兆へ（予兆の長さはいつもどおり。行き先の印は 0.35 秒前から出ている）
+    const W = m.want, d = Math.hypot(b.player.x - e.x, b.player.y - e.y);
+    if (W && d >= W.min && d <= W.max && available(b, e, W.a)) {
+      e.alpha = 1; m.tel = null; m.state = 'idle'; m.gap = 0;
+      startAttack(b, e, W.a);
+      m.want = null; m.moveT = 0;
+      return;
+    }
   }
-  if (T.t >= 0.7) { e.alpha = 1; m.tel = null; toIdle(b, e, 0.25); }
+  if (T.t >= 0.7) { e.alpha = 1; m.tel = null; toIdle(b, e, m.want ? 0.1 : 0.25); }
 }
 function startGuard(b, e) {
   const m = e.em;
@@ -849,7 +914,7 @@ export function eliteOnHit(b, e, dmg) {
   if (!m || m.state === 'dead') return;
   m.burst += dmg;
   if ((m.state === 'idle' || m.state === 'move') && dmg > e.maxHp * 0.012 && b.t - m.hurtAt > 2.2) { m.hurtAt = b.t; setAnim(b, e, 'hurt', { dur: 0.35 }); }
-  if (m.state === 'enter' || m.state === 'trans' || m.state === 'stagger' || m.state === 'guard' || m.state === 'tele' || m.stgLock > 0) return;
+  if (m.state === 'enter' || m.state === 'trans' || m.state === 'stagger' || m.state === 'guard' || m.state === 'tele' || m.state === 'leap' || m.stgLock > 0) return;
   m.stg += dmg / e.maxHp / STAGGER_AT * (m.state === 'recovery' ? 1.6 : 1);
   if (m.stg >= 1) {
     m.stg = 1;
@@ -872,6 +937,7 @@ export function eliteOnDeath(b, e) {
   m.summons.length = 0;
   for (const s of b.enemies) if (s.summonOf === e.id && !s.dead) s.dead = true;
   if (b.pst) { b.pst.frozenT = 0; b.pst.dotT = 0; b.pst.slowT = 0; }
-  b.eliteCorpse = { x: e.x, y: e.y, r: e.r, face: e.face, id: e.bossId, t: 0, start: b.t, hov: m.hov || 0 };
+  b.eliteCorpse = { x: e.x, y: e.y, r: e.r, face: e.face, id: e.bossId, t: 0, start: b.t, hov: (m.hov || 0) + (m.jumpH || 0) };
+  m.jumpH = 0; m.leap = null;
   b.emit('eliteDefeat', { boss: e.bossId });
 }

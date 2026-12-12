@@ -93,7 +93,7 @@ function frameOf(def, ea, now) {
 }
 
 /** 飛行型の高さ（見た目だけ） */
-export function eliteHover(e) { return (e.em && e.em.hov) || 0; }
+export function eliteHover(e) { return e.em ? (e.em.hov || 0) + (e.em.jumpH || 0) : 0; }
 
 /**
  * 強敵の本体。影 → オーラ（第二形態・怒り）→ 溜めの光 → 残像 → 本体 → 被弾の光 → よろめき・防御・弱点 → 状態異常。

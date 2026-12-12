@@ -374,7 +374,7 @@ const rows = [
   ['戦闘武器', 'bweapon', weaponIds.size], ['装備イラスト', 'iequip', equipIds.size],
   ['地面', 'ground', WORLDS.length - 1], ['ワールド選択背景', 'worldsel', WORLDS.length - 1],
   ['フィールド配置物', 'prop', null], ['エフェクト', 'fx', null],
-  ['将来用エリート（戦闘/絵）', 'belite', null], ['将来用エリート絵', 'ielite', null], ['将来用巨大ボス', 'bgiant', null], ['将来用巨大ボス絵', 'igiant', null],
+  ['強敵の1枚絵（戦闘）', 'belite', null], ['強敵の絵', 'ielite', null], ['巨大ボスの1枚絵', 'bgiant', null], ['巨大ボスの絵', 'igiant', null],
   ['将来用隠しボス', 'bhidden', null], ['将来用隠しボス絵', 'ihidden', null],
   ['正式アニメーション', 'banim', charIds.size * ANIMS.length], ['敵アニメーション', 'manim', Object.keys(MONSTER_MOTIONS).length * MONSTER_ACTS.length], ['巨大ボスアニメ', 'ganim', null], ['強敵アニメ', 'eanim', null], ['カットイン', 'cutin', charIds.size],
 ];

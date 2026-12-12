@@ -25,6 +25,8 @@ const jsonOut = process.argv.includes('--json') ? process.argv[process.argv.inde
 const naive = process.argv.includes('--naive');
 // --nogacha: ガチャを引かない育成（progression.mjs --nogacha と同じ。推奨戦闘力に近い強さで挑む）
 const NOGACHA = process.argv.includes('--nogacha');
+// --diag: 強敵の状態ごとの時間（秒）と、狙った攻撃に届かなかった回数も出す（AI の調整用）
+const DIAG = process.argv.includes('--diag');
 function naiveInput(b) {
   const p = b.player, e = b.boss;
   if (!e || e.dead) { botInput(b); return; }
@@ -46,6 +48,8 @@ function runElite(stageId, seedV) {
   const b = new Battle({ stage, stats, charDef: CHAR_BY_ID[st.selectedChar], seed: seedV, headless: true, evolutionUnlocked: (st.progress.maxStage || 0) >= 15 });
   const dt = 1 / 30;
   let minHp = 1, hits = 0, hurtSum = 0, bossT0 = 0, breaks = 0, phase2 = false, enrage = false, maxHit = 0;
+  const states = {};
+  let wantT = 0, lastWant = null, miss = 0, distSum = 0, distN = 0;
   for (let i = 0; i < 900 / dt && !b.over; i++) {
     if (b.awaitingChoice) botChoose(b);
     if (b.chestOpen) b.closeChest();
@@ -59,10 +63,20 @@ function runElite(stageId, seedV) {
       if (ev.type === 'eliteEnrage') enrage = true;
     }
     minHp = Math.min(minHp, b.player.hp / b.player.maxHp);
+    const E = b.boss && b.boss.eliteMon && !b.boss.dead ? b.boss : null;
+    if (DIAG && E) {
+      const k = E.em.state + (E.em.want && E.em.state !== 'windup' && E.em.state !== 'active' && E.em.state !== 'recovery' ? '+want' : '');
+      states[k] = (states[k] || 0) + dt;
+      if (E.em.want && E.em.want !== lastWant) { lastWant = E.em.want; wantT = 0; }
+      if (E.em.want) wantT += dt;
+      if (!E.em.want && lastWant) { if (wantT > 1.55) miss++; lastWant = null; }
+      distSum += Math.hypot(b.player.x - E.x, b.player.y - E.y); distN++;
+    }
   }
   const r = b.result || b.summary(false);
   r.minHp = minHp;
-  return { b, r, x: { hits, hurt: +hurtSum.toFixed(2), maxHit: +maxHit.toFixed(2), fight: Math.round(b.t - bossT0), breaks, phase2, enrage } };
+  const diag = DIAG ? { states: Object.fromEntries(Object.entries(states).map(([k, v]) => [k, Math.round(v)])), miss, dist: Math.round(distSum / Math.max(1, distN)) } : undefined;
+  return { b, r, x: { hits, hurt: +hurtSum.toFixed(2), maxHit: +maxHit.toFixed(2), fight: Math.round(b.t - bossT0), breaks, phase2, enrage, diag } };
 }
 
 function develop() {
@@ -97,7 +111,7 @@ function tryElites() {
       if (r.cleared || tries >= 6) break;
     }
     rows.push(last);
-    log.push(`${last.id.padEnd(4)} ${ELITE_MONSTERS[last.boss].name.padEnd(8, '　')} ${last.cleared ? 'CLEAR' : 'FAIL '} tries ${tries} fight ${String(last.fight).padStart(3)}s 被弾 ${last.hits}回 計${last.hurt} 最大${last.maxHit} stagger ${last.breaks} p2 ${last.phase2 ? 'o' : '-'} 怒 ${last.enrage ? 'o' : '-'} minHp ${last.minHp.toFixed(2)} Lv${last.level} power ${last.power} / rec ${fmt(recommendedPower(STAGE_BY_ID[last.id].num))} 攻撃 ${JSON.stringify(last.used)}`);
+    log.push(`${last.id.padEnd(4)} ${ELITE_MONSTERS[last.boss].name.padEnd(8, '　')} ${last.cleared ? 'CLEAR' : 'FAIL '} tries ${tries} fight ${String(last.fight).padStart(3)}s 被弾 ${last.hits}回 計${last.hurt} 最大${last.maxHit} stagger ${last.breaks} p2 ${last.phase2 ? 'o' : '-'} 怒 ${last.enrage ? 'o' : '-'} minHp ${last.minHp.toFixed(2)} Lv${last.level} power ${last.power} / rec ${fmt(recommendedPower(STAGE_BY_ID[last.id].num))} 攻撃 ${JSON.stringify(last.used)}` + (last.diag ? '\n      状態 ' + JSON.stringify(last.diag) : ''));
     if (!last.cleared) break;
   }
 }

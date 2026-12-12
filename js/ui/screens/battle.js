@@ -441,7 +441,7 @@ class BattleCtx {
         case 'eliteSpawn': this.eliteSpawn(e.boss); break;
         case 'elitePhase': { const d = ELITE_MONSTERS[e.boss]; audio.sfx('roar'); this.giantBanner('第二形態', e.name, e.effect, d ? d.aura : '#ffb14a'); break; }
         case 'eliteEnrage': audio.sfx('roar'); audio.sfx('warning'); this.giantBanner('怒り状態', '攻撃が激化する！', '', '#ff3a4a'); break;
-        case 'eliteUlt': this.giantUltWarn(e.name, e.warn); break;
+        case 'eliteUlt': this.giantUltWarn(e.name, e.warn, true); break;
         case 'eliteStagger': if (e.on) { this.banner('よろめき！ 大ダメージのチャンス', '#ffe14d', true); audio.sfx('crit'); } break;
         case 'eliteWeak': if (e.on) this.banner(e.dizzy ? '目を回した！ 反撃のチャンス' : '隙あり！ 被ダメージ上昇', '#ffe24a'); break;
         case 'eliteGuard': if (e.on) this.banner('防御態勢！ 反撃に注意', '#9fd8ff'); break;
@@ -615,9 +615,10 @@ class BattleCtx {
     setTimeout(() => el.remove(), 2300);
   }
   /** 必殺技の予告：画面中央の上に技名と残り時間の帯 */
-  giantUltWarn(name, warn) {
+  giantUltWarn(name, warn, elite = false) {
     const u = this.ui.giantUlt;
     u.innerHTML = '';
+    u.classList.toggle('elite', elite); // 強敵：小さく、HP バーのすぐ下へ（画面の中ほどにいる強敵の頭に重ならない）
     const bar = h('i');
     u.append(h('span.hu-ic', '⚠'), h('b', name), bar);
     bar.style.animationDuration = Math.max(0.3, warn) + 's';

@@ -8,8 +8,8 @@
 
 | | 点数 |
 |---|---|
-| ゲームで使用中 | **549 / 663** |
-| 将来用に保管（対応するゲーム内データがまだ無い） | 70 |
+| ゲームで使用中 | **563 / 663** |
+| 将来用に保管（対応するゲーム内データがまだ無い） | 56 |
 | 使わない判断（設計の優先順位による） | 62 |
 | 対応する機能が無い | 8（地形 7・エフェクト 1） |
 
@@ -23,7 +23,7 @@
 | ちびキャラ参考 | 0 / 31 | ― | 参考資料。戦闘はドット絵、UI は立ち絵で揃えた |
 | モンスター（戦闘） | 16 / 16 | 戦闘（`gold_slime` はボス「キングジェリー」と、その手下「ジェリー兵」を兼用。大きさで区別） | ― |
 | モンスター（イラスト） | 16 / 16 | 図鑑・ステージ詳細 | ― |
-| エリート（戦闘・イラスト） | 2+2 / 16+16 | ボス「ガルヴォルグ」＝frost_werewolf、「オルドヴァイン」＝ancient_treant | 残り 14+14 は対応する敵がまだ無い（第2段階以降のワールド用に保管） |
+| エリート（戦闘・イラスト） | 16+2 / 16+16 | 戦闘用の 1 枚絵 16 枚：強敵討伐（強敵モンスター 16 体）の出現の予告・ステージ選択の一覧と詳細・図鑑・動作の読み込みに失敗したときの代わり（戦闘の動作は提供 ZIP astral_elite16 のシート）。イラスト 2 枚：ボス「ガルヴォルグ」＝frost_werewolf、「オルドヴァイン」＝ancient_treant | イラスト 14 枚は強敵 16 体とは別の顔ぶれ・別の絵柄（名前が同じ闇騎士・メデューサ・ミノタウロス・溶岩ゴーレムも、色・形が戦闘用の 1 枚絵と違う）のため、強敵には使わず保管 |
 | 巨大ボス（戦闘・イラスト） | 16+16 / 16+16 | 神域討伐（巨大ボス 16 体）：ステージ選択の一覧（戦闘用の 1 枚絵）・詳細と図鑑（イラスト）・登場の名前カード（イラスト）。戦闘中は別に提供された動作シート（下記） | ― |
 | 隠しボス（戦闘・イラスト） | 0 / 8+8 | ― | 対応する隠しボスがまだ無い（保管） |
 | 武器（ドット絵） | 81 / 81 | 戦闘の武器表示・HUD | ― |
@@ -33,7 +33,7 @@
 | 地形・オブジェクト | 73 / 80 | 戦闘フィールド（ワールドごとの配置）・宝箱 3 種・毒沼・ボス登場の円 | 各種ポータル 4・回復の泉・魔力の噴出口・召喚祭壇・強化祭壇：対応する仕組みが無い |
 | エフェクト | 99 / 100 | 武器・魔法・必殺技・属性・被弾・撃破・ドロップ・ボス攻撃・ガチャ | `rock_projectile`：岩を投げる攻撃が無い |
 
-合計：使用 549、未使用 114（キャラカード 31・ちびキャラ 31・エリート 28・隠しボス 16・地形 7・エフェクト 1）。
+合計：使用 563、未使用 100（キャラカード 31・ちびキャラ 31・エリートのイラスト 14・隠しボス 16・地形 7・エフェクト 1）。
 
 ## ID の対応で注意した点
 
@@ -78,7 +78,7 @@
 | 素材 | 数の目安 | 置き場所 |
 |---|---|---|
 | キャラの正式アニメーション（差し替え・描き直しがあれば） | ― | `assets/battle/animations/{キャラID}_{動作}.webp` ＋ `{キャラID}.motion.json`（差し替え手順は `assets/README.md`） |
-| 強敵・隠しボスの正式アニメーション（通常モンスター 16 体・巨大ボス 16 体は導入済み） | 24 種（強敵 16・隠しボス 8） | `assets/battle/elite_animations/`・`hidden_boss_animations/`（手順は `assets/README.md`「モンスターの正式アニメーション」） |
+| 隠しボスの正式アニメーション（通常モンスター 16 体・巨大ボス 16 体・強敵モンスター 16 体は導入済み） | 8 種 | `assets/battle/hidden_boss_animations/`（手順は `assets/README.md`「モンスターの正式アニメーション」） |
 | エフェクトのコマアニメ | 主要な攻撃・必殺技から | `assets/battle/effect_sheets/` |
 | 必殺技カットイン | 31 | `assets/illustrations/cutins/` |
 | メルティア・グリードミミック（戦闘・イラスト） | 2 + 2 | `assets/overrides/bboss/`・`iboss/` |
@@ -95,6 +95,7 @@
 | 修正版 8 体（提供 ZIP repair8） | 12 動作（ほかと同じ。ガロの hurt だけ 3、セラフィナ・アビスの ult だけ 10） | 計 603 | 導入済み。全コマの表示・左右の向き・攻撃の同期・必殺技（本体が消えない・放つコマで演出）を確認（60fps・30fps）。`docs/playtest/all-motion/` |
 | 巨大ボス 16 体（提供 ZIP astral_giant16 PART 1〜4） | 13〜17 動作（ボスごとに違う。idle・move・run・attack・enrage・death は全員、combo 15・hurt 15・ultimate 14・recover 13・despawn 13・area 12・cast 11・spawn 11・ranged 11・telegraph 9 体、ほかに breath・charge・roar・guard・stagger・down・sweep・slam・beam） | 240 シート・計 2,243 | 導入済み。全コマの表示・攻撃の当たるコマと判定の同期・形態・討伐を確認（60fps・30fps）。`docs/playtest/giant-motion/` |
 | 通常モンスター 16 体（提供 ZIP astral_normal16） | 12 動作（idle・move・run・attack・special・cast・hurt・death・spawn・despawn・unique_a・unique_b。コマ数は敵・動作ごとに 3〜9） | 計 1,059 | 導入済み。全コマの表示・向き・体当たりの当たるコマ・矢や魔法の放つコマ・突進・自爆・逃走・被弾・死亡 → 消滅・出現を確認（60fps・30fps）。`docs/playtest/monster-motion/` |
+| 強敵モンスター 16 体（提供 ZIP astral_elite16） | 12〜15 動作（強敵ごとに違う。idle・move・attack・cast・spawn・enrage は全員、run・special・death・despawn 15 体、hurt 13・ultimate 12、ほかに down・projectile・phase2・slam・combo・teleport・recover・guard。コマ数は動作ごとに 3〜11） | 197 シート・計 1,388 | 導入済み。全コマの表示・攻撃の当たるコマと判定の同期・形態・討伐を確認（60fps・30fps）。`docs/playtest/elite-motion/` |
 
 - 提供の WebP シート・素材管理 JSON はそのまま使用（`assets/battle/animations/`。修正版 8 体だけ下記の後処理）。元画像と説明書は `assets/_source/motion/n_lio/`・`n_mina/`・`pack_29/`（21 体分の説明書と索引 `motion_index_A.json`・`motion_index_B.json`。説明書にある `motion_index.csv` は ZIP に入っていなかったので JSON を使用）・`repair8/`（修正版 8 体の説明書 `README_ja.md` と一覧 `motion_index.csv`）
 - コマごとに透明な余白を除いた範囲だけを拡縮・キャッシュ（足元の基準点 64,116 は維持）。拡大は「整数倍まで最近傍 → 目標の大きさへ高品質縮小」で輪郭がぼやけず、ドット幅も揃う
@@ -142,3 +143,38 @@
   - 最後に 1 回だけ非可逆 WebP（色 quality 90・透明度は可逆）に変換：70.2MB → 30.8MB
 - 素材のまま残る点：描き込まれたエフェクト（ブレス・光線・魔法陣）は素材の絵のまま。ゲームの予兆・弾・爆発は別に重ねる（当たり判定は予兆の形だけ）。死亡・消滅は本体が崩れていく絵で、細かい粒が端で切れているコマがある（徐々に透明にして目立たなくした）。第二形態の別のモデルは無い（説明書どおり。オーラ・色・覚醒の演出で表す）。
 
+## 強敵モンスター 16 体の戦闘モーション（提供 ZIP astral_elite16）
+
+- シート 197 枚と素材管理 JSON 16 個を、提供時の名前のまま `assets/battle/elite_animations/` に導入（`{素材ID}_{動作}.webp`・`{素材ID}.motion.json`、160×160・基準点 [80,148]）。元の切り出し枠 `{素材ID}.source.json`・一覧 `elite_motion_index.csv`・攻撃の設計 `elite_encounter_profiles.json`・説明書 `README.txt`・提供側の検査結果 `processing_report.json` は `assets/_source/motion/elite16/`。
+- 素材 ID は戦闘用の 1 枚絵（`belite/{素材ID}`）と同じ。ゲーム ID は `em_{素材ID}`（`js/data/eliteMonsters.js`）。既存の敵・ボス・巨大ボスのデータは上書きしていない（強敵は別の表。巨大ボスのヒュドラと強敵の三頭蛇は別の素材・別の ID）。
+- コマ数は各 JSON の `frame_count` で再生し、プログラムに数を書いていない。**1,388 コマすべて**を使う（深紅の魔王の消滅の最後の 4 コマは、体が消えきった透明なコマ。素材のまま）。
+- 動作ごとの数・名前は強敵ごとに違う：
+
+| 強敵 | 動作 | コマ | 素材の向き → ゲーム |
+|---|---|---|---|
+| 闇騎士（dark_knight） | idle 4・move 6・run 6・attack 8・special 8・ultimate 10・cast 6・hurt 4・spawn 8・enrage 6・death 8・despawn 4 | 78 | 正面（反転しない） |
+| 氷狼獣人（frost_werewolf） | 同じ 12 動作（spawn 7・death 7） | 76 | 左向き（右にいるときは反転） |
+| 溶岩ゴーレム（lava_golem） | 同じ 12 動作（death 7） | 77 | 正面 |
+| 三頭蛇（hydra） | 同じ 12 動作（idle 3） | 77 | 左向き |
+| メデューサ（medusa） | 同じ 12 動作 | 78 | 正面 |
+| ミノタウロス（minotaur） | 同じ 12 動作（attack 7・special 7・ultimate 9・spawn 7・death 7） | 73 | 正面 |
+| リッチ（lich） | 同じ 12 動作（attack 9・special 9・ultimate 11） | 81 | 右向き |
+| 天使騎士（angel_knight） | 同じ 12 動作（enrage 7・death 9・despawn 5） | 81 | 正面（浮いて飛ぶ：高さ 22） |
+| 紫晶サソリ（crystal_scorpion） | 同じ 12 動作 | 78 | 左向き |
+| 氷晶ゴーレム（ice_golem） | 同じ 12 動作（attack 7・special 7・ultimate 9・spawn 7・death 7） | 73 | 右向き |
+| フェニックス（phoenix） | 同じ 12 動作（idle 3・hurt 3・spawn 7・death 7） | 74 | 右向き（浮いて飛ぶ：高さ 28） |
+| 深淵触手獣（abyss_octopus） | 同じ 12 動作（ultimate 9・cast 5・spawn 7） | 75 | 正面 |
+| 魔導機兵（mechanical_golem） | idle 4・move 8・run 7・attack 9・slam 11・cast 11・projectile 11・guard 9・down 8・enrage 8・phase2 11・spawn 7・death 10・despawn 5 | 119 | 右向き |
+| 古代樹（ancient_treant） | idle 4・move 9・attack 10・slam 9・cast 9・hurt 8・special 10・down 7・enrage 10・phase2 9・spawn 8・despawn 5 | 98 | 正面 |
+| 紫炎魔竜（purple_dragon） | idle 5・move 9・attack 9・run 9・recover 9・special 9・projectile 9・cast 9・down 8・enrage 8・spawn 8・death 8 | 100 | 右向き（浮いて飛ぶ：高さ 24） |
+| 深紅の魔王（crimson_lord） | idle・move・run・attack・combo・special・cast・projectile・teleport・down・enrage・phase2・spawn・death・despawn（各 10） | 150 | 左向き |
+
+- 素材に無い動作は近い動作で代わりに表示し（`ELITE_ACT_FALLBACK`。例：第二形態 phase2 → enrage → cast、被弾 hurt → down、防御 guard → down → hurt、死亡 death → down → despawn、瞬間移動 teleport → cast → despawn）、足りない演出はプログラムの演出（オーラ・魔法陣・残像・光の柱・粒子・揺れ）を重ねる。止まった絵を滑らせるだけの動きは使わない（移動・突進・跳躍のあいだも move・run の動作を再生）。
+- 素材の向き（`source_facing` は全員 `variable`＝見て判断）：プレビューと全コマを見て、左向き 4 体・右向き 5 体はプレイヤーのいる側を向くように左右反転、正面向きの 7 体は反転しない（武器の持ち手・左右非対称の装飾が裏返るため）。
+- 足元：全員・全動作で足元の線は y=146〜147（基準点 148 の 1〜2px 上）でそろっていて、動作ごとの補正は不要。コマの端で切れた体は 0 コマ（1,388 コマを検査）。
+- ゲームでの調整（`tools/clean-elite-sheets.py`、見た目のみ。コマ数・160×160・基準点は変えない。1 回だけ処理し、同じ形式で保存し直す）：
+  - 足元の灰色の横線（元の素材シートの枠線・地面の線）を透明に：闇騎士・溶岩ゴーレム・メデューサ・ミノタウロス・魔導機兵・深紅の魔王（計 7,919 画素）
+  - 体のすき間（脚の間・枝の間など）に残った白背景を透明に：溶岩ゴーレム・古代樹・魔導機兵・深淵触手獣・三頭蛇・氷晶ゴーレム（計 63,296 画素。元の 1 枚絵でその場所が透明なことを確かめたものだけ。白い鎧・光・氷・水しぶきの描かれた動作は対象外）
+  - 白背景から切り抜いたときの白フチ：半透明の画素の白との混ざりをほどき、ふちの白っぽい画素を内側の色に（16 体すべて）
+  - 古代樹の出現（spawn）：素材の 8 コマが「舞う葉 → 大樹 → 地面へ沈む」の順で、出現なのに最後に沈んでいたため、再生の順だけを「舞う葉 → 地面から伸び上がる → 大樹」に入れ替え（`order: [0,1,7,6,5,2,3,4]`。画像は変えない）
+- 素材のまま残る点：描き込まれたエフェクト（魔法陣・光・炎）は素材の絵のまま。ゲームの予兆・弾・爆発は別に重ねる（当たり判定は予兆の形だけ）。第二形態の別のモデルは無い（魔導機兵・古代樹・深紅の魔王は phase2 の動作がある。ほかはオーラ・色・回る魔法陣で表す）。

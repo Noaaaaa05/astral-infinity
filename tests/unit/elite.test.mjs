@@ -429,6 +429,45 @@ test('同じ攻撃を続けて出さない・攻撃の後には間がある（�
   }
 });
 
+test('間合いを詰める跳躍：遠くのプレイヤーへ跳ぶ。跳躍中はダメージも予兆も無く、形態も切り替わらない。手前に降りて重ならない', () => {
+  for (const id of ['em_dark_knight', 'em_frost_werewolf', 'em_phoenix']) {
+    const h = eliteBattle(id, { seed: 5, solo: true });
+    const { b, e } = h;
+    idle(h);
+    const p = b.player;
+    let seen = 0, landed = 0, telDuring = 0, hurt = 0, transDuring = 0;
+    b.player.buffs.invuln = 0;
+    p.hp = p.maxHp;
+    for (let i = 0; i < 60 * 12 && landed < 2; i++) {
+      // プレイヤーは遠くで止まっている（強敵から 430px の位置を保つ）
+      const ang = Math.atan2(p.y - e.y, p.x - e.x) || 0;
+      if (e.em.state !== 'leap') { p.x = e.x + Math.cos(ang) * 430; p.y = e.y + Math.sin(ang) * 430; }
+      const hp0 = p.hp, tel0 = b.telegraphs.length;
+      const was = e.em.state;
+      if (was === 'leap' && landed === 1 && e.em.phase === 1) e.hp = e.maxHp * 0.45; // 2 回目の跳躍の途中で第二形態の HP に
+      h.step(1);
+      if (was === 'leap') {
+        if (b.telegraphs.length > tel0) telDuring++;
+        if (p.hp < hp0) hurt++;
+        if (e.em.state === 'trans') transDuring++;
+        if (e.em.state !== 'leap') {
+          landed++;
+          const d = Math.hypot(p.x - e.x, p.y - e.y);
+          assert.ok(d >= e.r + 34 - 2, id + ' 降りた位置が近すぎる ' + d.toFixed(1));
+          assert.ok(d <= 430, id + ' 近づいていない');
+        }
+      } else if (e.em.state === 'leap') seen++;
+      if (e.em.act && e.em.state !== 'leap' && seen && !landed) break;
+    }
+    assert.ok(seen >= 1, id + ' 跳躍しない');
+    assert.ok(landed >= 1, id + ' 着地しない');
+    assert.equal(telDuring, 0, id + ' 跳躍中に予兆');
+    assert.equal(hurt, 0, id + ' 跳躍中にダメージ');
+    assert.equal(transDuring, 0, id + ' 跳躍中に形態の切り替え');
+    assert.equal(e.em.jumpH, 0);
+  }
+});
+
 test('よろめき：短時間に大ダメージで崩れ、被ダメージ増加。終わると一定時間たまらない', () => {
   const h = eliteBattle('em_ice_golem');
   const { b, e, ev } = h;
