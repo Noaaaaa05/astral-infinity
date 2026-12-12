@@ -416,6 +416,9 @@ export class BattleRenderer {
       e.rsy = e.y + e.r * vis.foot;
       L.push(e);
     }
+    // 2 回の描画のあいだにエンジンの更新が 2 回以上あると（30fps・処理落ち）、倒れた敵は描画が見る前に取り除かれて
+    // 再利用の待ち（enemyPool）に入る。そこも見て、死亡・逃走の演出を取りこぼさない（敵 ID ごとに 1 回だけ）
+    if (this.useArt && b.enemyPool) for (const e of b.enemyPool) if (e.dead && e.corpseOf !== e.id) this.addCorpse(e, b);
     if (MA && MA.vanish.length) { for (const v of MA.vanish) this.addVanish(v); MA.vanish.length = 0; }
     for (const a of b.allies) { a.rsy = a.y; L.push(a); }
     p.rsy = p.y; L.push(p);
