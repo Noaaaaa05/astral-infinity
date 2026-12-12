@@ -12,6 +12,7 @@ export const FEATURES = [
   { id: 'gachaChar', name: 'キャラクターガチャ', stage: 0, phase: 1, icon: 'gacha', desc: 'ダイヤを使って新たな英雄を召喚できる。' },
   { id: 'equipment', name: '装備システム', stage: 3, phase: 1, icon: 'equip', desc: '装備を身につけて能力を強化。強化・分解・ロック・最適装備が使える。' },
   { id: 'gachaWeapon', name: '武器ガチャ', stage: 5, phase: 1, icon: 'gacha', desc: '強力な武器を召喚できる武器ガチャが開放された。' },
+  { id: 'giantHunt', name: '神域討伐', stage: 5, phase: 1, icon: 'boss', desc: '16 体の巨大ボスに 1 体ずつ挑める。ステージ選択の「神域討伐」から。初討伐でダイヤ 500 とレアドロップ。' },
   { id: 'gachaArmor', name: '防具・装飾ガチャ', stage: 8, phase: 1, icon: 'gacha', desc: '頭・胴・腕・足・装飾を召喚できる防具ガチャが開放された。' },
   { id: 'gacha10', name: '10連ガチャ', stage: 10, phase: 1, icon: 'gacha', desc: '10回まとめて召喚。SR以上が1体確定！' },
   { id: 'evolution', name: '武器進化', stage: 15, phase: 1, icon: 'evolve', desc: '戦闘中、Lv8の武器と対応するパッシブを所持して宝箱を開けると、武器が進化する。' },

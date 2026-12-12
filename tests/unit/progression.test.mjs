@@ -6,7 +6,7 @@ import { applyBattleResult, REWARD, repeatDiamonds } from '../../js/systems/rewa
 import { STAGES } from '../../js/data/stages.js';
 import { freshState, seeded } from './helpers.mjs';
 
-const SPEC_UNLOCK = { gachaChar: 0, equipment: 3, gachaWeapon: 5, gacha10: 10, evolution: 15, fusion: 15, skillBoard: 20, gachaRelic: 25,
+const SPEC_UNLOCK = { gachaChar: 0, equipment: 3, gachaWeapon: 5, giantHunt: 5, gacha10: 10, evolution: 15, fusion: 15, skillBoard: 20, gachaRelic: 25,
   forge: 30, dungeon: 40, awaken: 50, bossRush: 60, expedition: 75, rebirth: 100, deify: 150, transcend: 200, genesis: 300, infinite: 400 };
 
 test('解放ステージが仕様どおり', () => {

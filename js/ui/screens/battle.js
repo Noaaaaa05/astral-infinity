@@ -588,8 +588,16 @@ class BattleCtx {
     this.ui.giantUlt.classList.remove('show');
     audio.sfx('bossDown');
     setTimeout(() => audio.sfx('clear'), 1300);
-    const el = h('div.giant-defeat', [h('div.gd-rays'), h('div.gd-text', '討伐成功'), h('div.gd-name', def.title + ' ' + def.name), h('div.gd-sub', def.defeat)]);
+    const el = h('div.giant-defeat', [h('div.gd-rays'), h('div.gd-text', '討伐成功'), h('div.gd-name', def.title + ' ' + def.name), h('div.gd-sub', def.defeat), h('div.gw-skip.gd-skip', 'タップでスキップ')]);
     el.style.setProperty('--gc', def.c2);
+    // タップで討伐演出を飛ばす（「討伐成功」を少し見せてからリザルトへ。落ちた報酬はクリア時にすべて回収される）
+    const skip = (ev) => {
+      ev.preventDefault(); ev.stopPropagation();
+      const b = this.b;
+      if (b && b.phase === 'clearing' && b.giantKilled) b.clearT = Math.max(b.clearT, 3.8);
+      el.removeEventListener('pointerdown', skip);
+    };
+    el.addEventListener('pointerdown', skip);
     this.ui.hud.appendChild(el);
     setTimeout(() => el.remove(), 4200);
   }

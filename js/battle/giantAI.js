@@ -670,6 +670,8 @@ function cancelAction(b, e) {
   g.act = null; g.want = null;
   clearOwned(b, e);
 }
+/** 巨大ボスの攻撃 1 発で減る HP の上限（最大 HP に対する割合）。満タンから 1 発では倒されない（理不尽な即死の防止） */
+export const GIANT_HIT_CAP = 0.45;
 /** そのボスの予兆・敵弾・床・予約をすべて消す */
 export function clearOwned(b, e) {
   b.telegraphs = b.telegraphs.filter((t) => t.owner !== e.id);

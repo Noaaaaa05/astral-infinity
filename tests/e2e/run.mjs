@@ -16,6 +16,7 @@ const { chromium, devices } = require('playwright');
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const OUT = path.join(ROOT, 'tests/e2e/out');
 const SHOTS = !!process.env.SHOTS;
+const ONLY = process.env.ONLY || ''; // ONLY=神域 npm run e2e … 名前にその文字を含む区分だけ（「JavaScript エラー」は常に）
 if (SHOTS) fs.mkdirSync(OUT, { recursive: true });
 
 // ---------- 静的サーバー ----------
@@ -43,6 +44,7 @@ function check(cond, msg) {
 }
 function info(msg) { console.log('  ℹ ' + msg); }
 async function section(name, fn) {
+  if (ONLY && !name.includes(ONLY) && name !== 'JavaScript エラー') return;
   current = name;
   console.log('\n■ ' + name);
   try { await fn(); } catch (e) { results.push({ ok: false, name: name + ' › 例外: ' + e.message }); console.log('  ✖ 例外: ' + e.stack); }
@@ -288,6 +290,77 @@ await section('敗北・撤退', async () => {
   if (ok) await ok.click();
   await page.waitForFunction(() => window.__app.curName === 'result', null, { timeout: 5000 }).catch(() => {});
   check(await st(page, () => document.querySelector('#screen').innerText.includes('RETREAT')), '撤退でリザルト');
+  allErrors = allErrors.concat(page.errors);
+  await ctx.close();
+});
+
+await section('神域討伐（巨大ボス）：解放・一覧・詳細・WARNING・形態・討伐・報酬', async () => {
+  const { ctx, page } = await newPage(browser, BASE, iphone);
+  await enterHome(page);
+  await st(page, () => { const S = window.__app.state; S.tutorial.battleHint = true; S.progress.maxStage = 4; for (let i = 1; i <= 4; i++) S.progress.cleared[i] = { clears: 1 }; });
+  await go(page, 'stages'); await wait(400);
+  check(await st(page, () => !!document.querySelector('.giant-stages .gs-lock') && !document.querySelector('.gs-card')), 'ステージ5クリア前は神域討伐が閉じている');
+  await st(page, () => { const S = window.__app.state; S.progress.maxStage = 5; S.progress.cleared[5] = { clears: 1 }; });
+  await go(page, 'home'); await wait(200); await go(page, 'stages'); await wait(500);
+  const cards = await st(page, () => [...document.querySelectorAll('.gs-card')].map((c) => c.classList.contains('locked')));
+  check(cards.length === 16 && !cards[0] && cards.slice(1).every(Boolean), `16 体が並び、1 体目だけ挑める (${cards.length} 体)`);
+  const lp = await layoutProblems(page);
+  check(lp.length === 0, 'ステージ選択（神域討伐あり）のはみ出しなし ' + lp.join(' / '));
+  await st(page, () => document.querySelector('.giant-stages').scrollIntoView());
+  await page.click('.gs-card:not(.locked)');
+  await page.waitForSelector('.stage-modal', { timeout: 3000 }).catch(() => {});
+  await wait(500);
+  const mt = await st(page, () => (document.querySelector('#overlay') || {}).innerText || '');
+  check(mt.includes('灼熱の魔龍') && mt.includes('第二形態') && mt.includes('初回討伐'), '詳細：名前・専用攻撃・形態・報酬');
+  await shot(page, '25-giant-detail');
+  const d0 = await st(page, () => window.__app.state.currencies.diamond);
+  await page.click('.modal-buttons .btn.gold');
+  await page.waitForFunction(() => window.__battle && window.__battle.b && window.__battle.b.stage && window.__battle.b.stage.giant, null, { timeout: 8000 });
+  check(true, '「討伐に向かう」で巨大ボスの戦闘が始まる');
+  await wait(600);
+  await st(page, () => { const b = window.__battle.b; window.__god = setInterval(() => { b.player.hp = b.player.maxHp; b.player.iframes = 9; }, 150); b.t = b.objective.at - 0.3; });
+  await page.waitForSelector('.giant-warn', { timeout: 5000 }).catch(() => {});
+  check(await st(page, () => (document.querySelector('.giant-warn') || {}).innerText || '').then((t) => t.includes('WARNING') && t.includes('灼熱の魔龍')), 'WARNING に名前・称号');
+  await shot(page, '26-giant-warning');
+  await tap(page, '.giant-warn'); // タップで飛ばす
+  await page.waitForFunction(() => { const e = window.__battle.b.enemies.find((x) => x.giant && !x.dead); return e && e.g.state !== 'enter'; }, null, { timeout: 6000 }).catch(() => {});
+  await wait(500);
+  const hud = await st(page, () => { const G = document.querySelector('.hud-giant'); return { show: !!G && G.classList.contains('show'), name: G ? G.querySelector('.hg-name').textContent : '', phase: G ? G.querySelector('.hg-phase').textContent : '' }; });
+  check(hud.show && hud.name === '灼熱の魔龍' && hud.phase === '第一形態', `ボスの HP バー・名前・形態 (${hud.name} ${hud.phase})`);
+  check(await st(page, () => !document.querySelector('.giant-warn')), 'タップで WARNING が消える');
+  // 第二形態 → 怒り
+  await st(page, () => { const e = window.__battle.b.enemies.find((x) => x.giant && !x.dead); e.hp = e.maxHp * 0.49; });
+  await page.waitForSelector('.giant-phase', { timeout: 6000 }).catch(() => {});
+  check(await st(page, () => !!document.querySelector('.giant-phase')), '第二形態の帯');
+  await wait(2200);
+  check(await st(page, () => document.querySelector('.hud-giant .hg-phase').textContent === '第二形態'), 'HUD が第二形態');
+  await st(page, () => { const e = window.__battle.b.enemies.find((x) => x.giant && !x.dead); e.hp = e.maxHp * 0.19; });
+  await page.waitForFunction(() => document.querySelector('.hud-giant.enr'), null, { timeout: 6000 }).catch(() => {});
+  check(await st(page, () => !!document.querySelector('.hud-giant.enr')), 'HUD に怒り');
+  await shot(page, '27-giant-enrage');
+  // 討伐
+  await wait(1500);
+  await st(page, () => { const b = window.__battle.b, e = b.enemies.find((x) => x.giant && !x.dead); e.hp = 0; b.killEnemy(e); });
+  await page.waitForSelector('.giant-defeat', { timeout: 4000 }).catch(() => {});
+  check(await st(page, () => (document.querySelector('.giant-defeat') || {}).innerText || '').then((t) => t.includes('討伐成功')), '討伐成功の演出');
+  check(await st(page, () => window.__battle.b.telegraphs.length === 0 && window.__battle.b.ebullets.length === 0), '討伐後に予兆・弾が残らない');
+  await wait(700);
+  const tSkip = Date.now();
+  await tap(page, '.giant-defeat'); // タップで討伐演出を飛ばす
+  await page.waitForFunction(() => window.__app.curName === 'result', null, { timeout: 15000 }).catch(() => {});
+  check(Date.now() - tSkip < 3000, `タップで討伐演出を飛ばせる（${Date.now() - tSkip}ms でリザルト）`);
+  check(await st(page, () => window.__app.curName === 'result'), 'リザルト画面へ');
+  await wait(2000); // レアドロップは 0.9 秒遅れて出る
+  await shot(page, '28-giant-result');
+  const r = await st(page, () => ({ txt: document.querySelector('#screen').innerText, max: window.__app.state.progress.maxStage, dia: window.__app.state.currencies.diamond, kills: window.__app.state.codex.bosses.fire_dragon || 0, g1: !!window.__app.state.progress.cleared.g1 }));
+  check(r.txt.includes('討伐成功') && r.txt.includes('巨大ボス初討伐'), 'リザルト：討伐成功・初討伐');
+  check(r.dia >= d0 + 500, `初討伐のダイヤ (${d0} → ${r.dia})`);
+  check(r.max === 5, '通常ステージの進行（最大ステージ）は変わらない');
+  check(r.kills === 1 && r.g1, '図鑑の討伐数 1・神域討伐 1 をクリア済み');
+  check(r.txt.includes('次の巨大ボスへ'), '次の巨大ボスへ進める');
+  await page.reload();
+  await page.waitForFunction(() => window.__app && window.__app.curName === 'title');
+  check(await st(page, () => window.__app.state.currencies.diamond) === r.dia, 'リロード後もダイヤ二重取得なし');
   allErrors = allErrors.concat(page.errors);
   await ctx.close();
 });

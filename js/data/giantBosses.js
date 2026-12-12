@@ -302,7 +302,7 @@ export const GIANT_BOSSES = {
     prelude: { bat: 3, archer: 2, wisp: 1 },
     attacks: [
       A('sc_cannon', '神聖魔導砲', proj(3, 210, 12, 35), 'ranged', 1.05, { bullet: { kind: 'holy', r: 14 }, p2: { volleys: 2 } }),
-      A('sc_laser', '天空レーザー', line(290, 72), 'beam', 1.2, { geoMul: 1.7 }),
+      A('sc_laser', '天空レーザー', line(290, 72), 'beam', 1.2, { geoMul: 1.7, p2: { follow: true } }), // 第二形態：途中で狙い直して角度をずらしたもう 1 本
       A('sc_punish', '神罰の光', multi(3, 58, 135), 'area', 1.4, { at: 'target', track: true, seq: 0.2, p2: { satellites: 2 } }),
       A('sc_ult', '天界殲滅砲', line(290, 72), 'ultimate', 1.8, { ult: true, geoMul: 2.2, widthMul: 1.4, enr: { echo: 1.0 } }),
     ],

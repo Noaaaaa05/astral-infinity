@@ -37,7 +37,7 @@ export function resolveGiantAct(id, act, lookup = has, depth = 0) {
  * 動作の経過時間 → コマ番号。
  *   繰り返し（待機・移動）：コマの長さ ms で回す。
  *   1 回だけ（攻撃など）：動作の長さ dur に合わせて伸縮する。hit（判定の瞬間）があれば、
- *   その瞬間に HIT_FRAC の位置のコマ（振り下ろし・噴射）が来るよう、前後を別々に伸縮する。
+ *   その瞬間に HIT_FRAC の位置のコマ（振り下ろし・噴射）の真ん中が来るよう、前後を別々に伸縮する。
  */
 export function giantFrameIndex(n, ms, ga, now) {
   if (n <= 1) return 0;
@@ -45,7 +45,9 @@ export function giantFrameIndex(n, ms, ga, now) {
   if (ga.loop) return Math.floor(el * 1000 / (ms || 120)) % n;
   const dur = ga.dur > 0 ? ga.dur : n * (ms || 120) / 1000;
   let k;
-  if (ga.hit > 0 && ga.hit < dur) k = el < ga.hit ? (el / ga.hit) * HIT_FRAC : HIT_FRAC + ((el - ga.hit) / (dur - ga.hit)) * (1 - HIT_FRAC);
+  // 判定の瞬間を「当たるコマ」の真ん中に置く（前後に半コマずつ余裕。判定が 1 フレーム前後しても当たるコマのまま）
+  const hf = (Math.floor(HIT_FRAC * n) + 0.5) / n;
+  if (ga.hit > 0 && ga.hit < dur) k = el < ga.hit ? (el / ga.hit) * hf : hf + ((el - ga.hit) / (dur - ga.hit)) * (1 - hf);
   else k = el / dur;
   return Math.min(n - 1, Math.floor(Math.max(0, Math.min(1, k)) * n));
 }

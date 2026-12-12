@@ -15,7 +15,7 @@ import { elementMul, ELEMENTS } from '../data/elements.js';
 import { WEAPONS, EVOLUTIONS, PASSIVES, weaponParams } from '../data/battleSkills.js';
 import { updateEnemy } from './enemyAI.js';
 import { createBossEntity, updateBoss } from './bossAI.js';
-import { isGiant, createGiantEntity, updateGiant, giantOnHit, giantOnDeath, startGiantWarning, updateGiantWorld, pathPos, applyPlayerStatus as applyGiantStatus } from './giantAI.js';
+import { isGiant, GIANT_HIT_CAP, createGiantEntity, updateGiant, giantOnHit, giantOnDeath, startGiantWarning, updateGiantWorld, pathPos, applyPlayerStatus as applyGiantStatus } from './giantAI.js';
 import { BEHAVIORS } from './weapons.js';
 import { startUlt, updateUlts } from './ultimates.js';
 import { rollChoices, applyChoice, openChest } from './upgrades.js';
@@ -366,7 +366,8 @@ export class Battle {
     if (!this.headless) this.addText(p.x, p.y - 40, '+' + Math.round(pct * 100) + '%', '#7dff9a', 16, 0);
   }
 
-  hurtPlayer(amount, srcX, srcY) {
+  /** cap（0 より大きいとき）：1 発のダメージの上限（最大 HP に対する割合）。巨大ボスの攻撃だけが使う（既存の敵は従来どおり） */
+  hurtPlayer(amount, srcX, srcY, cap = 0) {
     const p = this.player;
     if (this.phase !== 'play' || p.iframes > 0 || p.dashT > 0 || p.buffs.invuln || p.dead) return false;
     if (p.shield) {
@@ -376,7 +377,8 @@ export class Battle {
       return false;
     }
     const K = 25 * this.atkMulF;
-    const dmg = amount * (1 - this.st.armor) * (K / (K + this.defF));
+    let dmg = amount * (1 - this.st.armor) * (K / (K + this.defF));
+    if (cap > 0) dmg = Math.min(dmg, p.maxHp * cap);
     p.hp -= dmg;
     p.iframes = 0.6; p.hurtT = 0.25;
     if (p.killStack) p.killStack *= 0.5;
@@ -639,7 +641,7 @@ export class Battle {
       }
       // 接触ダメージ
       const rr = e.r + p.r - 4;
-      if (d2 < rr * rr && e.atk > 0 && !e.jump && e.alpha > 0.5 && !e.noTouch) this.hurtPlayer(e.touchAtk || e.atk, e.x, e.y);
+      if (d2 < rr * rr && e.atk > 0 && !e.jump && e.alpha > 0.5 && !e.noTouch) this.hurtPlayer(e.touchAtk || e.atk, e.x, e.y, e.giant ? GIANT_HIT_CAP : 0);
     }
   }
 
@@ -1194,7 +1196,7 @@ export class Battle {
         b.vx = (q[0] - b.x) / Math.max(dt, 1e-3); b.vy = (q[1] - b.y) / Math.max(dt, 1e-3);
         b.x = q[0]; b.y = q[1];
         const rr = b.r + p.r - 5, dx = b.x - p.x, dy = b.y - p.y;
-        if (dx * dx + dy * dy < rr * rr && this.hurtPlayer(b.dmg, b.x, b.y)) {
+        if (dx * dx + dy * dy < rr * rr && this.hurtPlayer(b.dmg, b.x, b.y, GIANT_HIT_CAP)) {
           if (b.status) applyGiantStatus(this, b.status);
           b.onEnd = null; b.t = b.life + 1;
         }
@@ -1260,13 +1262,13 @@ export class Battle {
       if (fol && tg.t < tg.warn * fol) { tg.x = p.x; tg.y = p.y; }
       if (tg.t >= tg.warn && !tg.fired) {
         tg.fired = true;
-        if (tg.hit && tg.dmg > 0 && this.inTelegraph(tg, p.x, p.y, p.r - 4) && this.hurtPlayer(tg.dmg, tg.x, tg.y)) { tg.didHit = true; if (tg.onHit) tg.onHit(this, tg); }
+        if (tg.hit && tg.dmg > 0 && this.inTelegraph(tg, p.x, p.y, p.r - 4) && this.hurtPlayer(tg.dmg, tg.x, tg.y, tg.giant ? GIANT_HIT_CAP : 0)) { tg.didHit = true; if (tg.onHit) tg.onHit(this, tg); }
         if (tg.onFire) tg.onFire(this, tg);
         if (!this.headless) this.telegraphBurst(tg);
       }
       if (tg.fired && !tg.didHit && tg.active > 0 && tg.t < tg.warn + tg.active && tg.hit && tg.dmg > 0) {
         // 持続（active）：範囲が残っている間に入ると 1 回だけ当たる
-        if (this.inTelegraph(tg, p.x, p.y, p.r - 4) && this.hurtPlayer(tg.dmg, tg.x, tg.y)) { tg.didHit = true; if (tg.onHit) tg.onHit(this, tg); }
+        if (this.inTelegraph(tg, p.x, p.y, p.r - 4) && this.hurtPlayer(tg.dmg, tg.x, tg.y, tg.giant ? GIANT_HIT_CAP : 0)) { tg.didHit = true; if (tg.onHit) tg.onHit(this, tg); }
       }
       if (tg.fired && tg.t >= tg.warn + (tg.active || 0)) {
         const k = this.telegraphs.indexOf(tg);

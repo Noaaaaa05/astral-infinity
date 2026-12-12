@@ -10,7 +10,8 @@
 |---|---|---|
 | battle/characters | 戦闘のキャラ（31） | `bchar/{キャラID}` |
 | battle/monsters | 戦闘のモンスター（16） | `bmon/{敵ID}`、ボス `bboss/kingSlime` |
-| battle/elites・giant_bosses・hidden_bosses | ボス（`bboss/wolfKing`・`treeKing`）と将来用 | `belite`・`bgiant`・`bhidden/{仮名}` |
+| battle/elites・hidden_bosses | ボス（`bboss/wolfKing`・`treeKing`）と将来用 | `belite`・`bhidden/{仮名}` |
+| battle/giant_bosses | 神域討伐（巨大ボス 16 体）のステージ一覧の絵 | `bgiant/{boss_id}` |
 | battle/weapons | 戦闘・HUD の武器（81） | `bweapon/{武器ID}` |
 | battle/props | 戦闘フィールドの地形・宝箱・毒沼（80） | `prop/{仮名}` |
 | battle/effects | 攻撃・魔法・必殺技・ガチャの演出（100） | `fx/{仮名}` |
@@ -19,7 +20,8 @@
 | illustrations/portraits | ホーム・キャラ一覧/詳細・ガチャ・必殺技カットイン（31） | `portrait/{キャラID}` |
 | illustrations/equipment | 装備一覧・詳細・強化・ガチャ（126） | `iequip/{装備ID}` |
 | illustrations/monsters・elites | 図鑑・ボス警告・ステージ詳細 | `imon/{敵ID}`・`iboss/{ボスID}` |
-| illustrations/cards・chibi_reference・bosses・hidden_bosses | 未使用（理由は docs/ASSET_STATUS.md） | `card`・`chibi`・`igiant`・`ihidden` |
+| illustrations/bosses | 巨大ボスの詳細・図鑑・登場の名前カード（16） | `igiant/{boss_id}` |
+| illustrations/cards・chibi_reference・hidden_bosses | 未使用（理由は docs/ASSET_STATUS.md） | `card`・`chibi`・`ihidden` |
 
 仮名とゲーム ID の対応表は `tools/asset-mapping.mjs`。ゲームの ID・データは変更していません。
 `_source/` は素材パックの manifest・一覧・処理記録（`processing.json`）です。
@@ -32,7 +34,8 @@
 |---|---|---|
 | battle/animations | キャラの正式アニメ（横並びのコマ画像） | `{キャラID}_{動作}.webp`（動作：idle walk run dash dodge attack combo cast summon ult hurt death victory awaken） |
 | battle/monster_animations | 通常モンスターの正式アニメ（16 体導入済み） | 提供時の名前のまま `{素材ID}_{動作}.webp` ＋ `{素材ID}.motion.json`（下記「モンスターの正式アニメーション」） |
-| battle/elite_animations・boss_animations・hidden_boss_animations | 強敵・巨大ボス・隠しボスの正式アニメ（今後） | 同上 |
+| battle/boss_animations | 巨大ボスの正式アニメ（16 体導入済み） | 提供時の名前のまま `{boss_id}_{動作}.webp` ＋ `{boss_id}.motion.json`（下記「巨大ボスの正式アニメーション」） |
+| battle/elite_animations・hidden_boss_animations | 強敵・隠しボスの正式アニメ（今後） | 通常モンスターと同じ |
 | battle/effect_sheets | エフェクトのコマアニメ | `{エフェクト名}.webp` |
 | illustrations/cutins | 必殺技カットイン | `{キャラID}.webp` |
 | ui/backgrounds | 画面背景 | `{画面名}.webp`（home・gacha など） |
@@ -129,7 +132,7 @@
 | n_ghost | wisp（鬼火） | n_golden_slime | minislime（ジェリー兵） |
 | n_treant | treant（小樹人） | n_demon_bat | thornbat（茨コウモリ） |
 
-追加のしかた（強敵・巨大ボス・隠しボスも同じ。仕組みは共通）：
+追加のしかた（強敵・隠しボスも同じ。仕組みは共通。巨大ボスは別の仕組み＝下記）：
 
 1. `MONSTER_TIERS`（`js/data/monsterMotions.js`）の段階のフォルダ（`battle/monster_animations`・`elite_animations`・`boss_animations`・`hidden_boss_animations`）に、提供されたシート `{素材ID}_{動作}.webp`（128×128 のコマを横一列）と `{素材ID}.motion.json` を名前を変えずに置く。
 2. `js/data/monsterMotions.js` の `MONSTER_MOTIONS` に、**既存の敵 ID**（`ENEMIES` のキー。ボスなら `BOSSES` のキー）で 1 件書く：
@@ -156,6 +159,18 @@
 | プレイヤーが倒れた | 生きている敵が 1 回だけ `taunt` |
 
 軽くするため：シートは種類ごとに 1 組（同じ種類の敵で共有）、コマの切り出し・拡縮はキャッシュ（毎フレーム作らない）、画面外の敵は描かず 4 フレームに 1 回だけ進める、待機の開始コマを敵ごとにずらす、そのステージに出る敵の、使う動作のシートだけを先読み（`usedMonsterActs`）し、他のステージのシートは解放（`releaseAssets`）。
+
+### 巨大ボスの正式アニメーション（16 体導入済み）
+
+提供 ZIP `astral_giant16`（PART 1〜4。説明書・一覧・攻撃の設計は `assets/_source/motion/giant16/`）の 16 体、240 シート・2,243 コマ（192×192、基準点 [96,172]）。
+動作の数・名前はボスごとに違う（13〜17 動作。一覧は `docs/ASSET_STATUS.md`）。
+
+- 登録：`node tools/build-asset-manifest.mjs` が `boss_animations/*.motion.json` を読み、マニフェストに `ganim/{boss_id}_{動作}` を登録する（`frames`・`fw`/`fh`・基準点・コマの時間・ループ・`fit`（大きさ・足元の補正）・`bh`（立ち姿の本体の高さ）・`face`（右向きの素材だけ 1））。コマ数は JSON の `frame_count` で、プログラムには書かない。
+- 使う場所：`js/render/giantRender.js`（元のシートから直接切り出して描く。拡縮済みの画像は作らない）。攻撃の動作は `js/data/giantBosses.js` の各攻撃の `motion`、無い動作は `GIANT_ACT_FALLBACK` の順に代わりの動作。
+- 攻撃との同期：予兆の時間（予兆の始まり → 判定）に動作の 0〜55% を再生し、**判定の瞬間に 55% のコマ（`HIT_FRAC`）**、残りは攻撃後の硬直のあいだに再生する（予兆の長さが変わってもずれない）。
+- 先読み：そのステージの巨大ボスのシートだけを読み、ほかの巨大ボスのシートは解放（`releaseAssets('ganim', …)`）。
+- 素材の調整：`tools/clean-boss-sheets.py`（枠線・切れ端・端の切れ目・白フチ・堕天使の切り直し・大きさの補正・WebP 化。手順はファイルの先頭）。
+- 確認：`npm test`（`tests/unit/giant.test.mjs`）→ `node tests/playtest/giant-motion.mjs --only {boss_id} --shots` → `python3 tools/make-giant-sheet.py`（`docs/playtest/giant-motion/`）。
 
 ## 素材を作り直すとき
 

@@ -14,13 +14,27 @@ import { GIANT_STAGES, GIANT_BOSSES, giantStageUnlocked } from '../../js/data/gi
 import { makeRng } from '../../js/core/rng.js';
 import { fmt } from '../../js/core/format.js';
 import { Battle } from '../../js/battle/engine.js';
-import { STAGE_BY_ID } from '../../js/data/stages.js';
+import { STAGE_BY_ID, recommendedPower } from '../../js/data/stages.js';
 import { CHAR_BY_ID } from '../../js/data/characters.js';
 import { computeStats } from '../../js/systems/stats.js';
 import { runBattle, botInput, botChoose } from './bot.mjs';
 
 const seed = Number(process.argv[2] || 1);
 const jsonOut = process.argv.includes('--json') ? process.argv[process.argv.indexOf('--json') + 1] : null;
+// --naive: 予兆を見ない（避けない・回避ボタンを押さない）プレイヤー。巨大ボスの攻撃が「脅威として十分か」「即死しないか」を見る
+const naive = process.argv.includes('--naive');
+// --nogacha: ガチャを引かない育成（progression.mjs --nogacha と同じ。推奨戦闘力に近い強さで挑む）
+const NOGACHA = process.argv.includes('--nogacha');
+function naiveInput(b) {
+  const p = b.player, e = b.boss;
+  if (!e || e.dead) { botInput(b); return; }
+  const dx = p.x - e.x, dy = p.y - e.y, d = Math.hypot(dx, dy) || 1;
+  const want = (e.r || 60) + 120;
+  // ボスの周りをゆっくり回りながら殴る（予兆・弾は無視）
+  let fx = -dy / d * 0.8 + dx / d * (want - d) / 60, fy = dx / d * 0.8 + dy / d * (want - d) / 60;
+  const l = Math.hypot(fx, fy) || 1; b.setInput(fx / l, fy / l);
+  if (p.ult >= 100) b.requestUlt();
+}
 const rng = makeRng(seed);
 const st = migrate(createDefaultState());
 const log = [], rows = [];
@@ -35,7 +49,7 @@ function runGiant(stageId, seedV) {
   for (let i = 0; i < 900 / dt && !b.over; i++) {
     if (b.awaitingChoice) botChoose(b);
     if (b.chestOpen) b.closeChest();
-    botInput(b);
+    if (naive && b.boss && b.boss.giant) naiveInput(b); else botInput(b);
     b.update(dt);
     for (const ev of b.drainEvents()) {
       if (ev.type === 'hurt' && b.boss && b.boss.giant) { hits++; const f = ev.dmg / b.player.maxHp; hurtSum += f; maxHit = Math.max(maxHit, f); }
@@ -52,7 +66,7 @@ function runGiant(stageId, seedV) {
 }
 
 function develop() {
-  while (canPull(st, 'char', 10).ok) pull(st, 'char', 10, rng);
+  if (!NOGACHA) while (canPull(st, 'char', 10).ok) pull(st, 'char', 10, rng);
   for (const id in st.characters) while (limitBreak(st, id).ok) { /* 欠片を消費 */ }
   let best = st.selectedChar, bp = charPower(st, best);
   for (const id in st.characters) { const p = charPower(st, id); if (p.gt(bp)) { bp = p; best = id; } }
@@ -83,7 +97,7 @@ function tryGiants() {
       if (r.cleared || tries >= 6) break;
     }
     rows.push(last);
-    log.push(`${last.id.padEnd(4)} ${GIANT_BOSSES[last.boss].name.padEnd(10, '　')} ${last.cleared ? 'CLEAR' : 'FAIL '} tries ${tries} fight ${String(last.fight).padStart(3)}s 被弾 ${last.hits}回 計${last.hurt} 最大${last.maxHit} break ${last.breaks} p2 ${last.phase2 ? 'o' : '-'} 怒 ${last.enrage ? 'o' : '-'} minHp ${last.minHp.toFixed(2)} Lv${last.level} power ${last.power} 攻撃 ${JSON.stringify(last.used)}`);
+    log.push(`${last.id.padEnd(4)} ${GIANT_BOSSES[last.boss].name.padEnd(10, '　')} ${last.cleared ? 'CLEAR' : 'FAIL '} tries ${tries} fight ${String(last.fight).padStart(3)}s 被弾 ${last.hits}回 計${last.hurt} 最大${last.maxHit} break ${last.breaks} p2 ${last.phase2 ? 'o' : '-'} 怒 ${last.enrage ? 'o' : '-'} minHp ${last.minHp.toFixed(2)} Lv${last.level} power ${last.power} / rec ${fmt(recommendedPower(STAGE_BY_ID[last.id].num))} 攻撃 ${JSON.stringify(last.used)}`);
     if (!last.cleared) break;
   }
 }

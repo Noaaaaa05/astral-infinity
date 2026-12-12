@@ -14,7 +14,7 @@ import {
   giantStageUnlocked, giantModeOpen,
 } from '../../js/data/giantBosses.js';
 import {
-  attackGeo, escapeTime, warnTime, startAttack, skipGiantIntro, BASE_MOVE, PR, setAnim,
+  attackGeo, escapeTime, warnTime, startAttack, skipGiantIntro, BASE_MOVE, PR, setAnim, GIANT_HIT_CAP,
 } from '../../js/battle/giantAI.js';
 import { resolveGiantAct, giantFrameIndex, HIT_FRAC } from '../../js/render/giantRender.js';
 import { freshState } from './helpers.mjs';
@@ -117,6 +117,9 @@ test('コマ送り：判定の瞬間に「当たるコマ」、全コマが順�
   for (const n of [6, 8, 10, 12, 16]) {
     const ga = { act: 'attack', start: 10, dur: 2.2, hit: 1.4, loop: false };
     assert.equal(giantFrameIndex(n, 100, ga, 10 + 1.4), Math.floor(HIT_FRAC * n));
+    // 判定が 1 フレーム（30fps）前後しても当たるコマのまま
+    assert.equal(giantFrameIndex(n, 100, ga, 10 + 1.4 - 1 / 30), Math.floor(HIT_FRAC * n));
+    assert.equal(giantFrameIndex(n, 100, ga, 10 + 1.4 + 1 / 30), Math.floor(HIT_FRAC * n));
     const seen = new Set();
     let prev = -1;
     for (let t = 10; t <= 12.25; t += 1 / 60) { const f = giantFrameIndex(n, 100, ga, t); assert.ok(f >= prev); prev = f; seen.add(f); }
@@ -189,6 +192,34 @@ test('予兆＝判定：範囲の縁のすぐ内側は当たり、すぐ外側�
     assert.equal(p.hp < hp0, inside, inside ? '範囲の中で当たらない' : '範囲の外で当たった');
     p.buffs.invuln = 1e9;
   }
+});
+
+test('1 発の上限：巨大ボスの攻撃は満タンから 1 発では倒されない（既存の敵のダメージは従来どおり）', () => {
+  const h = giantBattle('cosmic_lord', { solo: true });
+  const { b, e } = h;
+  const p = b.player;
+  idle(h);
+  e.atk = 1e12; // 防御を無視しても即死する強さ
+  p.buffs = {}; p.shield = false; p.iframes = 0; p.hp = p.maxHp;
+  const a = GIANT_BOSSES.cosmic_lord.attacks.find((x) => x.ult) || GIANT_BOSSES.cosmic_lord.attacks[0];
+  const act = startAttack(b, e, a);
+  let hit = 0;
+  for (let i = 0; i < 900 && e.g.act; i++) {
+    // 主人公は予兆（弾の通り道を含む）の上に立ち続ける
+    const tg = act.tgs.find((t) => t.t >= 0 && !t.fired) || act.tgs[act.tgs.length - 1];
+    if (tg && tg.shape !== 'path') { p.x = tg.x + (tg.shape === 'ring' ? (tg.r1 + tg.r2) / 2 : 0); p.y = tg.y; }
+    const hp0 = p.hp;
+    h.step(1);
+    if (p.hp < hp0) { hit++; assert.ok(hp0 - p.hp <= p.maxHp * GIANT_HIT_CAP + 1e-6, '1 発で ' + ((hp0 - p.hp) / p.maxHp).toFixed(2)); }
+    p.hp = p.maxHp; p.iframes = Math.min(p.iframes, 0.6);
+  }
+  assert.ok(hit > 0, '一度も当たらなかった');
+  assert.equal(p.dead, false);
+  // 既存の敵（上限なし）は従来どおりの計算
+  const K = 25 * b.atkMulF, want = 30 * (1 - b.st.armor) * (K / (K + b.defF));
+  p.iframes = 0; p.dashT = 0; p.hp = p.maxHp;
+  b.hurtPlayer(30);
+  assert.ok(Math.abs((p.maxHp - p.hp) - want) < 1e-9);
 });
 
 test('64 種すべてを実行できる：第一形態・第二形態・怒りで予兆か弾か召喚が出て、攻撃が終わる', () => {
