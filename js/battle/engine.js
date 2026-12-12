@@ -16,6 +16,7 @@ import { WEAPONS, EVOLUTIONS, PASSIVES, weaponParams } from '../data/battleSkill
 import { updateEnemy } from './enemyAI.js';
 import { createBossEntity, updateBoss } from './bossAI.js';
 import { isGiant, GIANT_HIT_CAP, createGiantEntity, updateGiant, giantOnHit, giantOnDeath, startGiantWarning, updateGiantWorld, pathPos, applyPlayerStatus as applyGiantStatus } from './giantAI.js';
+import { isEliteMonster, createEliteEntity, updateElite, eliteOnHit, eliteOnDeath, startEliteWarning, updateEliteWorld } from './eliteAI.js';
 import { BEHAVIORS } from './weapons.js';
 import { startUlt, updateUlts } from './ultimates.js';
 import { rollChoices, applyChoice, openChest } from './upgrades.js';
@@ -92,7 +93,8 @@ export class Battle {
     this.kills = 0; this.eliteKills = 0; this.goldgobKills = 0; this.enemyKills = {};
     this.goldCollected = 0; this.diamondsCollected = 0;
     this.maxHit = 0; this.godCrits = 0; this.ults = 0; this.dashes = 0; this.evolutions = 0;
-    this.bossKilled = null; this.hiddenKilled = null;
+    this.bossKilled = null; this.hiddenKilled = null; this.eliteMonKilled = null;
+    this.hitGroups = new Set(); // 1 回しか当たらない予兆のまとまり（強敵の薙ぎ払い・回転ビーム）
     this.boss = null; this.bossWarned = false; this.bossSpawned = false; this.arena = null;
     this.mimic = null;
     this.timeStop = 0;
@@ -249,7 +251,8 @@ export class Battle {
       return;
     }
     this.updatePlayer(dt);
-    if (this.gw) updateGiantWorld(this, dt); // 巨大ボス：WARNING → 出現・床・状態異常・引き寄せ
+    if (this.gw) updateGiantWorld(this, dt); // 巨大ボス：WARNING → 出現・床・状態異常・引き寄せ（強敵モンスターの床・状態異常も）
+    if (this.ew) updateEliteWorld(this, dt); // 強敵モンスター：強敵出現の予告 → 出現・討伐の演出の時間
     if (this.phase === 'play') { this.updateSpawner(dt); this.checkObjective(); }
     if (this.timeStop > 0) {
       this.timeStop -= dt;
@@ -275,7 +278,7 @@ export class Battle {
     }
     if (this.phase === 'clearing') {
       this.clearT += dtReal;
-      if (this.clearT > (this.giantKilled ? 4.6 : 2.4)) this.finish(true); // 巨大ボスは討伐演出のぶん長く
+      if (this.clearT > (this.giantKilled ? 4.6 : this.eliteMonKilled ? 3.4 : 2.4)) this.finish(true); // 巨大ボス・強敵は討伐演出のぶん長く
     }
   }
 
@@ -424,8 +427,9 @@ export class Battle {
   updateSpawner(dt) {
     const w = this.currentWave();
     let rate = w.rate * (1 + this.t / 300);
-    if (this.boss) rate *= this.boss.giant ? 0.22 : 0.35;
+    if (this.boss) rate *= this.boss.giant ? 0.22 : this.boss.eliteMon ? 0.3 : 0.35;
     if (this.gw && this.gw.introT > 0) rate = 0; // 巨大ボスの WARNING・登場演出の間は出さない
+    if (this.ew && this.ew.introT > 0) rate = 0; // 強敵出現の予告・登場演出の間も出さない
     if (this.objective.type === 'kills' || this.objective.type === 'elites') rate *= 1.1;
     this.spawnAcc += rate * dt;
     const cap = Math.min(this.maxEnemies, w.cap * (this.gim.has('swarm') ? 1.4 : 1) + 40);
@@ -453,7 +457,12 @@ export class Battle {
       this.bossWarned = true;
       for (const e of this.enemies) if (!e.dead && !e.boss) { e.dead = true; if (!this.headless) this.addFx({ type: 'puff', x: e.x, y: e.y, r: e.r * 1.4, life: 0.4, color: '#ffffff' }); }
       startGiantWarning(this, obj.boss);
-    } else if (obj.type === 'boss' && !this.bossWarned && !isGiant(obj.boss) && this.t >= obj.at - 3) {
+    } else if (obj.type === 'boss' && !this.bossWarned && isEliteMonster(obj.boss) && this.t >= obj.at) {
+      // 強敵モンスター：強敵出現の予告（約 1.8 秒・タップで飛ばせる）→ 出現 → 登場演出。周りの雑魚・敵弾は消える
+      this.bossWarned = true;
+      for (const e of this.enemies) if (!e.dead && !e.boss) { e.dead = true; if (!this.headless) this.addFx({ type: 'puff', x: e.x, y: e.y, r: e.r * 1.4, life: 0.4, color: '#ffffff' }); }
+      startEliteWarning(this, obj.boss);
+    } else if (obj.type === 'boss' && !this.bossWarned && !isGiant(obj.boss) && !isEliteMonster(obj.boss) && this.t >= obj.at - 3) {
       this.bossWarned = true;
       this.emit('bossWarning', { boss: obj.boss });
       this.schedule(3, () => this.spawnBoss(obj.boss));
@@ -553,6 +562,19 @@ export class Battle {
 
   spawnBoss(id, hidden) {
     const p = this.player;
+    if (isEliteMonster(id)) {
+      // 強敵モンスター：予告で決めた位置（画面の中・プレイヤーの上側）に出現。闘技場はプレイヤーと出現位置の間を中心に
+      const w = this.ew;
+      const x = w ? w.sx : p.x, y = w ? w.sy : p.y - 200;
+      const e = this.spawnEnemy('slime', x, y, { force: true });
+      createEliteEntity(this, e, id);
+      this.boss = e; this.bossSpawned = true;
+      this.arena = { x: (p.x + x) / 2, y: (p.y + y) / 2, r: 560 };
+      this.emit('bossSpawn', { boss: id, eliteMon: true });
+      this.emit('eliteSpawn', { boss: id });
+      this.emit('shake', { amt: 8 });
+      return e;
+    }
     if (isGiant(id)) {
       // 巨大ボス：プレイヤーの上（画面の中）に出現。闘技場はプレイヤーの位置を中心に
       const e = this.spawnEnemy('slime', p.x, p.y - 290, { force: true });
@@ -606,6 +628,7 @@ export class Battle {
       if (e.dead) continue;
       if (frozen) continue;
       if (e.giant) updateGiant(this, e, dt);
+      else if (e.eliteMon) updateElite(this, e, dt);
       else if (e.boss) updateBoss(this, e, dt);
       else updateEnemy(this, e, dt);
       // ノックバック
@@ -641,7 +664,7 @@ export class Battle {
       }
       // 接触ダメージ
       const rr = e.r + p.r - 4;
-      if (d2 < rr * rr && e.atk > 0 && !e.jump && e.alpha > 0.5 && !e.noTouch) this.hurtPlayer(e.touchAtk || e.atk, e.x, e.y, e.giant ? GIANT_HIT_CAP : 0);
+      if (d2 < rr * rr && e.atk > 0 && !e.jump && e.alpha > 0.5 && !e.noTouch) this.hurtPlayer(e.touchAtk || e.atk, e.x, e.y, e.hitCap || (e.giant ? GIANT_HIT_CAP : 0));
     }
   }
 
@@ -703,6 +726,7 @@ export class Battle {
     else e.hp -= dmg;
     e.hitFlash = 0.08;
     if (e.giant) giantOnHit(this, e, dmg);
+    else if (e.eliteMon) eliteOnHit(this, e, dmg);
     if (dmg > this.maxHit) this.maxHit = dmg;
     if (tier === 4) { this.godCrits++; this.emit('godcrit', {}); this.slowmo(0.2, 0.25); }
     else if (tier === 3) this.emit('shake', { amt: 5 });
@@ -863,6 +887,7 @@ export class Battle {
 
   onBossDeath(e) {
     if (e.giant) { this.onGiantDeath(e); return; }
+    if (e.eliteMon) { this.onEliteDeath(e); return; }
     const hidden = e.bossDef.hidden;
     this.addFx({ type: 'bossDeath', x: e.x, y: e.y, r: e.r, life: 2.0, color: e.bossDef.c2 });
     this.emit('bossDefeat', { boss: e.bossId, hidden });
@@ -915,6 +940,26 @@ export class Battle {
     if (this.objective.type === 'boss') this.startClear();
   }
 
+  /** 強敵モンスターの撃破：攻撃・召喚をすべて止め、戦利品は 1 回だけ（属性色の報酬演出）。討伐演出のあとでクリア */
+  onEliteDeath(e) {
+    if (this.eliteMonKilled) return;
+    eliteOnDeath(this, e);
+    this.eliteMonKilled = e.bossId;
+    this.eliteMonUsed = Object.assign({}, e.em.used); // 使った攻撃の回数（シミュレーション・テスト用）
+    this.emit('shake', { amt: 14 });
+    this.slowmo(0.3, 1.2);
+    this.kills++; this.eliteKills++;
+    const st = this.st;
+    for (let i = 0; i < 10; i++) this.dropPickup('xp', e.x + (this.rng() - 0.5) * 120, e.y + (this.rng() - 0.5) * 120, 10);
+    this.dropPickup('chest', e.x, e.y, 2);
+    this.dropPickup('gold', e.x + 22, e.y, 100);
+    this.dropPickup('diamond', e.x - 22, e.y, Math.round((15 + this.rng() * 10) * st.diamondMul));
+    this.player.ult = Math.min(100, this.player.ult + 25);
+    this.player.iframes = Math.max(this.player.iframes, 2.5);
+    this.boss = null; this.arena = null;
+    if (this.objective.type === 'boss') this.startClear();
+  }
+
   // ------------------------------------------------------------
   // 目標
   // ------------------------------------------------------------
@@ -923,7 +968,7 @@ export class Battle {
     if (o.type === 'survive') return { cur: Math.min(this.t, o.time), max: o.time };
     if (o.type === 'kills') return { cur: Math.min(this.kills, o.count), max: o.count };
     if (o.type === 'elites') return { cur: Math.min(this.eliteKills, o.count), max: o.count };
-    return { cur: this.bossKilled || this.hiddenKilled || this.giantKilled ? 1 : 0, max: 1 };
+    return { cur: this.bossKilled || this.hiddenKilled || this.giantKilled || this.eliteMonKilled ? 1 : 0, max: 1 };
   }
   checkObjective() {
     const o = this.objective;
@@ -964,7 +1009,7 @@ export class Battle {
   summary(cleared) {
     return {
       battleId: this.battleId, stageId: this.stage.id, cleared: !!cleared, time: this.t, kills: this.kills,
-      eliteKills: this.eliteKills, goldgobKills: this.goldgobKills, bossKilled: this.bossKilled, hiddenKilled: this.hiddenKilled, giantKilled: this.giantKilled || null,
+      eliteKills: this.eliteKills, goldgobKills: this.goldgobKills, bossKilled: this.bossKilled, hiddenKilled: this.hiddenKilled, giantKilled: this.giantKilled || null, eliteMonKilled: this.eliteMonKilled || null,
       goldCollected: this.goldCollected, diamondsCollected: this.diamondsCollected, goldMul: this.base.goldMul || 0,
       maxHit: new BigNum(this.maxHit, this.Sd).toJSON(), level: this.level, evolutions: this.evolutions, godCrits: this.godCrits,
       ults: this.ults, dashes: this.dashes, enemyKills: this.enemyKills,
@@ -1177,7 +1222,7 @@ export class Battle {
     const b = this.ebPool.pop() || {};
     b.x = x; b.y = y; b.vx = vx; b.vy = vy; b.dmg = dmg; b.r = o.r || 7; b.life = o.life || 5; b.t = 0;
     b.color = o.color || '#ff5a7a'; b.kind = o.kind || 'orb'; b.accel = o.accel || 0; b.curve = o.curve || 0;
-    b.path = null; b.onEnd = null; b.status = null; b.owner = 0;
+    b.path = null; b.onEnd = null; b.status = null; b.owner = 0; b.cap = o.cap || 0;
     this.ebullets.push(b);
     return b;
   }
@@ -1196,7 +1241,7 @@ export class Battle {
         b.vx = (q[0] - b.x) / Math.max(dt, 1e-3); b.vy = (q[1] - b.y) / Math.max(dt, 1e-3);
         b.x = q[0]; b.y = q[1];
         const rr = b.r + p.r - 5, dx = b.x - p.x, dy = b.y - p.y;
-        if (dx * dx + dy * dy < rr * rr && this.hurtPlayer(b.dmg, b.x, b.y, GIANT_HIT_CAP)) {
+        if (dx * dx + dy * dy < rr * rr && this.hurtPlayer(b.dmg, b.x, b.y, b.cap || GIANT_HIT_CAP)) {
           if (b.status) applyGiantStatus(this, b.status);
           b.onEnd = null; b.t = b.life + 1;
         }
@@ -1213,9 +1258,10 @@ export class Battle {
     }
   }
   /**
-   * 攻撃予兆。shape: circle(r) / rect(ang,len,w) / ring(r1,r2) / cone(ang,r,half) / path(pts,w：弾の軌道。判定は弾そのもの)
+   * 攻撃予兆。shape: circle(r) / rect(ang,len,w) / ring(r1,r2) / cone(ang,r,half) / cross(ang,len,w：中心から 4 本の腕) / path(pts,w：弾の軌道。判定は弾そのもの)
    *   warn の間はダメージなし。warn の終わりに判定（dmg>0 のとき）。active>0 なら、その秒数のあいだ範囲が残り、入ると 1 回だけ当たる。
    *   delay：その秒数たってから表示・時間を数え始める（順番に着弾する爆撃）。onHit：当たったとき（状態異常）
+   *   group：同じ group の予兆は、まとめて 1 回しか当たらない（薙ぎ払い）。cap：1 発の上限（最大 HP の割合。無ければ巨大ボスは GIANT_HIT_CAP）
    */
   addTelegraph(o) {
     const t = Object.assign({ t: 0, warn: 1, color: '#ff3b3b', dmg: 0, hit: true, active: 0 }, o);
@@ -1231,6 +1277,11 @@ export class Battle {
       const ca = Math.cos(tg.ang), sa = Math.sin(tg.ang);
       const along = dx * ca + dy * sa, perp = Math.abs(-dx * sa + dy * ca);
       return along > -r && along < tg.len + r && perp < tg.w / 2 + r;
+    }
+    if (tg.shape === 'cross') { // 十字：中心を通る 2 本の帯（腕の長さ len・幅 w）
+      const ca = Math.cos(tg.ang), sa = Math.sin(tg.ang);
+      const u = Math.abs(dx * ca + dy * sa), v = Math.abs(-dx * sa + dy * ca), L = tg.len + r, H = tg.w / 2 + r;
+      return (u < L && v < H) || (v < L && u < H);
     }
     if (tg.shape === 'cone') {
       const d = Math.hypot(dx, dy);
@@ -1262,13 +1313,13 @@ export class Battle {
       if (fol && tg.t < tg.warn * fol) { tg.x = p.x; tg.y = p.y; }
       if (tg.t >= tg.warn && !tg.fired) {
         tg.fired = true;
-        if (tg.hit && tg.dmg > 0 && this.inTelegraph(tg, p.x, p.y, p.r - 4) && this.hurtPlayer(tg.dmg, tg.x, tg.y, tg.giant ? GIANT_HIT_CAP : 0)) { tg.didHit = true; if (tg.onHit) tg.onHit(this, tg); }
+        if (tg.hit && tg.dmg > 0 && !(tg.group && this.hitGroups.has(tg.group)) && this.inTelegraph(tg, p.x, p.y, p.r - 4) && this.hurtPlayer(tg.dmg, tg.x, tg.y, tg.cap || (tg.giant ? GIANT_HIT_CAP : 0))) { this.tgHit(tg); }
         if (tg.onFire) tg.onFire(this, tg);
         if (!this.headless) this.telegraphBurst(tg);
       }
       if (tg.fired && !tg.didHit && tg.active > 0 && tg.t < tg.warn + tg.active && tg.hit && tg.dmg > 0) {
         // 持続（active）：範囲が残っている間に入ると 1 回だけ当たる
-        if (this.inTelegraph(tg, p.x, p.y, p.r - 4) && this.hurtPlayer(tg.dmg, tg.x, tg.y, tg.giant ? GIANT_HIT_CAP : 0)) { tg.didHit = true; if (tg.onHit) tg.onHit(this, tg); }
+        if (!(tg.group && this.hitGroups.has(tg.group)) && this.inTelegraph(tg, p.x, p.y, p.r - 4) && this.hurtPlayer(tg.dmg, tg.x, tg.y, tg.cap || (tg.giant ? GIANT_HIT_CAP : 0))) { this.tgHit(tg); }
       }
       if (tg.fired && tg.t >= tg.warn + (tg.active || 0)) {
         const k = this.telegraphs.indexOf(tg);
@@ -1276,12 +1327,21 @@ export class Battle {
       }
     }
   }
+  /** 予兆が当たった：まとまり（group）を記録し、状態異常を付ける */
+  tgHit(tg) {
+    tg.didHit = true;
+    if (tg.group) { if (this.hitGroups.size > 200) this.hitGroups.clear(); this.hitGroups.add(tg.group); }
+    if (tg.onHit) tg.onHit(this, tg);
+  }
   telegraphBurst(tg) {
     const c = tg.burstColor || tg.color, art = tg.art; // art：見た目だけに使うエフェクト画像名（判定には無関係）
     if (tg.shape === 'circle') this.addFx({ type: 'explosion', x: tg.x, y: tg.y, r: tg.r, life: 0.35, color: c, art });
     else if (tg.shape === 'ring') this.addFx({ type: 'ring', x: tg.x, y: tg.y, r0: tg.r1, r1: tg.r2, life: art ? 0.6 : 0.35, color: c, art });
     else if (tg.shape === 'rect') this.addFx({ type: 'beam', x: tg.x, y: tg.y, ang: tg.ang, len: tg.len, w: tg.w, life: art ? 0.55 : 0.3, color: c, art });
     else if (tg.shape === 'cone') this.addFx({ type: 'cone', x: tg.x, y: tg.y, ang: tg.ang, r: tg.r, half: tg.half, life: art ? 0.5 : 0.35, color: c, art });
+    else if (tg.shape === 'cross') { // 4 本の腕を中心から外へ（見た目の画像は 1 本目にだけ）
+      for (let k = 0; k < 4; k++) this.addFx({ type: 'beam', x: tg.x, y: tg.y, ang: tg.ang + k * Math.PI / 2, len: tg.len, w: tg.w, life: art ? 0.55 : 0.32, color: c, art: k === 0 ? art : undefined });
+    }
     if (tg.dmg > 0) this.emit('sfx', { name: tg.sfx || 'explode' });
   }
   updateHazards(dt) {

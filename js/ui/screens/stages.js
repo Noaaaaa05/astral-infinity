@@ -16,6 +16,7 @@ import { devTag, enemyArtSrc, elemBadge } from '../components.js';
 import { fieldArtOf } from '../../data/worldArt.js';
 import { GIANT_BOSSES, GIANT_STAGES, giantStageUnlocked, giantModeOpen, PHASE2_AT, ENRAGE_AT } from '../../data/giantBosses.js';
 import { ELEMENTS } from '../../data/elements.js';
+import { ELITE_MONSTERS, ELITE_STAGES, eliteStageUnlocked, eliteModeOpen, ELITE_PHASE2_AT, ELITE_ENRAGE_AT } from '../../data/eliteMonsters.js';
 
 /** ワールド選択用の背景（提供素材 worldsel/{ワールドID}）を CSS 変数で渡す */
 function worldBg(worldId) { const u = assetCssUrl('worldsel', worldId); return u ? { '--wbg': u } : {}; }
@@ -155,6 +156,90 @@ function giantSection(app) {
   return sec;
 }
 
+/** 強敵の戦い方（タイプ）の説明 */
+const ELITE_ARCH = {
+  melee: '近接型：間合いを詰めて斬りかかる', fast: '高速型：素早く距離を詰め、連続で仕掛ける', heavy: '重量型：動きは遅いが一撃と範囲が大きい',
+  magic: '魔法型：距離を取って広範囲の術を放つ', summoner: '召喚型：距離を取り、配下を呼び出す', flying: '飛行型：空から急降下して襲いかかる',
+  charger: '突進型：一直線に突っ込んでくる', guard: '防御型：守りを固めて反撃する',
+};
+/** 強敵討伐（強敵モンスター）の詳細：姿・属性・タイプ・専用攻撃 3 種・形態・報酬 */
+function eliteDetail(app, s) {
+  const st = app.state;
+  const d = ELITE_MONSTERS[s.eliteBoss];
+  const kills = (st.codex.elites && st.codex.elites[s.eliteBoss]) || 0;
+  const pw = charPower(st, deployChar(st));
+  const rp = recommendedPower(s.num);
+  const ratio = pw.div(rp).toNumber();
+  const danger = ratio >= 1.15 ? ['余裕', 'ok'] : ratio >= 0.85 ? ['適正', 'mid'] : ratio >= 0.6 ? ['苦戦', 'hard'] : ['危険', 'danger'];
+  const art = assetURL('belite', d.art);
+  const body = h('div.sd.giant-sd.elite-sd', [
+    h('div.sd-head.has-art', { style: worldBg(fieldArtOf(s).world) }, [
+      h('div.sd-num', '強敵討伐 ' + s.eliteNo),
+      h('div.sd-name', d.name),
+      h('div.sd-desc', d.title),
+    ]),
+    art ? h('div.gsd-art.esd-art', { style: { '--gc': d.aura } }, [h('img', { src: art, alt: '', decoding: 'async' })]) : null,
+    h('div.gsd-elem', [elemBadge(d.elem), h('span', (ELEMENTS[d.elem] || {}).name + '属性の強敵。' + s.desc)]),
+    h('div.esd-arch', ELITE_ARCH[d.arch] || ''),
+    h('div.sd-obj', [h('span', '目的'), h('b', '約' + s.objective.at + '秒の前哨戦のあと出現する' + d.name + 'を討伐')]),
+    h('div.sd-power', [
+      h('div', [h('span', '推奨戦闘力'), h('b', fmt(rp))]),
+      h('div', [h('span', 'あなたの戦闘力'), h('b', fmt(pw))]),
+      h('div.sd-danger.' + danger[1], danger[0]),
+    ]),
+    h('div.sd-sub', '専用攻撃'),
+    h('div.gsd-atks', d.attacks.map((a) => h('div.gsd-atk' + (a.ult ? '.ult' : ''), [h('b', a.name), h('span', a.prof + (a.ult ? '・大技' : '') + (a.p2 ? '・第二形態で強化' : ''))]))),
+    h('div.gsd-phase', [
+      h('div', [h('b', '第二形態'), h('span', 'HP' + Math.round(ELITE_PHASE2_AT * 100) + '%以下：' + d.phase2.name + '（' + d.phase2.effect + '）')]),
+      h('div', [h('b.enr', '怒り'), h('span', 'HP' + Math.round(ELITE_ENRAGE_AT * 100) + '%以下：攻撃の間隔が短く、少し強くなる（予兆の長さは変わらない）')]),
+      h('div', [h('b.brk', 'よろめき'), h('span', '短時間に大ダメージを与えると崩れ、被ダメージが増える')]),
+    ]),
+    h('div.sd-sub', '報酬'),
+    h('div.sd-rewards', [
+      h('div', { html: '初回討伐：' + curIcon('diamond') + '<b>' + (kills ? '受取済み' : (REWARD.eliteFirstKill + REWARD.firstClear)) + '</b>' + (kills ? '' : ' ＋覚醒石' + REWARD.eliteAwakenFirst + '・レア以上の装備確定') }),
+      h('div', { html: '再討伐：' + curIcon('diamond') + '<b>' + (REWARD.eliteRepeat + repeatDiamonds(s.num)) + '</b> ＋覚醒石' + REWARD.eliteAwakenRepeat + '・装備（50%）' }),
+    ]),
+    kills ? h('div.sd-rec', '討伐回数 ' + kills) : null,
+  ]);
+  return modal(body, {
+    cls: 'stage-modal',
+    buttons: [{ label: '討伐に向かう', cls: 'gold big', sfx: 'select', fn: () => { app.go('battle', { stageId: s.id }); } }],
+  });
+}
+/** 強敵討伐の一覧（ステージ 3 クリアで解放。1 体ずつ順に挑む） */
+function eliteSection(app) {
+  const st = app.state;
+  const open = eliteModeOpen(st);
+  const sec = h('div.elite-stages', [h('div.sec-title', '強敵討伐 ― 強敵モンスター')]);
+  if (!open) { sec.appendChild(h('div.gs-lock', { html: icon('lock') + ' ステージ3をクリアすると、16 体の強敵モンスターに挑めます' })); return sec; }
+  const grid = h('div.gs-grid');
+  for (const s of ELITE_STAGES) {
+    const d = ELITE_MONSTERS[s.eliteBoss];
+    const ok = eliteStageUnlocked(st, s);
+    const done = !!st.progress.cleared[s.id];
+    const art = assetURL('belite', d.art);
+    const card = h('button.gs-card.es-card' + (ok ? '' : '.locked') + (done ? '.cleared' : ''), { type: 'button', style: { '--gc': d.aura, '--ec': (ELEMENTS[d.elem] || {}).color } }, [
+      h('div.gs-no', String(s.eliteNo)),
+      ok && art ? h('img.gs-art', { src: art, alt: '', loading: 'lazy', decoding: 'async' }) : h('div.gs-q', { html: icon('lock') }),
+      h('div.gs-name', ok ? d.name : '？？？'),
+      h('div.gs-elem', ok ? (ELEMENTS[d.elem] || {}).name : ''),
+      done ? h('div.wn-star', { html: icon('star') }) : null,
+    ]);
+    onTap(card, () => {
+      if (!ok) {
+        const prev = s.eliteNo > 1 ? ELITE_STAGES[s.eliteNo - 2] : null;
+        const need = (st.progress.maxStage || 0) < s.unlockStage ? 'ステージ' + s.unlockStage + 'をクリア' : prev ? ELITE_MONSTERS[prev.eliteBoss].name + 'を討伐' : '';
+        toast(need + 'すると挑戦できます。', 'warn');
+        return;
+      }
+      eliteDetail(app, s);
+    });
+    grid.appendChild(card);
+  }
+  sec.appendChild(grid);
+  return sec;
+}
+
 registerScreen('stages', {
   title: 'ステージ選択',
   back: 'home',
@@ -225,7 +310,8 @@ registerScreen('stages', {
       hid.appendChild(card);
     }
     root.appendChild(hid);
-    // 神域討伐（巨大ボス）
+    // 強敵討伐（強敵モンスター）・神域討伐（巨大ボス）
+    root.appendChild(eliteSection(app));
     root.appendChild(giantSection(app));
     // 未実装ワールド
     const worlds = h('div.worlds-locked', [h('div.sec-title', 'ワールド一覧')]);

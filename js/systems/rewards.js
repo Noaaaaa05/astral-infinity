@@ -7,6 +7,7 @@ import { rng as defaultRng } from '../core/rng.js';
 import { STAGE_BY_ID, stageScale } from '../data/stages.js';
 import { BOSSES } from '../data/enemies.js';
 import { GIANT_BOSSES } from '../data/giantBosses.js';
+import { ELITE_MONSTERS } from '../data/eliteMonsters.js';
 import { newlyReached } from '../data/unlocks.js';
 import { addGold, recordMaxDamage } from '../state/state.js';
 import { rollDrop, createItem, INVENTORY_CAP, dismantleYield, itemTier } from './equipment.js';
@@ -23,6 +24,11 @@ export const REWARD = {
   giantRepeat: 40,
   giantAwakenFirst: 8,
   giantAwakenRepeat: 2,
+  // 強敵モンスター（強敵討伐）：初討伐・再討伐のダイヤ、覚醒石（巨大ボスより控えめ）
+  eliteFirstKill: 200,
+  eliteRepeat: 20,
+  eliteAwakenFirst: 3,
+  eliteAwakenRepeat: 1,
 };
 
 /**
@@ -32,6 +38,12 @@ export const REWARD = {
 export function giantDrop(n, rng, minTier) {
   let it = null;
   for (let i = 0; i < 40; i++) { it = rollDrop(n + 8, rng); if (itemTier(it) >= minTier) break; }
+  return it;
+}
+/** 強敵の戦利品：同じ格の通常ステージより 4 段先の出やすさで、R 以上が出るまで引き直す（既存のドロップ表を使う） */
+export function eliteDrop(n, rng) {
+  let it = null;
+  for (let i = 0; i < 40; i++) { it = rollDrop(n + 4, rng); if (itemTier(it) >= 1) break; }
   return it;
 }
 export function repeatDiamonds(n) { return Math.min(50, 10 + Math.round(n * 2)); }
@@ -53,10 +65,14 @@ export function applyBattleResult(state, sum, rng = defaultRng) {
   const cleared = !!sum.cleared;
   const prevRec = state.progress.cleared[String(stage.id)];
   const firstClear = cleared && !prevRec;
-  const out = { cleared, firstClear, gold: BigNum.ZERO, diamond: 0, stone: 0, awaken: 0, items: [], converted: null, lines: [], unlocks: [], newHidden: [], rare: [], giant: null };
+  const out = { cleared, firstClear, gold: BigNum.ZERO, diamond: 0, stone: 0, awaken: 0, items: [], converted: null, lines: [], unlocks: [], newHidden: [], rare: [], giant: null, eliteMon: null };
   // 巨大ボス：その戦闘で倒した巨大ボス（ステージの巨大ボスと一致するときだけ）
   const giantId = stage.giant && sum.giantKilled && sum.giantKilled === stage.giantBoss && GIANT_BOSSES[sum.giantKilled] ? sum.giantKilled : null;
   const giantFirst = !!giantId && !state.codex.bosses[giantId];
+  // 強敵モンスター：その戦闘で倒した強敵（ステージの強敵と一致するときだけ）。報酬は battleId で 1 回だけ
+  if (!state.codex.elites) state.codex.elites = {};
+  const eliteId = stage.eliteMon && sum.eliteMonKilled && sum.eliteMonKilled === stage.eliteBoss && ELITE_MONSTERS[sum.eliteMonKilled] ? sum.eliteMonKilled : null;
+  const eliteFirst = !!eliteId && !state.codex.elites[eliteId];
 
   // --- ゴールド ---
   const goldBase = (sum.goldCollected || 0) + (sum.kills || 0) * 0.8 + (cleared ? 120 : 30);
@@ -82,12 +98,18 @@ export function applyBattleResult(state, sum, rng = defaultRng) {
     dia += v; out.lines.push({ label: giantFirst ? '巨大ボス初討伐！' : '巨大ボス討伐', diamond: v });
     out.giant = { id: giantId, first: giantFirst };
   }
+  if (eliteId) {
+    const v = eliteFirst ? REWARD.eliteFirstKill : REWARD.eliteRepeat;
+    dia += v; out.lines.push({ label: eliteFirst ? '強敵初討伐！' : '強敵討伐', diamond: v });
+    out.eliteMon = { id: eliteId, first: eliteFirst };
+  }
   out.diamond = dia;
   // --- 強化石・覚醒石 ---
   out.stone = Math.floor(((sum.kills || 0) / 30 + (sum.eliteKills || 0) * 2 + (sum.bossKilled ? 10 : 0) + (cleared ? 5 : 1)) * (1 + n * 0.08));
   if (sum.bossKilled) out.awaken += state.codex.bosses[sum.bossKilled] ? 1 : 5;
   if (sum.hiddenKilled) out.awaken += 10;
   if (giantId) { out.stone += Math.round(15 * (1 + n * 0.08)); out.awaken += giantFirst ? REWARD.giantAwakenFirst : REWARD.giantAwakenRepeat; }
+  if (eliteId) { out.stone += Math.round(6 * (1 + n * 0.08)); out.awaken += eliteFirst ? REWARD.eliteAwakenFirst : REWARD.eliteAwakenRepeat; }
 
   // --- 装備ドロップ ---
   const equipOpen = (state.progress.maxStage || 0) >= 3 || (cleared && n >= 3);
@@ -102,6 +124,11 @@ export function applyBattleResult(state, sum, rng = defaultRng) {
     const k = giantFirst ? 3 : 2;
     for (let i = 0; i < k; i++) out.items.push(giantDrop(n, rng, 1));
     if (giantFirst) { const it = giantDrop(n, rng, 2); out.items.push(it); out.rare.push(it); }
+  }
+  // 強敵の戦利品：初討伐は R 以上を 1 個（リザルトで演出）、再討伐は 50% で 1 個
+  if (eliteId && equipOpen) {
+    if (eliteFirst) { const it = eliteDrop(n, rng); out.items.push(it); out.rare.push(it); }
+    else if (rng() < 0.5) out.items.push(eliteDrop(n, rng));
   }
 
   // --- 付与 ---
@@ -127,9 +154,9 @@ export function applyBattleResult(state, sum, rng = defaultRng) {
     rec.clears++;
     if (rec.bestTime === null || sum.time < rec.bestTime) rec.bestTime = Math.round(sum.time);
     state.progress.cleared[String(stage.id)] = rec;
-    // 神域討伐（巨大ボス）は通常ステージの進行（最高到達・前回のステージ）を変えない
-    if (!stage.hidden && !stage.giant && stage.num > prevMax) state.progress.maxStage = stage.num;
-    state.progress.lastStage = stage.hidden || stage.giant ? state.progress.lastStage : Math.min(stage.num + 1, 20);
+    // 神域討伐（巨大ボス）・強敵討伐は通常ステージの進行（最高到達・前回のステージ）を変えない
+    if (!stage.hidden && !stage.giant && !stage.eliteMon && stage.num > prevMax) state.progress.maxStage = stage.num;
+    state.progress.lastStage = stage.hidden || stage.giant || stage.eliteMon ? state.progress.lastStage : Math.min(stage.num + 1, 20);
   }
   const reached = newlyReached(prevMax, state.progress.maxStage);
   for (const f of reached) { out.unlocks.push(f.id); if (!state.pendingUnlocks.includes(f.id)) state.pendingUnlocks.push(f.id); }
@@ -149,6 +176,7 @@ export function applyBattleResult(state, sum, rng = defaultRng) {
   if (sum.bossKilled) { S.bossKills++; state.codex.bosses[sum.bossKilled] = (state.codex.bosses[sum.bossKilled] || 0) + 1; }
   if (sum.hiddenKilled) { S.hiddenKills++; S.bossKills++; state.codex.bosses[sum.hiddenKilled] = (state.codex.bosses[sum.hiddenKilled] || 0) + 1; }
   if (giantId) { S.bossKills++; S.giantKills = (S.giantKills || 0) + 1; state.codex.bosses[giantId] = (state.codex.bosses[giantId] || 0) + 1; }
+  if (eliteId) { S.eliteMonKills = (S.eliteMonKills || 0) + 1; state.codex.elites[eliteId] = (state.codex.elites[eliteId] || 0) + 1; }
   for (const k in sum.enemyKills || {}) state.codex.enemies[k] = (state.codex.enemies[k] || 0) + sum.enemyKills[k];
   trackMission(state, 'kills', sum.kills || 0);
   if (cleared) trackMission(state, 'clears', 1);

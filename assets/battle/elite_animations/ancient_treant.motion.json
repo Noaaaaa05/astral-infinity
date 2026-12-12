@@ -1,0 +1,168 @@
+{
+  "monster_id": "ancient_treant",
+  "asset_id": "ancient_treant",
+  "name": "古代樹",
+  "source_static": "assets/battle/elites/014_ancient_treant.webp",
+  "frame_width": 160,
+  "frame_height": 160,
+  "source_facing": "variable; inspect preview before mirroring",
+  "actions": {
+    "idle": {
+      "path": "assets/battle/elite_animations/ancient_treant_idle.webp",
+      "frame_count": 4,
+      "frame_width": 160,
+      "frame_height": 160,
+      "anchor_px": [
+        80,
+        148
+      ],
+      "preview_frame_ms": 170,
+      "loop": true
+    },
+    "move": {
+      "path": "assets/battle/elite_animations/ancient_treant_move.webp",
+      "frame_count": 9,
+      "frame_width": 160,
+      "frame_height": 160,
+      "anchor_px": [
+        80,
+        148
+      ],
+      "preview_frame_ms": 120,
+      "loop": true
+    },
+    "attack": {
+      "path": "assets/battle/elite_animations/ancient_treant_attack.webp",
+      "frame_count": 10,
+      "frame_width": 160,
+      "frame_height": 160,
+      "anchor_px": [
+        80,
+        148
+      ],
+      "preview_frame_ms": 90,
+      "loop": false
+    },
+    "slam": {
+      "path": "assets/battle/elite_animations/ancient_treant_slam.webp",
+      "frame_count": 9,
+      "frame_width": 160,
+      "frame_height": 160,
+      "anchor_px": [
+        80,
+        148
+      ],
+      "preview_frame_ms": 90,
+      "loop": false
+    },
+    "cast": {
+      "path": "assets/battle/elite_animations/ancient_treant_cast.webp",
+      "frame_count": 9,
+      "frame_width": 160,
+      "frame_height": 160,
+      "anchor_px": [
+        80,
+        148
+      ],
+      "preview_frame_ms": 90,
+      "loop": false
+    },
+    "hurt": {
+      "path": "assets/battle/elite_animations/ancient_treant_hurt.webp",
+      "frame_count": 8,
+      "frame_width": 160,
+      "frame_height": 160,
+      "anchor_px": [
+        80,
+        148
+      ],
+      "preview_frame_ms": 90,
+      "loop": false
+    },
+    "special": {
+      "path": "assets/battle/elite_animations/ancient_treant_special.webp",
+      "frame_count": 10,
+      "frame_width": 160,
+      "frame_height": 160,
+      "anchor_px": [
+        80,
+        148
+      ],
+      "preview_frame_ms": 90,
+      "loop": false
+    },
+    "down": {
+      "path": "assets/battle/elite_animations/ancient_treant_down.webp",
+      "frame_count": 7,
+      "frame_width": 160,
+      "frame_height": 160,
+      "anchor_px": [
+        80,
+        148
+      ],
+      "preview_frame_ms": 90,
+      "loop": false
+    },
+    "enrage": {
+      "path": "assets/battle/elite_animations/ancient_treant_enrage.webp",
+      "frame_count": 10,
+      "frame_width": 160,
+      "frame_height": 160,
+      "anchor_px": [
+        80,
+        148
+      ],
+      "preview_frame_ms": 110,
+      "loop": false
+    },
+    "phase2": {
+      "path": "assets/battle/elite_animations/ancient_treant_phase2.webp",
+      "frame_count": 9,
+      "frame_width": 160,
+      "frame_height": 160,
+      "anchor_px": [
+        80,
+        148
+      ],
+      "preview_frame_ms": 110,
+      "loop": false
+    },
+    "spawn": {
+      "path": "assets/battle/elite_animations/ancient_treant_spawn.webp",
+      "frame_count": 8,
+      "frame_width": 160,
+      "frame_height": 160,
+      "anchor_px": [
+        80,
+        148
+      ],
+      "preview_frame_ms": 105,
+      "loop": false
+    },
+    "despawn": {
+      "path": "assets/battle/elite_animations/ancient_treant_despawn.webp",
+      "frame_count": 5,
+      "frame_width": 160,
+      "frame_height": 160,
+      "anchor_px": [
+        80,
+        148
+      ],
+      "preview_frame_ms": 130,
+      "loop": false
+    }
+  },
+  "notes": [
+    "Row labels inferred from visuals; review previews before wiring damage.",
+    "No separate transformed design.",
+    "Effect-only frames may require separate body pose."
+  ],
+  "frame_total": 98,
+  "fallbacks": {
+    "telegraph": "cast",
+    "combo": "special",
+    "ultimate": "special",
+    "death": "down"
+  },
+  "cleaned": "tools/clean-elite-sheets.py all（足元の線・白背景の残り・白フチ）"
+}

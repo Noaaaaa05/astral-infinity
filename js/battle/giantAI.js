@@ -35,7 +35,7 @@ export const BREAK_LOCK = 10;
 /** 弱点（コア）露出中の被ダメージ倍率 */
 export const CORE_MUL = 1.5;
 /** 弾の予兆：軌道を何秒ごとの点で描くか（弾はこの点の列の上を動く＝予兆と同じ軌道） */
-const PATH_DT = 1 / 30;
+export const PATH_DT = 1 / 30;
 const COL = { tele: '#ff3d3d', ult: '#ff2a7a', lane: '#ffb03a', summon: '#c07aff' };
 
 export function isGiant(id) { return !!GIANT_BOSSES[id]; }
@@ -113,6 +113,8 @@ export function createGiantEntity(b, e, id) {
   return e;
 }
 function newWorld() { return { floors: [], timers: [], warnT: 0, warnBoss: null, introT: 0 }; }
+/** 床・状態異常の処理（updateGiantWorld）を動かす入れ物を用意する（強敵モンスターも同じ仕組みを使う） */
+export function ensureGiantWorld(b) { if (!b.gw) b.gw = newWorld(); return b.gw; }
 
 /** WARNING を出してから巨大ボスを出す（engine の updateSpawner から呼ぶ。スキップできる） */
 export function startGiantWarning(b, id) {
@@ -752,8 +754,9 @@ export function applyPlayerStatus(b, s, e) {
   if (s.slow) { st.slowT = Math.max(st.slowT, s.slow[1]); st.slowF = Math.max(0.5, Math.min(st.slowT > 0 ? st.slowF : 1, s.slow[0])); }
   if (s.freeze && st.freezeImm <= 0) {
     st.frozenT = Math.min(FREEZE_MAX, s.freeze); st.freezeImm = FREEZE_IMMUNE;
+    st.fkind = s.fkind || 'ice'; // 見た目の種類：ice（凍結）| stone（石化）| root（根の拘束）。どれも動けない・無敵で、長さの上限は同じ
     p.iframes = Math.max(p.iframes, st.frozenT + 0.25); // 凍っている間はダメージを受けない
-    b.emit('pstatus', { kind: 'freeze' });
+    b.emit('pstatus', { kind: st.fkind === 'stone' ? 'stone' : st.fkind === 'root' ? 'root' : 'freeze' });
   }
   const dot = s.curse || s.poison;
   if (dot) { st.dotT = Math.max(st.dotT, dot[0]); st.dotDps = Math.max(st.dotT > 0 ? st.dotDps : 0, atk * dot[1]); st.dotKind = s.curse ? 'curse' : 'poison'; b.emit('pstatus', { kind: st.dotKind }); }

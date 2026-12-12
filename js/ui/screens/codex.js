@@ -9,6 +9,7 @@ import { CHARACTERS, CHAR_BY_ID, CLASSES } from '../../data/characters.js';
 import { EQUIP_BASES, SLOTS } from '../../data/equipment.js';
 import { ENEMIES, BOSSES } from '../../data/enemies.js';
 import { GIANT_BOSSES, GIANT_IDS } from '../../data/giantBosses.js';
+import { ELITE_MONSTERS, ELITE_IDS } from '../../data/eliteMonsters.js';
 import { STAGES } from '../../data/stages.js';
 import { tierOf } from '../../data/rarity.js';
 import { charCard, baseIcon, rarityBadge, elemBadge, enemyArtSrc } from '../components.js';
@@ -79,6 +80,26 @@ registerScreen('codex', {
           ]),
         ]));
       }
+      if (tab === 'bosses') { // 強敵討伐の強敵モンスター 16 体
+        const er = st.codex.elites || {};
+        body.appendChild(h('div.sec-title', '強敵モンスター（強敵討伐）'));
+        body.appendChild(h('div.codex-count', '討伐 ' + ELITE_IDS.filter((k) => er[k]).length + ' / ' + ELITE_IDS.length));
+        for (const k of ELITE_IDS) {
+          const d = ELITE_MONSTERS[k];
+          const seen = er[k];
+          const art = assetURL('belite', d.art);
+          body.appendChild(h('div.ce-row' + (seen ? '' : '.unseen'), [
+            art ? h('img.ce-art', { src: art, alt: '', loading: 'lazy', style: seen ? {} : { filter: 'brightness(0)' } }) : h('div.ce-art'),
+            h('div.ce-txt', [
+              h('b', seen ? d.title + ' ' + d.name : '？？？'),
+              h('span', seen ? d.intro + '。' + d.attacks.map((a) => a.name).join('・') : '未討伐'),
+              seen ? h('small', '討伐回数 ' + fmt(seen)) : null,
+              seen ? elemBadge(d.elem) : null,
+              h('span.tag', '強敵'),
+            ]),
+          ]));
+        }
+      }
       if (tab === 'bosses') { // 神域討伐の巨大ボス 16 体
         body.appendChild(h('div.sec-title', '巨大ボス（神域討伐）'));
         body.appendChild(h('div.codex-count', '討伐 ' + GIANT_IDS.filter((k) => rec[k]).length + ' / ' + GIANT_IDS.length));
@@ -102,7 +123,7 @@ registerScreen('codex', {
       const S = st.stats;
       const rows = [
         ['プレイ時間', fmtTime(st.playTime || 0)], ['出撃回数', fmt(S.totalBattles)], ['クリア回数', fmt(S.totalClears)],
-        ['累計撃破数', fmt(S.totalKills)], ['強敵撃破', fmt(S.eliteKills)], ['ボス討伐', fmt(S.bossKills)], ['隠しボス討伐', fmt(S.hiddenKills)], ['巨大ボス討伐', fmt(S.giantKills || 0)],
+        ['累計撃破数', fmt(S.totalKills)], ['強敵撃破', fmt(S.eliteKills)], ['ボス討伐', fmt(S.bossKills)], ['隠しボス討伐', fmt(S.hiddenKills)], ['巨大ボス討伐', fmt(S.giantKills || 0)], ['強敵モンスター討伐', fmt(S.eliteMonKills || 0)],
         ['最大ダメージ', fmt(BigNum.from(S.maxDamage))], ['戦闘中の最高Lv', String(S.maxBattleLevel || 0)], ['武器進化', fmt(S.evolutions)],
         ['神会心', fmt(S.godCrits)], ['召喚回数', fmt(S.gachaPulls)], ['限界突破', fmt(S.limitBreaks || 0)], ['最大強化値', '+' + (S.maxEnhance || 0)],
         ['回避回数', fmt(S.dashes)], ['必殺技', fmt(S.ultsUsed)], ['分解数', fmt(S.dismantled || 0)], ['ログイン日数', fmt(st.login.totalDays || 0)],

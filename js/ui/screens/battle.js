@@ -28,10 +28,12 @@ import { ELEMENTS } from '../../data/elements.js';
 import { GIANT_BOSSES } from '../../data/giantBosses.js';
 import { skipGiantIntro, GIANT_FX_SET } from '../../battle/giantAI.js';
 import { FLOOR_ART, BULLET_ART } from '../../render/giantRender.js';
+import { ELITE_MONSTERS } from '../../data/eliteMonsters.js';
+import { skipEliteIntro } from '../../battle/eliteAI.js';
 
 let ctx = null; // 実行中の戦闘コンテキスト
 /** ステージの見出し（神域討伐は番号を別に数える） */
-function stageLabel(stage) { return stage.hidden ? '隠しステージ' : stage.giant ? '神域討伐 ' + stage.giantNo : 'STAGE ' + stage.num; }
+function stageLabel(stage) { return stage.hidden ? '隠しステージ' : stage.giant ? '神域討伐 ' + stage.giantNo : stage.eliteMon ? '強敵討伐 ' + stage.eliteNo : 'STAGE ' + stage.num; }
 
 function skillInfo(id) {
   if (WEAPONS[id]) return { name: WEAPONS[id].name, icon: WEAPONS[id].icon, color: WEAPONS[id].color, desc: WEAPONS[id].desc, kind: 'weapon' };
@@ -87,6 +89,7 @@ function preloadBattleAssets(stage, charId, charDef) {
   if (stage.objective && stage.objective.boss) bosses.push(stage.objective.boss);
   for (const e of stage.events || []) if (e.boss) bosses.push(e.boss);
   for (const id of bosses) {
+    if (ELITE_MONSTERS[id]) continue; // 強敵モンスターは下で（その強敵の素材だけ）
     list.push(['bboss', id], ['iboss', id], ['prop', 'boss_circle']);
     for (const n of ['summon_circle', 'dimension_rift', 'boss_defeat'].concat(BOSS_FX[id] || [])) list.push(['fx', n]);
     for (const m of BOSS_SUMMONS[id] || []) enemies.add(m);
@@ -121,6 +124,29 @@ function preloadBattleAssets(stage, charId, charDef) {
     }
   }
   releaseAssets('ganim', keepGiant);
+  // 強敵モンスター：その強敵の動作のシートだけを読み込み、ほかの強敵のシートは手放す
+  const keepElite = new Set();
+  const edef = stage.eliteMon ? ELITE_MONSTERS[stage.eliteBoss] : null;
+  if (edef) {
+    for (const id of assetIds('eanim', edef.art + '_')) { list.push(['eanim', id]); keepElite.add(id); }
+    list.push(['belite', edef.art], ['prop', 'boss_circle']);
+    const fx = new Set(['awaken_aura', 'transcend_awaken', 'shield', 'ground_smash', edef.fx.spawn, edef.fx.defeat]);
+    const walk = (o) => { // 攻撃の定義（形態ごとの変化を含む）から、使うエフェクト・床・弾・召喚を集める
+      if (!o || typeof o !== 'object') return;
+      if (typeof o.art === 'string') fx.add(o.art);
+      for (const k of ['floor', 'floorEnd']) if (o[k] && FLOOR_ART[o[k].kind]) fx.add(FLOOR_ART[o[k].kind]);
+      if (o.bullet && BULLET_ART[o.bullet]) fx.add(BULLET_ART[o.bullet]);
+      if (o.summon && o.summon.id) {
+        const m = o.summon.id;
+        if (MONSTER_MOTIONS[m]) for (const a of usedMonsterActs(m)) list.push(['manim', m + '_' + a]);
+        list.push(['bmon', m]);
+      }
+      for (const k of ['p2', 'enr']) walk(o[k]);
+    };
+    for (const at of edef.attacks) walk(at);
+    for (const n of fx) if (n) list.push(['fx', n]);
+  }
+  releaseAssets('eanim', keepElite);
   const art = fieldArtOf(stage);
   list.push(['ground', art.world]);
   for (const n of fieldPropNames(art)) list.push(['prop', n]);
@@ -157,6 +183,12 @@ function buildHud(app, b) {
     h('div.hg-bar', [h('div.hg-lag'), h('div.hg-fill'), h('i.hg-mark.m50'), h('i.hg-mark.m20'), h('span.hg-pct')]),
     h('div.hg-sub', [h('div.hg-brk', [h('span', 'BREAK'), h('div.hg-brk-bar', [h('div.hg-brk-fill')])]), h('span.hg-weak', '弱点露出')]),
   ]);
+  // 強敵モンスターの HUD：属性・称号・名前・形態・怒り・HP（50%・20% の印）・よろめきゲージ・防御・隙
+  const eliteBar = h('div.hud-giant.hud-elite', [
+    h('div.hg-head', [h('span.hg-elem'), h('div.hg-names', [h('small.hg-title'), h('b.hg-name')]), h('span.hg-phase'), h('span.hg-enr', '怒り')]),
+    h('div.hg-bar', [h('div.hg-lag'), h('div.hg-fill'), h('i.hg-mark.m50'), h('i.hg-mark.m20'), h('span.hg-pct')]),
+    h('div.hg-sub', [h('div.hg-brk', [h('span', 'よろめき'), h('div.hg-brk-bar', [h('div.hg-brk-fill')])]), h('span.hg-guard', '防御中'), h('span.hg-weak', '隙あり')]),
+  ]);
   const giantUlt = h('div.hg-ult');
   const top = h('div.hud-top', [
     h('div.hud-xp', [xpFill, lvTxt]),
@@ -170,6 +202,7 @@ function buildHud(app, b) {
     skills,
     bossBar,
     giantBar,
+    eliteBar,
   ]);
   // 右下ボタン
   const dashBtn = h('button.hud-dash', { type: 'button', html: icon('dash') + '<span>回避</span><i class="dash-charges"></i><svg class="cd-ring" viewBox="0 0 40 40"><circle cx="20" cy="20" r="18"/></svg>' });
@@ -181,7 +214,7 @@ function buildHud(app, b) {
   const banners = h('div.hud-banners');
   hud.append(top, btns, stick, banners, giantUlt);
   root.append(cv, hud);
-  return { root, cv, hud, hpFill, hpTxt, xpFill, lvTxt, timeTxt, killTxt, objTxt, objFill, pauseBtn, skills, bossBar, giantBar, giantUlt, dashBtn, ultBtn, stick, banners };
+  return { root, cv, hud, hpFill, hpTxt, xpFill, lvTxt, timeTxt, killTxt, objTxt, objFill, pauseBtn, skills, bossBar, giantBar, eliteBar, giantUlt, dashBtn, ultBtn, stick, banners };
 }
 
 // ------------------------------------------------------------
@@ -404,11 +437,20 @@ class BattleCtx {
         case 'giantBreak': if (e.on) { this.banner('BREAK！ 大ダメージのチャンス', '#ffe14d', true); audio.sfx('crit'); } break;
         case 'giantWeak': if (e.on) this.banner('弱点露出！', '#ffe24a'); break;
         case 'giantDefeat': this.giantDefeat(e.boss); break;
-        case 'pstatus': { const T = { freeze: ['凍結！', '#9fe8ff'], curse: ['呪い', '#c07aff'], poison: ['毒', '#9aff6a'], slow: ['鈍足', '#7ad8ff'] }[e.kind]; if (T) this.banner(T[0], T[1]); break; }
+        case 'eliteWarning': this.eliteWarning(e.boss); break;
+        case 'eliteSpawn': this.eliteSpawn(e.boss); break;
+        case 'elitePhase': { const d = ELITE_MONSTERS[e.boss]; audio.sfx('roar'); this.giantBanner('第二形態', e.name, e.effect, d ? d.aura : '#ffb14a'); break; }
+        case 'eliteEnrage': audio.sfx('roar'); audio.sfx('warning'); this.giantBanner('怒り状態', '攻撃が激化する！', '', '#ff3a4a'); break;
+        case 'eliteUlt': this.giantUltWarn(e.name, e.warn); break;
+        case 'eliteStagger': if (e.on) { this.banner('よろめき！ 大ダメージのチャンス', '#ffe14d', true); audio.sfx('crit'); } break;
+        case 'eliteWeak': if (e.on) this.banner(e.dizzy ? '目を回した！ 反撃のチャンス' : '隙あり！ 被ダメージ上昇', '#ffe24a'); break;
+        case 'eliteGuard': if (e.on) this.banner('防御態勢！ 反撃に注意', '#9fd8ff'); break;
+        case 'eliteDefeat': this.eliteDefeat(e.boss); break;
+        case 'pstatus': { const T = { freeze: ['凍結！', '#9fe8ff'], stone: ['石化！', '#d8d8c8'], root: ['拘束！', '#8aff6a'], curse: ['呪い', '#c07aff'], poison: ['毒', '#9aff6a'], slow: ['鈍足', '#7ad8ff'] }[e.kind]; if (T) this.banner(T[0], T[1]); break; }
         case 'bossPhase': if (e.msg) this.banner(e.msg, '#ff6b8a', true); audio.sfx('warning'); break;
         case 'bossDefeat': audio.sfx('bossDown'); this.banner((e.hidden ? '隠しボス ' : '') + (BOSSES[e.boss] ? BOSSES[e.boss].name : '') + ' 撃破！', '#ffd65a', true); break;
         case 'revive': this.banner('不屈の加護で復活！', '#fff3b0', true); audio.sfx('heal'); break;
-        case 'clear': if (!this.stage.giant) { audio.sfx('clear'); this.bigText('STAGE CLEAR', 'clear'); } break; // 神域討伐は「討伐成功」の演出（giantDefeat）
+        case 'clear': if (!this.stage.giant && !this.stage.eliteMon) { audio.sfx('clear'); this.bigText('STAGE CLEAR', 'clear'); } break; // 神域討伐・強敵討伐は「討伐成功」の演出（giantDefeat / eliteDefeat）
         case 'dead': audio.sfx('fail'); this.bigText('DEFEATED', 'fail'); break;
         case 'over': this.onOver(); break;
         default: break;
@@ -433,6 +475,7 @@ class BattleCtx {
     else if (obj.type === 'kills') txt = '撃破 ' + o.cur + ' / ' + o.max;
     else if (obj.type === 'elites') txt = '強敵撃破 ' + o.cur + ' / ' + o.max;
     else if (obj.type === 'boss' && this.stage.giant) txt = b.giantKilled ? '討伐成功' : b.bossSpawned || b.boss || (b.gw && b.gw.warnT > 0) ? GIANT_BOSSES[this.stage.giantBoss].name + 'を討伐せよ' : '巨大ボス出現まで ' + fmtTime(Math.max(0, obj.at - b.t));
+    else if (obj.type === 'boss' && this.stage.eliteMon) txt = b.eliteMonKilled ? '討伐成功' : b.bossSpawned || b.boss || (b.ew && b.ew.warnT > 0) ? ELITE_MONSTERS[this.stage.eliteBoss].name + 'を討伐せよ' : '強敵出現まで ' + fmtTime(Math.max(0, obj.at - b.t));
     else if (obj.type === 'boss') txt = b.bossSpawned || b.boss ? 'ボスを撃破せよ' : 'ボス出現まで ' + fmtTime(Math.max(0, obj.at - b.t));
     u.objTxt.textContent = txt;
     const objR = obj.type === 'boss' ? (b.boss ? 1 - b.boss.hp / b.boss.maxHp : Math.min(1, b.t / obj.at)) : o.cur / o.max;
@@ -441,7 +484,9 @@ class BattleCtx {
     const boss = b.boss && !b.boss.dead ? b.boss : (b.mimic && !b.mimic.dead ? b.mimic : null);
     if (boss && boss.giant) this.updateGiantHud(boss);
     else if (u.giantBar.classList.contains('show')) u.giantBar.classList.remove('show');
-    if (boss && !boss.giant) {
+    if (boss && boss.eliteMon) this.updateEliteHud(boss);
+    else if (u.eliteBar.classList.contains('show')) u.eliteBar.classList.remove('show');
+    if (boss && !boss.giant && !boss.eliteMon) {
       if (!u.bossBar.classList.contains('show')) {
         u.bossBar.classList.add('show');
         const def = boss.bossDef;
@@ -633,6 +678,96 @@ class BattleCtx {
     G.classList.toggle('weak', g.coreT > 0);
   }
 
+  // ---- 強敵モンスター ----
+  /** 強敵出現の予告：画面を少し暗くし、強敵の姿・称号・名前・属性を出す。タップで登場演出を飛ばせる */
+  eliteWarning(id) {
+    const def = ELITE_MONSTERS[id];
+    if (!def) return;
+    audio.sfx('warning');
+    const el2 = ELEMENTS[def.elem] || ELEMENTS.fire;
+    const art = assetURL('belite', def.art);
+    const el = h('div.giant-warn.elite-warn', [
+      h('div.gw-veil'),
+      h('div.bw-stripe.t'),
+      art ? h('div.gw-art', [h('img', { src: art, alt: '', decoding: 'async' })]) : null,
+      h('div.gw-text', '強敵出現'),
+      h('div.gw-sub', 'ELITE ENCOUNTER'),
+      h('div.gw-title', def.title),
+      h('div.gw-name', def.name),
+      h('div.gw-elem', [h('span.elem.elem-' + def.elem, { text: el2.name, style: { '--ec': el2.color } }), h('span', def.intro)]),
+      h('div.bw-stripe.b'),
+      h('div.gw-skip', 'タップでスキップ'),
+    ]);
+    el.style.setProperty('--gc', def.aura); // c2 は暗い色が多いので、文字・枠は明るいオーラの色
+    el.style.setProperty('--ga', def.aura);
+    const skip = (ev) => { ev.preventDefault(); ev.stopPropagation(); skipEliteIntro(this.b); el.classList.add('out'); setTimeout(() => el.remove(), 250); };
+    el.addEventListener('pointerdown', skip);
+    this.ui.hud.appendChild(el);
+    this.eliteWarnEl = el;
+    setTimeout(() => { if (el.isConnected) { el.classList.add('out'); setTimeout(() => el.remove(), 300); } }, 2300);
+  }
+  /** 出現：咆哮・名前の帯 */
+  eliteSpawn(id) {
+    const def = ELITE_MONSTERS[id];
+    if (!def) return;
+    if (this.eliteWarnEl && this.eliteWarnEl.isConnected) this.eliteWarnEl.remove();
+    audio.sfx('roar');
+    const card = h('div.giant-card.elite-card', [h('small', def.title), h('b', def.name)]);
+    card.style.setProperty('--gc', def.aura);
+    this.ui.hud.appendChild(card);
+    setTimeout(() => card.remove(), 2200);
+  }
+  /** 討伐：スローの間に「討伐成功」。報酬はリザルト画面（1 回だけ）。タップで演出を飛ばす */
+  eliteDefeat(id) {
+    const def = ELITE_MONSTERS[id];
+    if (!def) return;
+    this.ui.giantUlt.classList.remove('show');
+    audio.sfx('bossDown');
+    setTimeout(() => audio.sfx('clear'), 1100);
+    const el = h('div.giant-defeat.elite-defeat', [h('div.gd-rays'), h('div.gd-text', '強敵討伐'), h('div.gd-name', def.title + ' ' + def.name), h('div.gd-sub', def.defeat), h('div.gw-skip.gd-skip', 'タップでスキップ')]);
+    el.style.setProperty('--gc', def.aura);
+    const skip = (ev) => {
+      ev.preventDefault(); ev.stopPropagation();
+      const b = this.b;
+      if (b && b.phase === 'clearing' && b.eliteMonKilled) b.clearT = Math.max(b.clearT, 2.7);
+      el.removeEventListener('pointerdown', skip);
+    };
+    el.addEventListener('pointerdown', skip);
+    this.ui.hud.appendChild(el);
+    setTimeout(() => el.remove(), 3600);
+  }
+  updateEliteHud(boss) {
+    const u = this.ui, G = u.eliteBar, m = boss.em || {};
+    if (!G.classList.contains('show')) {
+      const def = ELITE_MONSTERS[boss.bossId];
+      const el = ELEMENTS[def.elem] || ELEMENTS.fire;
+      G.classList.add('show');
+      G.style.setProperty('--bc', def.aura); G.style.setProperty('--ec', el.color);
+      const ic = G.querySelector('.hg-elem'); ic.textContent = el.name; ic.style.setProperty('--ec', el.color);
+      G.querySelector('.hg-title').textContent = '強敵 ' + def.title;
+      G.querySelector('.hg-name').textContent = def.name;
+      this.bossLag = 1;
+      this.eliteHudKey = '';
+    }
+    const r = Math.max(0, boss.hp / boss.maxHp);
+    this.bossLag = Math.max(r, this.bossLag - 0.004);
+    G.querySelector('.hg-fill').style.transform = 'scaleX(' + r + ')';
+    G.querySelector('.hg-lag').style.transform = 'scaleX(' + this.bossLag + ')';
+    const stg = m.state === 'stagger' ? 1 : Math.min(1, m.stg || 0);
+    G.querySelector('.hg-brk-fill').style.transform = 'scaleX(' + stg + ')';
+    const key = Math.ceil(r * 100) + '|' + m.phase + '|' + m.enraged + '|' + m.state + '|' + (m.vulnT > 0) + '|' + (m.stgLock > 0);
+    if (key === this.eliteHudKey) return;
+    this.eliteHudKey = key;
+    G.querySelector('.hg-pct').textContent = Math.ceil(r * 100) + '%';
+    G.querySelector('.hg-phase').textContent = m.phase >= 2 ? '第二形態' : '第一形態';
+    G.classList.toggle('p2', m.phase >= 2);
+    G.classList.toggle('enr', !!m.enraged);
+    G.classList.toggle('brk', m.state === 'stagger');
+    G.classList.toggle('lock', m.stgLock > 0 && m.state !== 'stagger');
+    G.classList.toggle('weak', m.vulnT > 0 || m.state === 'stagger');
+    G.classList.toggle('guard', m.state === 'guard');
+  }
+
   dash() { if (this.b.requestDash()) { this.ui.dashBtn.classList.add('press'); setTimeout(() => this.ui.dashBtn.classList.remove('press'), 120); } }
   ult() { if (this.b.player.ult >= 100) this.b.requestUlt(); else if (this.b.phase === 'play') { this.ui.ultBtn.classList.add('deny'); setTimeout(() => this.ui.ultBtn.classList.remove('deny'), 300); } }
 
@@ -769,7 +904,7 @@ class BattleCtx {
     });
     wrap.append(
       h('div.pause-title', '一時停止'),
-      h('div.pause-info', [h('div', this.stage.hidden ? '隠しステージ' : this.stage.giant ? '神域討伐 ' + this.stage.giantNo + '：' + this.stage.name : 'ステージ ' + this.stage.num + '：' + this.stage.name), h('div', '経過 ' + fmtTime(b.t) + ' / 撃破 ' + b.kills + ' / Lv' + b.level), h('div.fps', 'FPS ' + Math.round(this.fps) + ' / 処理 ' + (this.frameMs || 0).toFixed(1) + 'ms / 敵 ' + b.enemies.length)]),
+      h('div.pause-info', [h('div', this.stage.hidden ? '隠しステージ' : this.stage.giant ? '神域討伐 ' + this.stage.giantNo + '：' + this.stage.name : this.stage.eliteMon ? '強敵討伐 ' + this.stage.eliteNo + '：' + this.stage.name : 'ステージ ' + this.stage.num + '：' + this.stage.name), h('div', '経過 ' + fmtTime(b.t) + ' / 撃破 ' + b.kills + ' / Lv' + b.level), h('div.fps', 'FPS ' + Math.round(this.fps) + ' / 処理 ' + (this.frameMs || 0).toFixed(1) + 'ms / 敵 ' + b.enemies.length)]),
       sk,
       h('div.pause-toggles', [vol, toggle('ダメージ表示', 'dmgNumbers', 'ON', 'OFF'), toggle('画面揺れ', 'shake', 'ON', 'OFF')]),
       h('div.pause-btns', [retreat, resume]),

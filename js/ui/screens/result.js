@@ -8,6 +8,7 @@ import { BigNum } from '../../core/bignum.js';
 import { STAGE_BY_ID, MAX_IMPLEMENTED_STAGE } from '../../data/stages.js';
 import { BOSSES } from '../../data/enemies.js';
 import { GIANT_BOSSES, GIANT_STAGES, giantStageUnlocked } from '../../data/giantBosses.js';
+import { ELITE_MONSTERS, ELITE_STAGES, eliteStageUnlocked } from '../../data/eliteMonsters.js';
 import { EQUIP_BY_ID } from '../../data/equipment.js';
 import { skillName } from '../../data/battleSkills.js';
 import { isUnlocked } from '../../data/unlocks.js';
@@ -24,9 +25,10 @@ registerScreen('result', {
     const root = h('div.result' + (cleared ? '.win' : '.lose'));
     root.appendChild(h('div.res-bg'));
     root.appendChild(h('div.res-head', [
-      h('div.res-stage', stage.hidden ? '隠しステージ：' + stage.name : stage.giant ? '神域討伐 ' + stage.giantNo + '：' + stage.name : 'ステージ ' + stage.num + '：' + stage.name),
-      h('div.res-title', cleared ? (stage.giant ? '討伐成功' : 'STAGE CLEAR') : retreated ? 'RETREAT' : 'DEFEATED'),
+      h('div.res-stage', stage.hidden ? '隠しステージ：' + stage.name : stage.giant ? '神域討伐 ' + stage.giantNo + '：' + stage.name : stage.eliteMon ? '強敵討伐 ' + stage.eliteNo + '：' + stage.name : 'ステージ ' + stage.num + '：' + stage.name),
+      h('div.res-title', cleared ? (stage.giant || stage.eliteMon ? '討伐成功' : 'STAGE CLEAR') : retreated ? 'RETREAT' : 'DEFEATED'),
       res && res.giant ? h('div.res-first.giant', res.giant.first ? '巨大ボス初討伐！' : '巨大ボス討伐') : null,
+      res && res.eliteMon ? h('div.res-first.giant.elite', res.eliteMon.first ? '強敵初討伐！' : '強敵討伐') : null,
       res && res.firstClear ? h('div.res-first', '初回クリア！') : null,
     ]));
     if (!res || !res.ok) {
@@ -39,6 +41,7 @@ registerScreen('result', {
         sum.bossKilled ? stat('ボス撃破', BOSSES[sum.bossKilled] ? BOSSES[sum.bossKilled].name : '') : null,
         sum.hiddenKilled ? stat('隠しボス', BOSSES[sum.hiddenKilled].name) : null,
         sum.giantKilled && GIANT_BOSSES[sum.giantKilled] ? stat('巨大ボス', GIANT_BOSSES[sum.giantKilled].name) : null,
+        sum.eliteMonKilled && ELITE_MONSTERS[sum.eliteMonKilled] ? stat('強敵討伐', ELITE_MONSTERS[sum.eliteMonKilled].name) : null,
       ]);
       root.appendChild(stats);
       // 報酬
@@ -85,8 +88,9 @@ registerScreen('result', {
     // 次へ：通常ステージは次の番号、神域討伐は次の巨大ボス（解放済みのときだけ）
     let next = null;
     if (stage.giant) { const g = GIANT_STAGES[stage.giantNo]; next = cleared && g && giantStageUnlocked(app.state, g) ? g : null; }
+    else if (stage.eliteMon) { const g = ELITE_STAGES[stage.eliteNo]; next = cleared && g && eliteStageUnlocked(app.state, g) ? g : null; }
     else next = !stage.hidden && cleared && stage.num < MAX_IMPLEMENTED_STAGE ? STAGE_BY_ID[String(stage.num + 1)] : null;
-    if (next) bar.appendChild(btnEl(stage.giant ? '次の巨大ボスへ' : '次のステージへ', 'gold', () => app.go('battle', { stageId: next.id })));
+    if (next) bar.appendChild(btnEl(stage.giant ? '次の巨大ボスへ' : stage.eliteMon ? '次の強敵へ' : '次のステージへ', 'gold', () => app.go('battle', { stageId: next.id })));
     bar.appendChild(btnEl('もう一度', cleared ? '' : 'gold', () => app.go('battle', { stageId: stage.id })));
     if (!cleared) bar.appendChild(btnEl('キャラ強化へ', '', () => app.go('chars')));
     bar.appendChild(btnEl('ステージ選択', 'ghost', () => app.go('stages')));

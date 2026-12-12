@@ -874,6 +874,23 @@ html.reduce-flash .battle.hurt::after { box-shadow: inset 0 0 40px rgba(255, 30,
 .gd-name { position: relative; margin-top: 4px; font-size: 16px; font-weight: 900; color: #fff; text-shadow: 0 0 10px var(--gc), 0 1px 2px #000; animation: popIn .5s .8s both; }
 .gd-sub { position: relative; font-size: 11px; color: var(--text2); animation: popIn .5s 1s both; }
 html.reduce-flash .gw-veil, html.reduce-flash .hg-enr, html.reduce-flash .hg-weak { animation: none; }
+/* 強敵モンスター（強敵討伐）：巨大ボスの部品を使い、色と大きさで区別する（紫と金・少し小さく短い） */
+.hud-elite .hg-bar { height: 14px; }
+.hud-elite .hg-fill { background: linear-gradient(180deg, #d08aff, #7a2ad0 70%, #3a0a6a); }
+.hud-elite.p2 .hg-fill { background: linear-gradient(180deg, #ffb04a, #c0502a 70%, #6a1a00); }
+.hud-elite.enr .hg-fill { background: linear-gradient(180deg, #ff4a6a, #a0001a 70%, #4a0010); }
+.hud-elite .hg-title { color: #e8d0ff; }
+.hud-elite .hg-brk span { color: #ffe9a0; }
+.hg-guard { display: none; font-size: 11px; font-weight: 900; color: #08243a; background: #9fd8ff; padding: 0 7px; border-radius: 8px; box-shadow: 0 0 10px #9fd8ff; }
+.hud-elite.guard .hg-guard { display: inline-block; }
+.elite-warn { animation-duration: 2.4s; }
+.elite-warn .gw-veil { background: radial-gradient(ellipse at 50% 45%, rgba(160, 80, 255, .2), rgba(0, 0, 0, .5) 75%); animation: none; }
+.elite-warn .gw-text { font-size: 42px; font-style: normal; color: #ffe9a0; letter-spacing: .22em; text-shadow: 0 0 18px var(--ga), 0 2px 0 #000; }
+.elite-warn .gw-sub { color: #e8d0ff; }
+.elite-warn .gw-art img { height: 150px; border-radius: 50%; aspect-ratio: 1; object-fit: contain; padding: 6px; background: radial-gradient(circle, rgba(255, 255, 255, .12), rgba(0, 0, 0, .6)); }
+.elite-card b { font-size: 30px; }
+.elite-defeat { animation-duration: 3.6s; }
+.elite-defeat .gd-text { font-size: 46px; background: linear-gradient(180deg, #ffffff, #e8c8ff 45%, #ffcf3f 75%, #a86c00); -webkit-background-clip: text; background-clip: text; }
 .giant-stages { margin-top: 18px; }
 .gs-lock { padding: 14px; border-radius: 12px; background: rgba(255, 255, 255, .04); border: 1px dashed rgba(255, 255, 255, .18); color: var(--text2); font-size: 13px; text-align: center; }
 .gs-lock svg { width: 14px; height: 14px; vertical-align: -2px; }
@@ -890,6 +907,12 @@ html.reduce-flash .gw-veil, html.reduce-flash .hg-enr, html.reduce-flash .hg-wea
 .gs-card .wn-star { position: absolute; right: 4px; top: 3px; }
 .gsd-art { position: relative; text-align: center; margin: -6px 0 4px; }
 .gsd-art img { height: 150px; max-width: 90%; object-fit: contain; filter: drop-shadow(0 0 14px var(--gc)); }
+.elite-stages { margin-top: 18px; }
+.es-card { aspect-ratio: 1 / 1.15; background: radial-gradient(80% 60% at 50% 40%, color-mix(in srgb, var(--gc) 30%, transparent), rgba(14, 8, 26, .92)); }
+.es-card .gs-art { inset: 4% 6% 24%; width: 88%; height: 72%; }
+.esd-art img { height: 140px; }
+.esd-arch { font-size: 11px; color: #e8d0ff; margin: -4px 0 8px; padding: 3px 8px; border-radius: 8px; background: rgba(160, 90, 255, .12); border: 1px solid rgba(190, 130, 255, .25); }
+.elite-sd .gsd-atks { grid-template-columns: 1fr; }
 .gsd-elem { display: flex; gap: 8px; align-items: flex-start; font-size: 12px; color: var(--text2); margin-bottom: 8px; }
 .gsd-elem .elem { flex: none; }
 .gsd-atks { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 8px; }
@@ -903,6 +926,7 @@ html.reduce-flash .gw-veil, html.reduce-flash .hg-enr, html.reduce-flash .hg-wea
 .gsd-phase b { flex: none; font-size: 11px; padding: 0 6px; border-radius: 6px; background: #ffb14a; color: #2a1400; }
 .gsd-phase b.enr { background: #d0102a; color: #fff; } .gsd-phase b.brk { background: #ffe14d; color: #2a2000; }
 .res-first.giant { margin-left: 6px; background: linear-gradient(90deg, #ff7a2a, #ffcf3f); }
+.res-first.giant.elite { background: linear-gradient(90deg, #9a4aff, #ffcf3f); }
 .res-sub.rare { color: #ffcf3f; text-shadow: 0 0 10px rgba(255, 200, 60, .8); }
 .res-items.rare .rare-drop { box-shadow: 0 0 18px rgba(255, 200, 60, .85); }
 

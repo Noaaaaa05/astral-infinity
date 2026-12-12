@@ -1,0 +1,706 @@
+[
+  {
+    "number": 1,
+    "asset_id": "dark_knight",
+    "name": "闇騎士",
+    "static_path": "assets/battle/elites/001_dark_knight.webp",
+    "attacks": [
+      {
+        "name": "闇斬り",
+        "shape": "扇形",
+        "animation": "attack",
+        "warning_ms": 650,
+        "recovery_ms": 550,
+        "note": "提案値。予告と判定を同期し既存難易度に合わせる。"
+      },
+      {
+        "name": "回転斬り",
+        "shape": "円形",
+        "animation": "special",
+        "warning_ms": 850,
+        "recovery_ms": 750,
+        "note": "提案値。予告と判定を同期し既存難易度に合わせる。"
+      },
+      {
+        "name": "十字魔剣",
+        "shape": "十字",
+        "animation": "ultimate",
+        "warning_ms": 1100,
+        "recovery_ms": 950,
+        "note": "提案値。予告と判定を同期し既存難易度に合わせる。"
+      }
+    ],
+    "phase2": {
+      "hp_ratio": 0.5,
+      "once": true,
+      "effect": "属性オーラ強化、専用技の組合せを変更、予告時間を維持"
+    },
+    "enrage": {
+      "hp_ratio": 0.2,
+      "once": true,
+      "effect": "攻撃頻度を控えめに増やす、安全地帯を確保"
+    },
+    "spawn": "専用登場モーションまたはFX",
+    "defeat": "死亡→消滅、報酬一度のみ"
+  },
+  {
+    "number": 2,
+    "asset_id": "frost_werewolf",
+    "name": "氷狼獣人",
+    "static_path": "assets/battle/elites/002_frost_werewolf.webp",
+    "attacks": [
+      {
+        "name": "氷爪",
+        "shape": "扇形",
+        "animation": "attack",
+        "warning_ms": 650,
+        "recovery_ms": 550,
+        "note": "提案値。予告と判定を同期し既存難易度に合わせる。"
+      },
+      {
+        "name": "氷狼突進",
+        "shape": "直線",
+        "animation": "special",
+        "warning_ms": 850,
+        "recovery_ms": 750,
+        "note": "提案値。予告と判定を同期し既存難易度に合わせる。"
+      },
+      {
+        "name": "氷牙嵐",
+        "shape": "円形",
+        "animation": "ultimate",
+        "warning_ms": 1100,
+        "recovery_ms": 950,
+        "note": "提案値。予告と判定を同期し既存難易度に合わせる。"
+      }
+    ],
+    "phase2": {
+      "hp_ratio": 0.5,
+      "once": true,
+      "effect": "属性オーラ強化、専用技の組合せを変更、予告時間を維持"
+    },
+    "enrage": {
+      "hp_ratio": 0.2,
+      "once": true,
+      "effect": "攻撃頻度を控えめに増やす、安全地帯を確保"
+    },
+    "spawn": "専用登場モーションまたはFX",
+    "defeat": "死亡→消滅、報酬一度のみ"
+  },
+  {
+    "number": 3,
+    "asset_id": "lava_golem",
+    "name": "溶岩ゴーレム",
+    "static_path": "assets/battle/elites/003_lava_golem.webp",
+    "attacks": [
+      {
+        "name": "溶岩拳",
+        "shape": "扇形",
+        "animation": "attack",
+        "warning_ms": 650,
+        "recovery_ms": 550,
+        "note": "提案値。予告と判定を同期し既存難易度に合わせる。"
+      },
+      {
+        "name": "大地粉砕",
+        "shape": "円形",
+        "animation": "special",
+        "warning_ms": 850,
+        "recovery_ms": 750,
+        "note": "提案値。予告と判定を同期し既存難易度に合わせる。"
+      },
+      {
+        "name": "溶岩噴出",
+        "shape": "複数円",
+        "animation": "ultimate",
+        "warning_ms": 1100,
+        "recovery_ms": 950,
+        "note": "提案値。予告と判定を同期し既存難易度に合わせる。"
+      }
+    ],
+    "phase2": {
+      "hp_ratio": 0.5,
+      "once": true,
+      "effect": "属性オーラ強化、専用技の組合せを変更、予告時間を維持"
+    },
+    "enrage": {
+      "hp_ratio": 0.2,
+      "once": true,
+      "effect": "攻撃頻度を控えめに増やす、安全地帯を確保"
+    },
+    "spawn": "専用登場モーションまたはFX",
+    "defeat": "死亡→消滅、報酬一度のみ"
+  },
+  {
+    "number": 4,
+    "asset_id": "hydra",
+    "name": "三頭蛇",
+    "static_path": "assets/battle/elites/004_hydra.webp",
+    "attacks": [
+      {
+        "name": "三頭噛みつき",
+        "shape": "扇形",
+        "animation": "attack",
+        "warning_ms": 650,
+        "recovery_ms": 550,
+        "note": "提案値。予告と判定を同期し既存難易度に合わせる。"
+      },
+      {
+        "name": "毒尾薙ぎ",
+        "shape": "円弧",
+        "animation": "special",
+        "warning_ms": 850,
+        "recovery_ms": 750,
+        "note": "提案値。予告と判定を同期し既存難易度に合わせる。"
+      },
+      {
+        "name": "三連毒弾",
+        "shape": "扇形弾",
+        "animation": "ultimate",
+        "warning_ms": 1100,
+        "recovery_ms": 950,
+        "note": "提案値。予告と判定を同期し既存難易度に合わせる。"
+      }
+    ],
+    "phase2": {
+      "hp_ratio": 0.5,
+      "once": true,
+      "effect": "属性オーラ強化、専用技の組合せを変更、予告時間を維持"
+    },
+    "enrage": {
+      "hp_ratio": 0.2,
+      "once": true,
+      "effect": "攻撃頻度を控えめに増やす、安全地帯を確保"
+    },
+    "spawn": "専用登場モーションまたはFX",
+    "defeat": "死亡→消滅、報酬一度のみ"
+  },
+  {
+    "number": 5,
+    "asset_id": "medusa",
+    "name": "メデューサ",
+    "static_path": "assets/battle/elites/005_medusa.webp",
+    "attacks": [
+      {
+        "name": "蛇尾薙ぎ",
+        "shape": "円弧",
+        "animation": "attack",
+        "warning_ms": 650,
+        "recovery_ms": 550,
+        "note": "提案値。予告と判定を同期し既存難易度に合わせる。"
+      },
+      {
+        "name": "石化の視線",
+        "shape": "扇形",
+        "animation": "special",
+        "warning_ms": 850,
+        "recovery_ms": 750,
+        "note": "提案値。予告と判定を同期し既存難易度に合わせる。"
+      },
+      {
+        "name": "毒蛇召喚",
+        "shape": "複数円",
+        "animation": "ultimate",
+        "warning_ms": 1100,
+        "recovery_ms": 950,
+        "note": "提案値。予告と判定を同期し既存難易度に合わせる。"
+      }
+    ],
+    "phase2": {
+      "hp_ratio": 0.5,
+      "once": true,
+      "effect": "属性オーラ強化、専用技の組合せを変更、予告時間を維持"
+    },
+    "enrage": {
+      "hp_ratio": 0.2,
+      "once": true,
+      "effect": "攻撃頻度を控えめに増やす、安全地帯を確保"
+    },
+    "spawn": "専用登場モーションまたはFX",
+    "defeat": "死亡→消滅、報酬一度のみ"
+  },
+  {
+    "number": 6,
+    "asset_id": "minotaur",
+    "name": "ミノタウロス",
+    "static_path": "assets/battle/elites/006_minotaur.webp",
+    "attacks": [
+      {
+        "name": "大斧斬り",
+        "shape": "扇形",
+        "animation": "attack",
+        "warning_ms": 650,
+        "recovery_ms": 550,
+        "note": "提案値。予告と判定を同期し既存難易度に合わせる。"
+      },
+      {
+        "name": "猛牛突進",
+        "shape": "直線",
+        "animation": "special",
+        "warning_ms": 850,
+        "recovery_ms": 750,
+        "note": "提案値。予告と判定を同期し既存難易度に合わせる。"
+      },
+      {
+        "name": "地割れ衝撃波",
+        "shape": "円形",
+        "animation": "ultimate",
+        "warning_ms": 1100,
+        "recovery_ms": 950,
+        "note": "提案値。予告と判定を同期し既存難易度に合わせる。"
+      }
+    ],
+    "phase2": {
+      "hp_ratio": 0.5,
+      "once": true,
+      "effect": "属性オーラ強化、専用技の組合せを変更、予告時間を維持"
+    },
+    "enrage": {
+      "hp_ratio": 0.2,
+      "once": true,
+      "effect": "攻撃頻度を控えめに増やす、安全地帯を確保"
+    },
+    "spawn": "専用登場モーションまたはFX",
+    "defeat": "死亡→消滅、報酬一度のみ"
+  },
+  {
+    "number": 7,
+    "asset_id": "lich",
+    "name": "リッチ",
+    "static_path": "assets/battle/elites/007_lich.webp",
+    "attacks": [
+      {
+        "name": "死霊杖撃",
+        "shape": "扇形",
+        "animation": "attack",
+        "warning_ms": 650,
+        "recovery_ms": 550,
+        "note": "提案値。予告と判定を同期し既存難易度に合わせる。"
+      },
+      {
+        "name": "魂弾",
+        "shape": "直線弾",
+        "animation": "special",
+        "warning_ms": 850,
+        "recovery_ms": 750,
+        "note": "提案値。予告と判定を同期し既存難易度に合わせる。"
+      },
+      {
+        "name": "亡者召喚",
+        "shape": "複数円",
+        "animation": "ultimate",
+        "warning_ms": 1100,
+        "recovery_ms": 950,
+        "note": "提案値。予告と判定を同期し既存難易度に合わせる。"
+      }
+    ],
+    "phase2": {
+      "hp_ratio": 0.5,
+      "once": true,
+      "effect": "属性オーラ強化、専用技の組合せを変更、予告時間を維持"
+    },
+    "enrage": {
+      "hp_ratio": 0.2,
+      "once": true,
+      "effect": "攻撃頻度を控えめに増やす、安全地帯を確保"
+    },
+    "spawn": "専用登場モーションまたはFX",
+    "defeat": "死亡→消滅、報酬一度のみ"
+  },
+  {
+    "number": 8,
+    "asset_id": "angel_knight",
+    "name": "天使騎士",
+    "static_path": "assets/battle/elites/008_angel_knight.webp",
+    "attacks": [
+      {
+        "name": "聖剣斬り",
+        "shape": "扇形",
+        "animation": "attack",
+        "warning_ms": 650,
+        "recovery_ms": 550,
+        "note": "提案値。予告と判定を同期し既存難易度に合わせる。"
+      },
+      {
+        "name": "翼の急降下",
+        "shape": "直線",
+        "animation": "special",
+        "warning_ms": 850,
+        "recovery_ms": 750,
+        "note": "提案値。予告と判定を同期し既存難易度に合わせる。"
+      },
+      {
+        "name": "聖光十字",
+        "shape": "十字",
+        "animation": "ultimate",
+        "warning_ms": 1100,
+        "recovery_ms": 950,
+        "note": "提案値。予告と判定を同期し既存難易度に合わせる。"
+      }
+    ],
+    "phase2": {
+      "hp_ratio": 0.5,
+      "once": true,
+      "effect": "属性オーラ強化、専用技の組合せを変更、予告時間を維持"
+    },
+    "enrage": {
+      "hp_ratio": 0.2,
+      "once": true,
+      "effect": "攻撃頻度を控えめに増やす、安全地帯を確保"
+    },
+    "spawn": "専用登場モーションまたはFX",
+    "defeat": "死亡→消滅、報酬一度のみ"
+  },
+  {
+    "number": 9,
+    "asset_id": "crystal_scorpion",
+    "name": "紫晶サソリ",
+    "static_path": "assets/battle/elites/009_crystal_scorpion.webp",
+    "attacks": [
+      {
+        "name": "結晶鋏",
+        "shape": "扇形",
+        "animation": "attack",
+        "warning_ms": 650,
+        "recovery_ms": 550,
+        "note": "提案値。予告と判定を同期し既存難易度に合わせる。"
+      },
+      {
+        "name": "毒針突き",
+        "shape": "直線",
+        "animation": "special",
+        "warning_ms": 850,
+        "recovery_ms": 750,
+        "note": "提案値。予告と判定を同期し既存難易度に合わせる。"
+      },
+      {
+        "name": "紫晶噴出",
+        "shape": "複数円",
+        "animation": "ultimate",
+        "warning_ms": 1100,
+        "recovery_ms": 950,
+        "note": "提案値。予告と判定を同期し既存難易度に合わせる。"
+      }
+    ],
+    "phase2": {
+      "hp_ratio": 0.5,
+      "once": true,
+      "effect": "属性オーラ強化、専用技の組合せを変更、予告時間を維持"
+    },
+    "enrage": {
+      "hp_ratio": 0.2,
+      "once": true,
+      "effect": "攻撃頻度を控えめに増やす、安全地帯を確保"
+    },
+    "spawn": "専用登場モーションまたはFX",
+    "defeat": "死亡→消滅、報酬一度のみ"
+  },
+  {
+    "number": 10,
+    "asset_id": "ice_golem",
+    "name": "氷晶ゴーレム",
+    "static_path": "assets/battle/elites/010_ice_golem.webp",
+    "attacks": [
+      {
+        "name": "氷晶拳",
+        "shape": "扇形",
+        "animation": "attack",
+        "warning_ms": 650,
+        "recovery_ms": 550,
+        "note": "提案値。予告と判定を同期し既存難易度に合わせる。"
+      },
+      {
+        "name": "凍結地震",
+        "shape": "円形",
+        "animation": "special",
+        "warning_ms": 850,
+        "recovery_ms": 750,
+        "note": "提案値。予告と判定を同期し既存難易度に合わせる。"
+      },
+      {
+        "name": "氷晶砲",
+        "shape": "直線",
+        "animation": "ultimate",
+        "warning_ms": 1100,
+        "recovery_ms": 950,
+        "note": "提案値。予告と判定を同期し既存難易度に合わせる。"
+      }
+    ],
+    "phase2": {
+      "hp_ratio": 0.5,
+      "once": true,
+      "effect": "属性オーラ強化、専用技の組合せを変更、予告時間を維持"
+    },
+    "enrage": {
+      "hp_ratio": 0.2,
+      "once": true,
+      "effect": "攻撃頻度を控えめに増やす、安全地帯を確保"
+    },
+    "spawn": "専用登場モーションまたはFX",
+    "defeat": "死亡→消滅、報酬一度のみ"
+  },
+  {
+    "number": 11,
+    "asset_id": "phoenix",
+    "name": "フェニックス",
+    "static_path": "assets/battle/elites/011_phoenix.webp",
+    "attacks": [
+      {
+        "name": "火翼斬り",
+        "shape": "扇形",
+        "animation": "attack",
+        "warning_ms": 650,
+        "recovery_ms": 550,
+        "note": "提案値。予告と判定を同期し既存難易度に合わせる。"
+      },
+      {
+        "name": "火鳥急襲",
+        "shape": "直線",
+        "animation": "special",
+        "warning_ms": 850,
+        "recovery_ms": 750,
+        "note": "提案値。予告と判定を同期し既存難易度に合わせる。"
+      },
+      {
+        "name": "炎球爆発",
+        "shape": "円形",
+        "animation": "ultimate",
+        "warning_ms": 1100,
+        "recovery_ms": 950,
+        "note": "提案値。予告と判定を同期し既存難易度に合わせる。"
+      }
+    ],
+    "phase2": {
+      "hp_ratio": 0.5,
+      "once": true,
+      "effect": "属性オーラ強化、専用技の組合せを変更、予告時間を維持"
+    },
+    "enrage": {
+      "hp_ratio": 0.2,
+      "once": true,
+      "effect": "攻撃頻度を控えめに増やす、安全地帯を確保"
+    },
+    "spawn": "専用登場モーションまたはFX",
+    "defeat": "死亡→消滅、報酬一度のみ"
+  },
+  {
+    "number": 12,
+    "asset_id": "abyss_octopus",
+    "name": "深淵触手獣",
+    "static_path": "assets/battle/elites/012_abyss_octopus.webp",
+    "attacks": [
+      {
+        "name": "触手打撃",
+        "shape": "扇形",
+        "animation": "attack",
+        "warning_ms": 650,
+        "recovery_ms": 550,
+        "note": "提案値。予告と判定を同期し既存難易度に合わせる。"
+      },
+      {
+        "name": "触手旋回",
+        "shape": "円形",
+        "animation": "special",
+        "warning_ms": 850,
+        "recovery_ms": 750,
+        "note": "提案値。予告と判定を同期し既存難易度に合わせる。"
+      },
+      {
+        "name": "深淵水弾",
+        "shape": "直線弾",
+        "animation": "ultimate",
+        "warning_ms": 1100,
+        "recovery_ms": 950,
+        "note": "提案値。予告と判定を同期し既存難易度に合わせる。"
+      }
+    ],
+    "phase2": {
+      "hp_ratio": 0.5,
+      "once": true,
+      "effect": "属性オーラ強化、専用技の組合せを変更、予告時間を維持"
+    },
+    "enrage": {
+      "hp_ratio": 0.2,
+      "once": true,
+      "effect": "攻撃頻度を控えめに増やす、安全地帯を確保"
+    },
+    "spawn": "専用登場モーションまたはFX",
+    "defeat": "死亡→消滅、報酬一度のみ"
+  },
+  {
+    "number": 13,
+    "asset_id": "mechanical_golem",
+    "name": "魔導機兵",
+    "static_path": "assets/battle/elites/013_mechanical_golem.webp",
+    "attacks": [
+      {
+        "name": "機械拳",
+        "shape": "扇形",
+        "animation": "attack",
+        "warning_ms": 650,
+        "recovery_ms": 550,
+        "note": "提案値。予告と判定を同期し既存難易度に合わせる。"
+      },
+      {
+        "name": "衝撃波",
+        "shape": "円形",
+        "animation": "slam",
+        "warning_ms": 850,
+        "recovery_ms": 750,
+        "note": "提案値。予告と判定を同期し既存難易度に合わせる。"
+      },
+      {
+        "name": "魔導砲",
+        "shape": "直線",
+        "animation": "projectile",
+        "warning_ms": 1100,
+        "recovery_ms": 950,
+        "note": "提案値。予告と判定を同期し既存難易度に合わせる。"
+      }
+    ],
+    "phase2": {
+      "hp_ratio": 0.5,
+      "once": true,
+      "effect": "属性オーラ強化、専用技の組合せを変更、予告時間を維持"
+    },
+    "enrage": {
+      "hp_ratio": 0.2,
+      "once": true,
+      "effect": "攻撃頻度を控えめに増やす、安全地帯を確保"
+    },
+    "spawn": "専用登場モーションまたはFX",
+    "defeat": "死亡→消滅、報酬一度のみ"
+  },
+  {
+    "number": 14,
+    "asset_id": "ancient_treant",
+    "name": "古代樹",
+    "static_path": "assets/battle/elites/014_ancient_treant.webp",
+    "attacks": [
+      {
+        "name": "根の薙ぎ払い",
+        "shape": "円弧",
+        "animation": "attack",
+        "warning_ms": 650,
+        "recovery_ms": 550,
+        "note": "提案値。予告と判定を同期し既存難易度に合わせる。"
+      },
+      {
+        "name": "根の拘束",
+        "shape": "複数円",
+        "animation": "slam",
+        "warning_ms": 850,
+        "recovery_ms": 750,
+        "note": "提案値。予告と判定を同期し既存難易度に合わせる。"
+      },
+      {
+        "name": "自然波動",
+        "shape": "円形",
+        "animation": "special",
+        "warning_ms": 1100,
+        "recovery_ms": 950,
+        "note": "提案値。予告と判定を同期し既存難易度に合わせる。"
+      }
+    ],
+    "phase2": {
+      "hp_ratio": 0.5,
+      "once": true,
+      "effect": "属性オーラ強化、専用技の組合せを変更、予告時間を維持"
+    },
+    "enrage": {
+      "hp_ratio": 0.2,
+      "once": true,
+      "effect": "攻撃頻度を控えめに増やす、安全地帯を確保"
+    },
+    "spawn": "専用登場モーションまたはFX",
+    "defeat": "死亡→消滅、報酬一度のみ"
+  },
+  {
+    "number": 15,
+    "asset_id": "purple_dragon",
+    "name": "紫炎魔竜",
+    "static_path": "assets/battle/elites/015_purple_dragon.webp",
+    "attacks": [
+      {
+        "name": "紫炎爪",
+        "shape": "扇形",
+        "animation": "attack",
+        "warning_ms": 650,
+        "recovery_ms": 550,
+        "note": "提案値。予告と判定を同期し既存難易度に合わせる。"
+      },
+      {
+        "name": "魔竜突進",
+        "shape": "直線",
+        "animation": "run",
+        "warning_ms": 850,
+        "recovery_ms": 750,
+        "note": "提案値。予告と判定を同期し既存難易度に合わせる。"
+      },
+      {
+        "name": "紫炎ブレス",
+        "shape": "扇形",
+        "animation": "projectile",
+        "warning_ms": 1100,
+        "recovery_ms": 950,
+        "note": "提案値。予告と判定を同期し既存難易度に合わせる。"
+      }
+    ],
+    "phase2": {
+      "hp_ratio": 0.5,
+      "once": true,
+      "effect": "属性オーラ強化、専用技の組合せを変更、予告時間を維持"
+    },
+    "enrage": {
+      "hp_ratio": 0.2,
+      "once": true,
+      "effect": "攻撃頻度を控えめに増やす、安全地帯を確保"
+    },
+    "spawn": "専用登場モーションまたはFX",
+    "defeat": "死亡→消滅、報酬一度のみ"
+  },
+  {
+    "number": 16,
+    "asset_id": "crimson_lord",
+    "name": "深紅の魔王",
+    "static_path": "assets/battle/elites/016_crimson_lord.webp",
+    "attacks": [
+      {
+        "name": "深紅斬り",
+        "shape": "扇形",
+        "animation": "attack",
+        "warning_ms": 650,
+        "recovery_ms": 550,
+        "note": "提案値。予告と判定を同期し既存難易度に合わせる。"
+      },
+      {
+        "name": "連続魔剣",
+        "shape": "円弧",
+        "animation": "combo",
+        "warning_ms": 850,
+        "recovery_ms": 750,
+        "note": "提案値。予告と判定を同期し既存難易度に合わせる。"
+      },
+      {
+        "name": "虚空魔弾",
+        "shape": "複数円",
+        "animation": "projectile",
+        "warning_ms": 1100,
+        "recovery_ms": 950,
+        "note": "提案値。予告と判定を同期し既存難易度に合わせる。"
+      }
+    ],
+    "phase2": {
+      "hp_ratio": 0.5,
+      "once": true,
+      "effect": "属性オーラ強化、専用技の組合せを変更、予告時間を維持"
+    },
+    "enrage": {
+      "hp_ratio": 0.2,
+      "once": true,
+      "effect": "攻撃頻度を控えめに増やす、安全地帯を確保"
+    },
+    "spawn": "専用登場モーションまたはFX",
+    "defeat": "死亡→消滅、報酬一度のみ"
+  }
+]

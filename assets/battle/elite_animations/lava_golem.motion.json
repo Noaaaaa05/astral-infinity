@@ -1,0 +1,167 @@
+{
+  "monster_id": "lava_golem",
+  "asset_id": "lava_golem",
+  "name": "溶岩ゴーレム",
+  "source_static": "assets/battle/elites/003_lava_golem.webp",
+  "frame_width": 160,
+  "frame_height": 160,
+  "source_facing": "variable; inspect preview before mirroring",
+  "actions": {
+    "idle": {
+      "path": "assets/battle/elite_animations/lava_golem_idle.webp",
+      "frame_count": 4,
+      "frame_width": 160,
+      "frame_height": 160,
+      "anchor_px": [
+        80,
+        148
+      ],
+      "preview_frame_ms": 170,
+      "loop": true
+    },
+    "move": {
+      "path": "assets/battle/elite_animations/lava_golem_move.webp",
+      "frame_count": 6,
+      "frame_width": 160,
+      "frame_height": 160,
+      "anchor_px": [
+        80,
+        148
+      ],
+      "preview_frame_ms": 120,
+      "loop": true
+    },
+    "run": {
+      "path": "assets/battle/elite_animations/lava_golem_run.webp",
+      "frame_count": 6,
+      "frame_width": 160,
+      "frame_height": 160,
+      "anchor_px": [
+        80,
+        148
+      ],
+      "preview_frame_ms": 85,
+      "loop": true
+    },
+    "attack": {
+      "path": "assets/battle/elite_animations/lava_golem_attack.webp",
+      "frame_count": 8,
+      "frame_width": 160,
+      "frame_height": 160,
+      "anchor_px": [
+        80,
+        148
+      ],
+      "preview_frame_ms": 90,
+      "loop": false
+    },
+    "special": {
+      "path": "assets/battle/elite_animations/lava_golem_special.webp",
+      "frame_count": 8,
+      "frame_width": 160,
+      "frame_height": 160,
+      "anchor_px": [
+        80,
+        148
+      ],
+      "preview_frame_ms": 90,
+      "loop": false
+    },
+    "ultimate": {
+      "path": "assets/battle/elite_animations/lava_golem_ultimate.webp",
+      "frame_count": 10,
+      "frame_width": 160,
+      "frame_height": 160,
+      "anchor_px": [
+        80,
+        148
+      ],
+      "preview_frame_ms": 90,
+      "loop": false
+    },
+    "cast": {
+      "path": "assets/battle/elite_animations/lava_golem_cast.webp",
+      "frame_count": 6,
+      "frame_width": 160,
+      "frame_height": 160,
+      "anchor_px": [
+        80,
+        148
+      ],
+      "preview_frame_ms": 90,
+      "loop": false
+    },
+    "hurt": {
+      "path": "assets/battle/elite_animations/lava_golem_hurt.webp",
+      "frame_count": 4,
+      "frame_width": 160,
+      "frame_height": 160,
+      "anchor_px": [
+        80,
+        148
+      ],
+      "preview_frame_ms": 90,
+      "loop": false
+    },
+    "spawn": {
+      "path": "assets/battle/elite_animations/lava_golem_spawn.webp",
+      "frame_count": 8,
+      "frame_width": 160,
+      "frame_height": 160,
+      "anchor_px": [
+        80,
+        148
+      ],
+      "preview_frame_ms": 105,
+      "loop": false
+    },
+    "enrage": {
+      "path": "assets/battle/elite_animations/lava_golem_enrage.webp",
+      "frame_count": 6,
+      "frame_width": 160,
+      "frame_height": 160,
+      "anchor_px": [
+        80,
+        148
+      ],
+      "preview_frame_ms": 110,
+      "loop": false
+    },
+    "death": {
+      "path": "assets/battle/elite_animations/lava_golem_death.webp",
+      "frame_count": 7,
+      "frame_width": 160,
+      "frame_height": 160,
+      "anchor_px": [
+        80,
+        148
+      ],
+      "preview_frame_ms": 125,
+      "loop": false
+    },
+    "despawn": {
+      "path": "assets/battle/elite_animations/lava_golem_despawn.webp",
+      "frame_count": 4,
+      "frame_width": 160,
+      "frame_height": 160,
+      "anchor_px": [
+        80,
+        148
+      ],
+      "preview_frame_ms": 130,
+      "loop": false
+    }
+  },
+  "notes": [
+    "Row labels inferred from visuals; review previews before wiring damage.",
+    "No separate transformed design.",
+    "Effect-only frames may require separate body pose."
+  ],
+  "frame_total": 77,
+  "fallbacks": {
+    "phase2": "enrage",
+    "telegraph": "cast",
+    "combo": "special"
+  },
+  "cleaned": "tools/clean-elite-sheets.py all（足元の線・白背景の残り・白フチ）"
+}

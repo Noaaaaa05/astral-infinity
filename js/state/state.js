@@ -37,7 +37,7 @@ export function createDefaultState() {
       totalBattles: 0, totalClears: 0, eliteKills: 0, goldgobKills: 0, hiddenKills: 0, maxEnhance: 0, dashes: 0, ultsUsed: 0,
       limitBreaks: 0, dismantled: 0, bestTimes: {},
     },
-    codex: { enemies: {}, bosses: {}, equip: {}, chars: {} },
+    codex: { enemies: {}, bosses: {}, equip: {}, chars: {}, elites: {} },
     titles: { owned: [], equipped: null },
     battle: { active: null, claimed: [] },
     tutorial: { intro: false, battleHint: false },

@@ -30,6 +30,9 @@ import { ultPeakFrame } from '../data/charMotions.js';
 import {
   drawGiant, drawGiantCorpse, drawGiantFloors, drawGiantTelegraph, drawGiantBullet, drawGiantIntro, giantDarken, GIANT_FOOT,
 } from './giantRender.js';
+import {
+  drawElite, drawEliteCorpse, drawEliteIntro, eliteDarken, eliteCamera, drawPlayerStatus, ELITE_FOOT,
+} from './eliteRender.js';
 
 const TAU = Math.PI * 2;
 const QUALITY = { low: 1, medium: 1.5, high: 2, max: 3 };
@@ -116,6 +119,8 @@ export class BattleRenderer {
       const w = gw.warnT > 0 ? Math.min(1, (2.6 - gw.warnT) / 1.2) : Math.min(1, gw.introT / 0.9);
       tx += (bx - p.x) * 0.45 * w; ty += (by - p.y) * 0.5 * w;
     }
+    const ec = b.ew && !this.lowLoad ? eliteCamera(b) : null;
+    if (ec) { tx += (ec.x - p.x) * 0.4 * ec.k; ty += (ec.y - p.y) * 0.45 * ec.k; } // 強敵の出現：出現位置へ少し寄せる（操作は止めない）
     this.cam.x += (tx - this.cam.x) * k; this.cam.y += (ty - this.cam.y) * k;
     let sx = 0, sy = 0;
     if (this.shake > 0) {
@@ -137,6 +142,7 @@ export class BattleRenderer {
     this.drawHazards(g, b);
     this.drawZones(g, b);
     if (b.gw) { drawGiantFloors(this, g, b); drawGiantIntro(this, g, b); }
+    if (b.ew) drawEliteIntro(this, g, b);
     this.drawTelegraphs(g, b);
     this.drawArena(g, b);
     this.drawFxImgs(g, b, true);
@@ -144,6 +150,7 @@ export class BattleRenderer {
     this.drawAura(g, b);
     const heroTop = this.heroOverFx(b);
     this.drawEntities(g, b, heroTop);
+    if (b.pst) drawPlayerStatus(this, g, b);
     this.drawOrbits(g, b);
     this.drawProjs(g, b);
     this.drawUltFx(g, b);
@@ -159,7 +166,7 @@ export class BattleRenderer {
     // 画面効果
     g.setTransform(1, 0, 0, 1, 0, 0);
     if (b.timeStop > 0) { g.fillStyle = 'rgba(60,40,140,0.28)'; g.fillRect(0, 0, this.cv.width, this.cv.height); }
-    const dk = b.gw ? giantDarken(b) : 0;
+    const dk = Math.max(b.gw ? giantDarken(b) : 0, b.ew ? eliteDarken(b) : 0);
     if (dk > 0) { g.fillStyle = 'rgba(4,2,12,' + dk.toFixed(3) + ')'; g.fillRect(0, 0, this.cv.width, this.cv.height); }
     if (this.flash > 0) {
       const a = Math.min(1, this.flash) * (this.settings.flashReduce ? 0.15 : 0.6);
@@ -317,7 +324,7 @@ export class BattleRenderer {
   }
   drawTelegraphs(g, b) {
     for (const t of b.telegraphs) {
-      if (t.giant || t.shape === 'path') { drawGiantTelegraph(this, g, t); continue; }
+      if (t.giant || t.elite || t.shape === 'path' || t.shape === 'cross') { drawGiantTelegraph(this, g, t); continue; }
       if (t.t < 0) continue;
       const pr = Math.min(1, t.t / t.warn);
       const col = t.color;
@@ -363,6 +370,7 @@ export class BattleRenderer {
       else if (t.shape === 'ring') { g.beginPath(); g.arc(0, 0, t.r2, 0, TAU); g.stroke(); g.beginPath(); g.arc(0, 0, t.r1, 0, TAU); g.stroke(); }
       else if (t.shape === 'rect') { g.rotate(t.ang); g.strokeRect(0, -t.w / 2, t.len, t.w); }
       else if (t.shape === 'cone') { g.rotate(t.ang); g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, t.r, -t.half, t.half); g.closePath(); g.stroke(); }
+      else if (t.shape === 'cross') { g.rotate(t.ang || 0); const hw = t.w / 2; g.strokeRect(-t.len, -hw, t.len * 2, t.w); g.strokeRect(-hw, -t.len, t.w, t.len * 2); }
       g.restore();
     }
     g.restore();
@@ -430,6 +438,7 @@ export class BattleRenderer {
     for (const e of b.enemies) {
       if (e.dead) { this.addCorpse(e, b); continue; }
       if (e.giant) { if (this.inView(e.x, e.y - e.r * 2, e.r * 4 + 60)) { e.rsy = e.y + e.r * GIANT_FOOT; L.push(e); } continue; }
+      if (e.eliteMon) { if (this.inView(e.x, e.y - e.r * 2, e.r * 3 + 80)) { e.rsy = e.y + e.r * ELITE_FOOT; L.push(e); } continue; }
       const iv = this.inView(e.x, e.y, e.r * 2 + 40);
       if (MA) MA.update(e, iv); // 画面外は 4 フレームに 1 回だけ進める
       if (!iv) continue;
@@ -450,6 +459,8 @@ export class BattleRenderer {
     for (const c of this.corpses) { c.rsy = c.y; L.push(c); }
     const gc = b.giantCorpse;
     if (gc && this.useArt) { gc.isGiantCorpse = true; gc.rsy = gc.y + (gc.r || 60) * GIANT_FOOT; L.push(gc); }
+    const ecp = b.eliteCorpse;
+    if (ecp && ecp.t < 6) { ecp.isEliteCorpse = true; ecp.rsy = ecp.y + (ecp.r || 32) * ELITE_FOOT; L.push(ecp); }
     L.sort((a, c) => a.rsy - c.rsy);
     const sh = this.shadow();
     for (const o of L) {
@@ -457,6 +468,7 @@ export class BattleRenderer {
       else if (o.isProp) this.drawProp(g, o, p);
       else if (o.isCorpse) this.drawCorpse(g, o);
       else if (o.isGiantCorpse) drawGiantCorpse(this, g, b, o);
+      else if (o.isEliteCorpse) drawEliteCorpse(this, g, b, o);
       else if (o.kind) this.drawAlly(g, o, b);
       else this.drawEnemy(g, b, o, sh);
     }
@@ -573,6 +585,7 @@ export class BattleRenderer {
   }
   drawEnemy(g, b, e, sh) {
     if (e.giant && drawGiant(this, g, b, e)) return;
+    if (e.eliteMon && drawElite(this, g, b, e)) return;
     const r = e.r;
     const jump = e.jump || 0;
     const vis = enemyVis(e);

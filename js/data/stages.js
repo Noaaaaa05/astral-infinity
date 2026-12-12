@@ -6,6 +6,7 @@
 // =============================================================
 import { BigNum } from '../core/bignum.js';
 import { GIANT_STAGES } from './giantBosses.js';
+import { ELITE_STAGES } from './eliteMonsters.js';
 
 export const WORLDS = [
   { id: 1, name: '始まりの森林', from: 1, to: 20, theme: 'forest', implemented: true, color: '#3aa84a', desc: '冒険の始まりの地。穏やかな森に、終焉の影が忍び寄る。' },
@@ -147,8 +148,9 @@ export const HIDDEN_STAGES = [{
 }];
 
 export const ALL_STAGES = STAGES.concat(HIDDEN_STAGES);
-// 神域討伐（巨大ボス。js/data/giantBosses.js）も ID で引けるようにする（ALL_STAGES＝メインと隠しには含めない）
-export const STAGE_BY_ID = Object.fromEntries(ALL_STAGES.concat(GIANT_STAGES).map((s) => [String(s.id), s]));
+// 神域討伐（巨大ボス。js/data/giantBosses.js）・強敵討伐（強敵モンスター。js/data/eliteMonsters.js）も ID で引けるようにする
+//   （ALL_STAGES＝メインと隠しには含めない）
+export const STAGE_BY_ID = Object.fromEntries(ALL_STAGES.concat(GIANT_STAGES, ELITE_STAGES).map((s) => [String(s.id), s]));
 export const MAX_IMPLEMENTED_STAGE = 20;
 
 /** ステージ倍率（BigNum）。無限ステージまで破綻しない指数関数。 */

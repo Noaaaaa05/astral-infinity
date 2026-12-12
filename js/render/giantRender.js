@@ -292,6 +292,17 @@ function shapePath(g, t) {
     g.moveTo(-s * -hw, c * -hw); g.lineTo(c * t.len + s * hw, s * t.len - c * hw);
     g.lineTo(c * t.len - s * hw, s * t.len + c * hw); g.lineTo(-s * hw, c * hw); g.closePath();
   } else if (t.shape === 'cone') { g.moveTo(0, 0); g.arc(0, 0, t.r, t.ang - t.half, t.ang + t.half); g.closePath(); }
+  else if (t.shape === 'cross') crossPath(g, t.ang || 0, t.len, t.w / 2);
+}
+/** 十字の輪郭（2 本の帯の和。12 角形 1 つなので塗りの規則に関係なく中心が抜けない）。L＝中心から腕の先、hw＝帯の幅の半分 */
+function crossPath(g, ang, L, hw) {
+  const c = Math.cos(ang), s = Math.sin(ang);
+  const P = [hw, -hw, L, -hw, L, hw, hw, hw, hw, L, -hw, L, -hw, hw, -L, hw, -L, -hw, -hw, -hw, -hw, -L, hw, -L];
+  for (let i = 0; i < P.length; i += 2) {
+    const x = P[i] * c - P[i + 1] * s, y = P[i] * s + P[i + 1] * c;
+    if (i) g.lineTo(x, y); else g.moveTo(x, y);
+  }
+  g.closePath();
 }
 /** 満ちる面：円は中心から、ドーナツは外から内へ、直線は根元から先へ、扇は根元から外へ */
 function fillPath(g, t, k) {
@@ -303,6 +314,7 @@ function fillPath(g, t, k) {
     g.moveTo(s * hw, -c * hw); g.lineTo(c * L + s * hw, s * L - c * hw);
     g.lineTo(c * L - s * hw, s * L + c * hw); g.lineTo(-s * hw, c * hw); g.closePath();
   } else if (t.shape === 'cone') { g.moveTo(0, 0); g.arc(0, 0, Math.max(0.1, t.r * k), t.ang - t.half, t.ang + t.half); g.closePath(); }
+  else if (t.shape === 'cross') crossPath(g, t.ang || 0, Math.max(t.w / 2, t.len * k), t.w / 2); // 中心から腕の先へ
 }
 /** 残り時間：外縁に沿った白い弧（残りの割合 rem だけ残る） */
 function clockArc(g, t, rem) {
@@ -316,6 +328,12 @@ function clockArc(g, t, rem) {
     const c = Math.cos(t.ang), s = Math.sin(t.ang), hw = t.w / 2 + 8;
     g.moveTo(s * hw, -c * hw); g.lineTo(c * t.len * rem + s * hw, s * t.len * rem - c * hw);
     g.moveTo(-s * hw, c * hw); g.lineTo(c * t.len * rem - s * hw, s * t.len * rem + c * hw);
+  } else if (t.shape === 'cross') { // 4 本の腕の片側に、残り時間の長さの棒
+    const hw = t.w / 2 + 7;
+    for (let i = 0; i < 4; i++) {
+      const an = (t.ang || 0) + i * Math.PI / 2, c = Math.cos(an), s = Math.sin(an);
+      g.moveTo(c * hw + s * hw, s * hw - c * hw); g.lineTo(c * (hw + (t.len - hw) * rem) + s * hw, s * (hw + (t.len - hw) * rem) - c * hw);
+    }
   }
   g.stroke(); g.lineCap = 'butt';
 }
