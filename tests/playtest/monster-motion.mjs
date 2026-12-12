@@ -258,7 +258,7 @@ async function runMonster(page, id) {
   }
   // ---- 撃破：死亡 → 消滅が 1 回だけ。報酬 ----
   {
-    const before = await st(page, () => { const b = window.__battle.b; return { kills: b.kills, pk: b.pickups.map((k) => k.type + ':' + k.value).length, xp: b.pickups.filter((k) => k.type === 'xp').length }; });
+    const before = await st(page, (id) => { const b = window.__battle.b; return { kills: b.kills, mine: b.enemyKills[id] || 0, xp: b.pickups.filter((k) => k.type === 'xp').length }; }, id);
     const exp = await enemy(page, eid, 'return { xp: e.xp };');
     await kill(page, eid);
     if (SHOTS) {
@@ -267,14 +267,15 @@ async function runMonster(page, id) {
     }
     const D = info(id, 'death'), V = info(id, 'despawn');
     await wait((D.n * D.ms + V.n * V.ms) * (SHOTS ? 1.3 : 1) + 400);
-    const after = await st(page, () => { const b = window.__battle.b; return { kills: b.kills, xpVals: b.pickups.filter((k) => k.type === 'xp').map((k) => k.value) }; });
+    const after = await st(page, (id) => { const b = window.__battle.b; return { kills: b.kills, mine: b.enemyKills[id] || 0, xpVals: b.pickups.filter((k) => k.type === 'xp').map((k) => k.value) }; }, id);
     const c = await corpses(page, eid);
     const dseq = framesOf(c.frames, 'death'), vseq = framesOf(c.frames, 'despawn');
     const order = c.frames.map((r) => r.act);
     const back = order.indexOf('despawn') >= 0 && order.slice(order.indexOf('despawn')).includes('death');
     const still = await st(page, (id) => window.__battle.renderer.corpses.some((k) => k.__id === id), eid);
     R.checks.death = { death: dseq, despawn: vseq, corpses: c.adds, deathAll: fullRun(dseq, D.n), despawnAll: fullRun(vseq, V.n), noRise: !back, removed: !still, ok: c.adds === 1 && fullRun(dseq, D.n) && fullRun(vseq, V.n) && !back && !still };
-    R.checks.reward = { kills: after.kills - before.kills, xpDropped: after.xpVals.includes(exp ? exp.xp : -1), ok: after.kills - before.kills === 1 && after.xpVals.includes(exp ? exp.xp : -1) };
+    // 倒した数はその種類の撃破数で数える（分裂ゼリーの子が巻き添えで倒れても数がずれないように）
+    R.checks.reward = { kills: after.mine - before.mine, killsAll: after.kills - before.kills, xpDropped: after.xpVals.includes(exp ? exp.xp : -1), ok: after.mine - before.mine === 1 && after.kills > before.kills && after.xpVals.includes(exp ? exp.xp : -1) };
     // 死亡・消滅の全コマ（R.acts にも載せる）
     R.acts.death = { n: D.n, ms: D.ms, seq: dseq, all: fullRun(dseq, D.n), real: true };
     R.acts.despawn = { n: V.n, ms: V.ms, seq: vseq, all: fullRun(vseq, V.n), real: true };

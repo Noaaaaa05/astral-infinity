@@ -1,0 +1,5001 @@
+{
+ "fps": 30,
+ "device": "iPhone 13 (390×844, deviceScaleFactor 2, 画質「高」)",
+ "monsters": {
+  "slime": {
+   "id": "slime",
+   "name": "森スライム",
+   "src": "n_green_slime",
+   "ai": "chase",
+   "facing": "front",
+   "used": [
+    "idle",
+    "move",
+    "attack",
+    "special",
+    "hurt",
+    "death",
+    "spawn",
+    "despawn",
+    "unique_a",
+    "unique_b"
+   ],
+   "acts": {
+    "idle": {
+     "n": 4,
+     "ms": 180,
+     "seq": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.666
+    },
+    "move": {
+     "n": 6,
+     "ms": 120,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.667
+    },
+    "run": {
+     "n": 6,
+     "ms": 85,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.467
+    },
+    "attack": {
+     "n": 6,
+     "ms": 90,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.5
+    },
+    "special": {
+     "n": 8,
+     "ms": 90,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.667
+    },
+    "cast": {
+     "n": 6,
+     "ms": 130,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.734
+    },
+    "hurt": {
+     "n": 4,
+     "ms": 100,
+     "seq": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.334
+    },
+    "spawn": {
+     "n": 4,
+     "ms": 125,
+     "seq": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.466
+    },
+    "unique_a": {
+     "n": 6,
+     "ms": 130,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.733
+    },
+    "unique_b": {
+     "n": 6,
+     "ms": 130,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.733
+    },
+    "death": {
+     "n": 6,
+     "ms": 130,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "all": true,
+     "real": true
+    },
+    "despawn": {
+     "n": 4,
+     "ms": 110,
+     "seq": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "all": true,
+     "real": true
+    }
+   },
+   "facingCheck": {
+    "enemyRight": {
+     "expect": -1,
+     "drawn": [
+      -1
+     ],
+     "ok": true
+    },
+    "enemyLeft": {
+     "expect": 1,
+     "drawn": [
+      1
+     ],
+     "ok": true
+    }
+   },
+   "sync": {
+    "strike": {
+     "act": "attack",
+     "at": 3,
+     "hits": 3,
+     "matched": 3,
+     "windup": true,
+     "samples": [
+      "attack:3",
+      "attack:3",
+      "attack:3"
+     ],
+     "ok": true
+    },
+    "eliteStrike": {
+     "act": "special",
+     "at": 4,
+     "hits": 3,
+     "matched": 3,
+     "windup": true,
+     "samples": [
+      "special:4",
+      "special:4",
+      "special:4"
+     ],
+     "ok": true
+    }
+   },
+   "checks": {
+    "hurt": {
+     "seq": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "starts": 1,
+     "ok": true
+    },
+    "death": {
+     "death": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "despawn": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "corpses": 1,
+     "deathAll": true,
+     "despawnAll": true,
+     "noRise": true,
+     "removed": true,
+     "ok": true
+    },
+    "reward": {
+     "kills": 1,
+     "xpDropped": true,
+     "ok": true
+    },
+    "spawn": {
+     "first": "spawn",
+     "seq": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "ok": true
+    }
+   },
+   "loaded": 12,
+   "ok": true
+  },
+  "bat": {
+   "id": "bat",
+   "name": "夜コウモリ",
+   "src": "n_devil_bat",
+   "ai": "erratic",
+   "facing": "right",
+   "used": [
+    "idle",
+    "move",
+    "attack",
+    "special",
+    "cast",
+    "hurt",
+    "death",
+    "spawn",
+    "despawn",
+    "unique_a",
+    "unique_b"
+   ],
+   "acts": {
+    "idle": {
+     "n": 4,
+     "ms": 180,
+     "seq": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.667
+    },
+    "move": {
+     "n": 6,
+     "ms": 120,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.667
+    },
+    "run": {
+     "n": 6,
+     "ms": 85,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.467
+    },
+    "attack": {
+     "n": 6,
+     "ms": 90,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.5
+    },
+    "special": {
+     "n": 8,
+     "ms": 90,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.667
+    },
+    "cast": {
+     "n": 6,
+     "ms": 130,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.733
+    },
+    "hurt": {
+     "n": 4,
+     "ms": 100,
+     "seq": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.333
+    },
+    "spawn": {
+     "n": 4,
+     "ms": 125,
+     "seq": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.434
+    },
+    "unique_a": {
+     "n": 6,
+     "ms": 130,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.733
+    },
+    "unique_b": {
+     "n": 6,
+     "ms": 130,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.733
+    },
+    "death": {
+     "n": 6,
+     "ms": 130,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "all": true,
+     "real": true
+    },
+    "despawn": {
+     "n": 4,
+     "ms": 110,
+     "seq": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "all": true,
+     "real": true
+    }
+   },
+   "facingCheck": {
+    "enemyRight": {
+     "expect": -1,
+     "drawn": [
+      -1
+     ],
+     "ok": true
+    },
+    "enemyLeft": {
+     "expect": 1,
+     "drawn": [
+      1
+     ],
+     "ok": true
+    }
+   },
+   "sync": {
+    "strike": {
+     "act": "attack",
+     "at": 3,
+     "hits": 3,
+     "matched": 3,
+     "windup": false,
+     "samples": [
+      "attack:3",
+      "attack:3",
+      "attack:3"
+     ],
+     "ok": true
+    },
+    "eliteStrike": {
+     "act": "special",
+     "at": 4,
+     "hits": 3,
+     "matched": 3,
+     "windup": false,
+     "samples": [
+      "special:4",
+      "special:4",
+      "special:4"
+     ],
+     "ok": true
+    }
+   },
+   "checks": {
+    "hurt": {
+     "seq": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "starts": 1,
+     "ok": true
+    },
+    "death": {
+     "death": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "despawn": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "corpses": 1,
+     "deathAll": true,
+     "despawnAll": true,
+     "noRise": true,
+     "removed": true,
+     "ok": true
+    },
+    "reward": {
+     "kills": 1,
+     "xpDropped": true,
+     "ok": true
+    },
+    "spawn": {
+     "first": "spawn",
+     "seq": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "ok": true
+    }
+   },
+   "loaded": 12,
+   "ok": true
+  },
+  "goblin": {
+   "id": "goblin",
+   "name": "森ゴブリン",
+   "src": "n_goblin_clubber",
+   "ai": "chase",
+   "facing": "right",
+   "used": [
+    "idle",
+    "move",
+    "attack",
+    "special",
+    "hurt",
+    "death",
+    "spawn",
+    "despawn",
+    "unique_a",
+    "unique_b"
+   ],
+   "acts": {
+    "idle": {
+     "n": 4,
+     "ms": 180,
+     "seq": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.666
+    },
+    "move": {
+     "n": 6,
+     "ms": 120,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.667
+    },
+    "run": {
+     "n": 6,
+     "ms": 85,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.467
+    },
+    "attack": {
+     "n": 6,
+     "ms": 90,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.5
+    },
+    "special": {
+     "n": 8,
+     "ms": 90,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.667
+    },
+    "cast": {
+     "n": 6,
+     "ms": 130,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.733
+    },
+    "hurt": {
+     "n": 4,
+     "ms": 100,
+     "seq": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.367
+    },
+    "spawn": {
+     "n": 4,
+     "ms": 125,
+     "seq": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.433
+    },
+    "unique_a": {
+     "n": 6,
+     "ms": 130,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.734
+    },
+    "unique_b": {
+     "n": 6,
+     "ms": 130,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.734
+    },
+    "death": {
+     "n": 6,
+     "ms": 130,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "all": true,
+     "real": true
+    },
+    "despawn": {
+     "n": 4,
+     "ms": 110,
+     "seq": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "all": true,
+     "real": true
+    }
+   },
+   "facingCheck": {
+    "enemyRight": {
+     "expect": -1,
+     "drawn": [
+      -1
+     ],
+     "ok": true
+    },
+    "enemyLeft": {
+     "expect": 1,
+     "drawn": [
+      1
+     ],
+     "ok": true
+    }
+   },
+   "sync": {
+    "strike": {
+     "act": "attack",
+     "at": 3,
+     "hits": 3,
+     "matched": 3,
+     "windup": true,
+     "samples": [
+      "attack:3",
+      "attack:3",
+      "attack:3"
+     ],
+     "ok": true
+    },
+    "eliteStrike": {
+     "act": "special",
+     "at": 5,
+     "hits": 3,
+     "matched": 3,
+     "windup": true,
+     "samples": [
+      "special:5",
+      "special:5",
+      "special:5"
+     ],
+     "ok": true
+    }
+   },
+   "checks": {
+    "hurt": {
+     "seq": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "starts": 1,
+     "ok": true
+    },
+    "death": {
+     "death": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "despawn": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "corpses": 1,
+     "deathAll": true,
+     "despawnAll": true,
+     "noRise": true,
+     "removed": true,
+     "ok": true
+    },
+    "reward": {
+     "kills": 1,
+     "xpDropped": true,
+     "ok": true
+    },
+    "spawn": {
+     "first": "spawn",
+     "seq": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "ok": true
+    }
+   },
+   "loaded": 12,
+   "ok": true
+  },
+  "mushroom": {
+   "id": "mushroom",
+   "name": "毒キノコ",
+   "src": "n_poison_mushroom",
+   "ai": "spore",
+   "facing": "front",
+   "used": [
+    "idle",
+    "move",
+    "attack",
+    "cast",
+    "hurt",
+    "death",
+    "spawn",
+    "despawn",
+    "unique_a",
+    "unique_b"
+   ],
+   "acts": {
+    "idle": {
+     "n": 4,
+     "ms": 180,
+     "seq": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.667
+    },
+    "move": {
+     "n": 5,
+     "ms": 120,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.533
+    },
+    "run": {
+     "n": 5,
+     "ms": 85,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.367
+    },
+    "attack": {
+     "n": 5,
+     "ms": 90,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.4
+    },
+    "special": {
+     "n": 7,
+     "ms": 90,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.567
+    },
+    "cast": {
+     "n": 5,
+     "ms": 130,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.6
+    },
+    "hurt": {
+     "n": 4,
+     "ms": 100,
+     "seq": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.366
+    },
+    "spawn": {
+     "n": 4,
+     "ms": 125,
+     "seq": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.467
+    },
+    "unique_a": {
+     "n": 6,
+     "ms": 130,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.733
+    },
+    "unique_b": {
+     "n": 6,
+     "ms": 130,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.733
+    },
+    "death": {
+     "n": 6,
+     "ms": 130,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "all": true,
+     "real": true
+    },
+    "despawn": {
+     "n": 4,
+     "ms": 110,
+     "seq": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "all": true,
+     "real": true
+    }
+   },
+   "facingCheck": {
+    "enemyRight": {
+     "expect": -1,
+     "drawn": [
+      -1
+     ],
+     "ok": true
+    },
+    "enemyLeft": {
+     "expect": 1,
+     "drawn": [
+      1
+     ],
+     "ok": true
+    }
+   },
+   "sync": {
+    "strike": {
+     "act": "unique_a",
+     "at": 3,
+     "hits": 3,
+     "matched": 3,
+     "windup": true,
+     "samples": [
+      "unique_a:3",
+      "unique_a:3",
+      "unique_a:3"
+     ],
+     "ok": true
+    },
+    "eliteStrike": {
+     "act": "unique_a",
+     "at": 3,
+     "hits": 3,
+     "matched": 3,
+     "windup": true,
+     "samples": [
+      "unique_a:3",
+      "unique_a:3",
+      "unique_a:3"
+     ],
+     "ok": true
+    },
+    "shot": {
+     "act": "attack",
+     "at": 3,
+     "shots": 3,
+     "matched": 3,
+     "windupBefore": 3,
+     "bullets": [
+      6,
+      6,
+      6
+     ],
+     "samples": [
+      "attack:3",
+      "attack:3",
+      "attack:3"
+     ],
+     "teleport": null,
+     "ok": true
+    },
+    "eliteShot": {
+     "act": "cast",
+     "at": 2,
+     "shots": 3,
+     "matched": 3,
+     "windupBefore": 3,
+     "bullets": [
+      10,
+      10,
+      10
+     ],
+     "samples": [
+      "cast:2",
+      "cast:2",
+      "cast:2"
+     ],
+     "teleport": null,
+     "ok": true
+    }
+   },
+   "checks": {
+    "hurt": {
+     "seq": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "starts": 1,
+     "ok": true
+    },
+    "death": {
+     "death": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "despawn": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "corpses": 1,
+     "deathAll": true,
+     "despawnAll": true,
+     "noRise": true,
+     "removed": true,
+     "ok": true
+    },
+    "reward": {
+     "kills": 1,
+     "xpDropped": true,
+     "ok": true
+    },
+    "spawn": {
+     "first": "spawn",
+     "seq": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "ok": true
+    }
+   },
+   "loaded": 12,
+   "ok": true
+  },
+  "boar": {
+   "id": "boar",
+   "name": "突進イノシシ",
+   "src": "n_wild_boar",
+   "ai": "charger",
+   "facing": "right",
+   "used": [
+    "idle",
+    "move",
+    "run",
+    "attack",
+    "special",
+    "cast",
+    "hurt",
+    "death",
+    "spawn",
+    "despawn",
+    "unique_a",
+    "unique_b"
+   ],
+   "acts": {
+    "idle": {
+     "n": 4,
+     "ms": 180,
+     "seq": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.666
+    },
+    "move": {
+     "n": 6,
+     "ms": 120,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.667
+    },
+    "run": {
+     "n": 6,
+     "ms": 85,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.467
+    },
+    "attack": {
+     "n": 6,
+     "ms": 90,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.5
+    },
+    "special": {
+     "n": 8,
+     "ms": 90,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.667
+    },
+    "cast": {
+     "n": 6,
+     "ms": 130,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.734
+    },
+    "hurt": {
+     "n": 4,
+     "ms": 100,
+     "seq": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.366
+    },
+    "spawn": {
+     "n": 4,
+     "ms": 125,
+     "seq": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.467
+    },
+    "unique_a": {
+     "n": 6,
+     "ms": 130,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.733
+    },
+    "unique_b": {
+     "n": 6,
+     "ms": 130,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.733
+    },
+    "death": {
+     "n": 6,
+     "ms": 130,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "all": true,
+     "real": true
+    },
+    "despawn": {
+     "n": 4,
+     "ms": 110,
+     "seq": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "all": true,
+     "real": true
+    }
+   },
+   "facingCheck": {
+    "enemyRight": {
+     "expect": -1,
+     "drawn": [
+      -1
+     ],
+     "ok": true
+    },
+    "enemyLeft": {
+     "expect": 1,
+     "drawn": [
+      1
+     ],
+     "ok": true
+    }
+   },
+   "sync": {
+    "strike": {
+     "act": "attack",
+     "at": 3,
+     "hits": 3,
+     "matched": 3,
+     "windup": true,
+     "samples": [
+      "attack:3",
+      "attack:3",
+      "attack:3"
+     ],
+     "ok": true
+    },
+    "eliteStrike": {
+     "act": "special",
+     "at": 4,
+     "hits": 3,
+     "matched": 3,
+     "windup": true,
+     "samples": [
+      "special:4",
+      "special:4",
+      "special:4"
+     ],
+     "ok": true
+    },
+    "charge": {
+     "aim": {
+      "n": 31,
+      "act": "cast",
+      "pct": 1,
+      "frames": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5,
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ]
+     },
+     "dash": {
+      "n": 31,
+      "pct": 1
+     },
+     "rest": {
+      "n": 22,
+      "act": "unique_a",
+      "pct": 1
+     },
+     "ok": true
+    },
+    "eliteCharge": {
+     "aim": {
+      "n": 23,
+      "act": "cast",
+      "pct": 1,
+      "frames": [
+       0,
+       1,
+       2,
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ]
+     },
+     "dash": {
+      "n": 34,
+      "pct": 1
+     },
+     "rest": {
+      "n": 26,
+      "act": "unique_a",
+      "pct": 1
+     },
+     "ok": true
+    }
+   },
+   "checks": {
+    "hurt": {
+     "seq": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "starts": 1,
+     "ok": true
+    },
+    "death": {
+     "death": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "despawn": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "corpses": 1,
+     "deathAll": true,
+     "despawnAll": true,
+     "noRise": true,
+     "removed": true,
+     "ok": true
+    },
+    "reward": {
+     "kills": 1,
+     "xpDropped": true,
+     "ok": true
+    },
+    "spawn": {
+     "first": "spawn",
+     "seq": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "ok": true
+    }
+   },
+   "loaded": 12,
+   "ok": true
+  },
+  "archer": {
+   "id": "archer",
+   "name": "骸骨弓兵",
+   "src": "n_skeleton_archer",
+   "ai": "ranged",
+   "facing": "right",
+   "used": [
+    "idle",
+    "move",
+    "attack",
+    "special",
+    "hurt",
+    "death",
+    "spawn",
+    "despawn",
+    "unique_a",
+    "unique_b"
+   ],
+   "acts": {
+    "idle": {
+     "n": 4,
+     "ms": 180,
+     "seq": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.667
+    },
+    "move": {
+     "n": 6,
+     "ms": 120,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.667
+    },
+    "run": {
+     "n": 6,
+     "ms": 85,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.467
+    },
+    "attack": {
+     "n": 6,
+     "ms": 90,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.5
+    },
+    "special": {
+     "n": 9,
+     "ms": 90,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.767
+    },
+    "cast": {
+     "n": 6,
+     "ms": 130,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.733
+    },
+    "hurt": {
+     "n": 4,
+     "ms": 100,
+     "seq": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.333
+    },
+    "spawn": {
+     "n": 5,
+     "ms": 125,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.567
+    },
+    "unique_a": {
+     "n": 6,
+     "ms": 130,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.734
+    },
+    "unique_b": {
+     "n": 6,
+     "ms": 130,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.733
+    },
+    "death": {
+     "n": 7,
+     "ms": 130,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "all": true,
+     "real": true
+    },
+    "despawn": {
+     "n": 4,
+     "ms": 110,
+     "seq": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "all": true,
+     "real": true
+    }
+   },
+   "facingCheck": {
+    "enemyRight": {
+     "expect": -1,
+     "drawn": [
+      -1
+     ],
+     "ok": true
+    },
+    "enemyLeft": {
+     "expect": 1,
+     "drawn": [
+      1
+     ],
+     "ok": true
+    }
+   },
+   "sync": {
+    "shot": {
+     "act": "attack",
+     "at": 5,
+     "shots": 3,
+     "matched": 3,
+     "windupBefore": 3,
+     "bullets": [
+      1,
+      1,
+      1
+     ],
+     "samples": [
+      "attack:5",
+      "attack:5",
+      "attack:5"
+     ],
+     "teleport": null,
+     "ok": true
+    },
+    "eliteShot": {
+     "act": "special",
+     "at": 7,
+     "shots": 3,
+     "matched": 3,
+     "windupBefore": 3,
+     "bullets": [
+      3,
+      3,
+      3
+     ],
+     "samples": [
+      "special:7",
+      "special:7",
+      "special:7"
+     ],
+     "teleport": null,
+     "ok": true
+    }
+   },
+   "checks": {
+    "hurt": {
+     "seq": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "starts": 1,
+     "ok": true
+    },
+    "death": {
+     "death": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "despawn": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "corpses": 1,
+     "deathAll": true,
+     "despawnAll": true,
+     "noRise": true,
+     "removed": true,
+     "ok": true
+    },
+    "reward": {
+     "kills": 1,
+     "xpDropped": true,
+     "ok": true
+    },
+    "spawn": {
+     "first": "spawn",
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ],
+     "ok": true
+    }
+   },
+   "loaded": 12,
+   "ok": true
+  },
+  "wisp": {
+   "id": "wisp",
+   "name": "鬼火",
+   "src": "n_ghost",
+   "ai": "orbiter",
+   "facing": "left",
+   "used": [
+    "idle",
+    "move",
+    "attack",
+    "special",
+    "cast",
+    "hurt",
+    "death",
+    "spawn",
+    "despawn",
+    "unique_a",
+    "unique_b"
+   ],
+   "acts": {
+    "idle": {
+     "n": 4,
+     "ms": 180,
+     "seq": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.666
+    },
+    "move": {
+     "n": 6,
+     "ms": 120,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.667
+    },
+    "run": {
+     "n": 6,
+     "ms": 85,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.467
+    },
+    "attack": {
+     "n": 6,
+     "ms": 90,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.5
+    },
+    "special": {
+     "n": 8,
+     "ms": 90,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.667
+    },
+    "cast": {
+     "n": 7,
+     "ms": 130,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.867
+    },
+    "hurt": {
+     "n": 4,
+     "ms": 100,
+     "seq": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.333
+    },
+    "spawn": {
+     "n": 4,
+     "ms": 125,
+     "seq": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.434
+    },
+    "unique_a": {
+     "n": 7,
+     "ms": 130,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.867
+    },
+    "unique_b": {
+     "n": 7,
+     "ms": 130,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.866
+    },
+    "death": {
+     "n": 7,
+     "ms": 130,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "all": true,
+     "real": true
+    },
+    "despawn": {
+     "n": 4,
+     "ms": 110,
+     "seq": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "all": true,
+     "real": true
+    }
+   },
+   "facingCheck": {
+    "enemyRight": {
+     "expect": -1,
+     "drawn": [
+      -1
+     ],
+     "ok": true
+    },
+    "enemyLeft": {
+     "expect": 1,
+     "drawn": [
+      1
+     ],
+     "ok": true
+    }
+   },
+   "sync": {
+    "strike": {
+     "act": "attack",
+     "at": 3,
+     "hits": 3,
+     "matched": 3,
+     "windup": true,
+     "samples": [
+      "attack:3",
+      "attack:3",
+      "attack:3"
+     ],
+     "ok": true
+    },
+    "eliteStrike": {
+     "act": "attack",
+     "at": 3,
+     "hits": 3,
+     "matched": 3,
+     "windup": true,
+     "samples": [
+      "attack:3",
+      "attack:3",
+      "attack:3"
+     ],
+     "ok": true
+    },
+    "shot": {
+     "act": "cast",
+     "at": 6,
+     "shots": 3,
+     "matched": 3,
+     "windupBefore": 3,
+     "bullets": [
+      3,
+      3,
+      3
+     ],
+     "samples": [
+      "cast:6",
+      "cast:6",
+      "cast:6"
+     ],
+     "teleport": null,
+     "ok": true
+    },
+    "eliteShot": {
+     "act": "special",
+     "at": 4,
+     "shots": 3,
+     "matched": 3,
+     "windupBefore": 3,
+     "bullets": [
+      5,
+      5,
+      5
+     ],
+     "samples": [
+      "special:4",
+      "special:4",
+      "special:4"
+     ],
+     "teleport": null,
+     "ok": true
+    }
+   },
+   "checks": {
+    "hurt": {
+     "seq": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "starts": 1,
+     "ok": true
+    },
+    "death": {
+     "death": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "despawn": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "corpses": 1,
+     "deathAll": true,
+     "despawnAll": true,
+     "noRise": true,
+     "removed": true,
+     "ok": true
+    },
+    "reward": {
+     "kills": 1,
+     "xpDropped": true,
+     "ok": true
+    },
+    "spawn": {
+     "first": "spawn",
+     "seq": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "ok": true
+    }
+   },
+   "loaded": 12,
+   "ok": true
+  },
+  "treant": {
+   "id": "treant",
+   "name": "小樹人",
+   "src": "n_treant",
+   "ai": "chase",
+   "facing": "front",
+   "used": [
+    "idle",
+    "move",
+    "attack",
+    "special",
+    "hurt",
+    "death",
+    "spawn",
+    "despawn",
+    "unique_a",
+    "unique_b"
+   ],
+   "acts": {
+    "idle": {
+     "n": 4,
+     "ms": 180,
+     "seq": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.666
+    },
+    "move": {
+     "n": 6,
+     "ms": 120,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.667
+    },
+    "run": {
+     "n": 6,
+     "ms": 85,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.467
+    },
+    "attack": {
+     "n": 6,
+     "ms": 90,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.5
+    },
+    "special": {
+     "n": 8,
+     "ms": 90,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.667
+    },
+    "cast": {
+     "n": 6,
+     "ms": 130,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.734
+    },
+    "hurt": {
+     "n": 4,
+     "ms": 100,
+     "seq": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.334
+    },
+    "spawn": {
+     "n": 4,
+     "ms": 125,
+     "seq": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.466
+    },
+    "unique_a": {
+     "n": 6,
+     "ms": 130,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.734
+    },
+    "unique_b": {
+     "n": 6,
+     "ms": 130,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.734
+    },
+    "death": {
+     "n": 6,
+     "ms": 130,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "all": true,
+     "real": true
+    },
+    "despawn": {
+     "n": 4,
+     "ms": 110,
+     "seq": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "all": true,
+     "real": true
+    }
+   },
+   "facingCheck": {
+    "enemyRight": {
+     "expect": -1,
+     "drawn": [
+      -1
+     ],
+     "ok": true
+    },
+    "enemyLeft": {
+     "expect": 1,
+     "drawn": [
+      1
+     ],
+     "ok": true
+    }
+   },
+   "sync": {
+    "strike": {
+     "act": "attack",
+     "at": 3,
+     "hits": 3,
+     "matched": 3,
+     "windup": true,
+     "samples": [
+      "attack:3",
+      "attack:3",
+      "attack:3"
+     ],
+     "ok": true
+    },
+    "eliteStrike": {
+     "act": "special",
+     "at": 4,
+     "hits": 3,
+     "matched": 3,
+     "windup": false,
+     "samples": [
+      "special:4",
+      "special:4",
+      "special:4"
+     ],
+     "ok": true
+    }
+   },
+   "checks": {
+    "hurt": {
+     "seq": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "starts": 1,
+     "ok": true
+    },
+    "death": {
+     "death": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "despawn": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "corpses": 1,
+     "deathAll": true,
+     "despawnAll": true,
+     "noRise": true,
+     "removed": true,
+     "ok": true
+    },
+    "reward": {
+     "kills": 1,
+     "xpDropped": true,
+     "ok": true
+    },
+    "spawn": {
+     "first": "spawn",
+     "seq": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "ok": true
+    }
+   },
+   "loaded": 12,
+   "ok": true
+  },
+  "bomber": {
+   "id": "bomber",
+   "name": "爆弾虫",
+   "src": "n_magma_beetle",
+   "ai": "bomber",
+   "facing": "left",
+   "used": [
+    "idle",
+    "move",
+    "special",
+    "cast",
+    "hurt",
+    "death",
+    "spawn",
+    "despawn",
+    "unique_a",
+    "unique_b"
+   ],
+   "acts": {
+    "idle": {
+     "n": 4,
+     "ms": 180,
+     "seq": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.667
+    },
+    "move": {
+     "n": 6,
+     "ms": 120,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.667
+    },
+    "run": {
+     "n": 6,
+     "ms": 85,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.467
+    },
+    "attack": {
+     "n": 6,
+     "ms": 90,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.5
+    },
+    "special": {
+     "n": 8,
+     "ms": 90,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.667
+    },
+    "cast": {
+     "n": 6,
+     "ms": 130,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.733
+    },
+    "hurt": {
+     "n": 4,
+     "ms": 100,
+     "seq": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.333
+    },
+    "spawn": {
+     "n": 4,
+     "ms": 125,
+     "seq": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.433
+    },
+    "unique_a": {
+     "n": 6,
+     "ms": 130,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.734
+    },
+    "unique_b": {
+     "n": 6,
+     "ms": 130,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.733
+    },
+    "death": {
+     "n": 6,
+     "ms": 130,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "all": true,
+     "real": true
+    },
+    "despawn": {
+     "n": 4,
+     "ms": 110,
+     "seq": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "all": true,
+     "real": true
+    }
+   },
+   "facingCheck": {
+    "enemyRight": {
+     "expect": -1,
+     "drawn": [
+      -1
+     ],
+     "ok": true
+    },
+    "enemyLeft": {
+     "expect": 1,
+     "drawn": [
+      1
+     ],
+     "ok": true
+    }
+   },
+   "sync": {
+    "fuse": {
+     "act": "cast",
+     "n": 26,
+     "pct": 1,
+     "frames": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "corpse": 1,
+     "deathFrames": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "ok": true
+    },
+    "eliteFuse": {
+     "act": "special",
+     "n": 26,
+     "pct": 1,
+     "frames": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "corpse": 1,
+     "deathFrames": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "ok": true
+    }
+   },
+   "checks": {
+    "hurt": {
+     "seq": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "starts": 1,
+     "ok": true
+    },
+    "death": {
+     "death": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "despawn": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "corpses": 1,
+     "deathAll": true,
+     "despawnAll": true,
+     "noRise": true,
+     "removed": true,
+     "ok": true
+    },
+    "reward": {
+     "kills": 1,
+     "xpDropped": true,
+     "ok": true
+    },
+    "spawn": {
+     "first": "spawn",
+     "seq": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "ok": true
+    }
+   },
+   "loaded": 12,
+   "ok": true
+  },
+  "caster": {
+   "id": "caster",
+   "name": "ゴブリン呪術師",
+   "src": "n_goblin_mage",
+   "ai": "caster",
+   "facing": "right",
+   "used": [
+    "idle",
+    "move",
+    "attack",
+    "special",
+    "cast",
+    "hurt",
+    "death",
+    "spawn",
+    "despawn",
+    "unique_a",
+    "unique_b"
+   ],
+   "acts": {
+    "idle": {
+     "n": 4,
+     "ms": 180,
+     "seq": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.667
+    },
+    "move": {
+     "n": 6,
+     "ms": 120,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.666
+    },
+    "run": {
+     "n": 6,
+     "ms": 85,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.467
+    },
+    "attack": {
+     "n": 6,
+     "ms": 90,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.5
+    },
+    "special": {
+     "n": 8,
+     "ms": 90,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.666
+    },
+    "cast": {
+     "n": 6,
+     "ms": 130,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.733
+    },
+    "hurt": {
+     "n": 4,
+     "ms": 100,
+     "seq": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.367
+    },
+    "spawn": {
+     "n": 3,
+     "ms": 125,
+     "seq": [
+      0,
+      1,
+      2
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.334
+    },
+    "unique_a": {
+     "n": 6,
+     "ms": 130,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.733
+    },
+    "unique_b": {
+     "n": 6,
+     "ms": 130,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.733
+    },
+    "death": {
+     "n": 6,
+     "ms": 130,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "all": true,
+     "real": true
+    },
+    "despawn": {
+     "n": 3,
+     "ms": 110,
+     "seq": [
+      0,
+      1,
+      2
+     ],
+     "all": true,
+     "real": true
+    }
+   },
+   "facingCheck": {
+    "enemyRight": {
+     "expect": -1,
+     "drawn": [
+      -1
+     ],
+     "ok": true
+    },
+    "enemyLeft": {
+     "expect": 1,
+     "drawn": [
+      1
+     ],
+     "ok": true
+    }
+   },
+   "sync": {
+    "strike": {
+     "act": "attack",
+     "at": 3,
+     "hits": 3,
+     "matched": 3,
+     "windup": true,
+     "samples": [
+      "attack:3",
+      "attack:3",
+      "attack:3"
+     ],
+     "ok": true
+    },
+    "eliteStrike": {
+     "act": "attack",
+     "at": 3,
+     "hits": 3,
+     "matched": 3,
+     "windup": true,
+     "samples": [
+      "attack:3",
+      "attack:3",
+      "attack:3"
+     ],
+     "ok": true
+    },
+    "shot": {
+     "act": "cast",
+     "at": 4,
+     "shots": 2,
+     "matched": 2,
+     "windupBefore": 2,
+     "bullets": [
+      1,
+      1
+     ],
+     "samples": [
+      "cast:4",
+      "cast:4"
+     ],
+     "teleport": {
+      "jumps": 1,
+      "spawnAfter": 1,
+      "vanishFrames": 12,
+      "ok": true
+     },
+     "ok": true
+    },
+    "eliteShot": {
+     "act": "special",
+     "at": 5,
+     "shots": 2,
+     "matched": 2,
+     "windupBefore": 2,
+     "bullets": [
+      3,
+      3
+     ],
+     "samples": [
+      "special:5",
+      "special:5"
+     ],
+     "teleport": {
+      "jumps": 2,
+      "spawnAfter": 2,
+      "vanishFrames": 24,
+      "ok": true
+     },
+     "ok": true
+    }
+   },
+   "checks": {
+    "hurt": {
+     "seq": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "starts": 1,
+     "ok": true
+    },
+    "death": {
+     "death": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "despawn": [
+      0,
+      1,
+      2
+     ],
+     "corpses": 1,
+     "deathAll": true,
+     "despawnAll": true,
+     "noRise": true,
+     "removed": true,
+     "ok": true
+    },
+    "reward": {
+     "kills": 1,
+     "xpDropped": true,
+     "ok": true
+    },
+    "spawn": {
+     "first": "spawn",
+     "seq": [
+      0,
+      1,
+      2
+     ],
+     "ok": true
+    }
+   },
+   "loaded": 12,
+   "ok": true
+  },
+  "jelly": {
+   "id": "jelly",
+   "name": "分裂ゼリー",
+   "src": "n_thunder_jelly",
+   "ai": "chase",
+   "facing": "front",
+   "used": [
+    "idle",
+    "move",
+    "attack",
+    "special",
+    "cast",
+    "hurt",
+    "death",
+    "spawn",
+    "despawn",
+    "unique_a",
+    "unique_b"
+   ],
+   "acts": {
+    "idle": {
+     "n": 4,
+     "ms": 180,
+     "seq": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.667
+    },
+    "move": {
+     "n": 6,
+     "ms": 120,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.667
+    },
+    "run": {
+     "n": 6,
+     "ms": 85,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.467
+    },
+    "attack": {
+     "n": 6,
+     "ms": 90,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.5
+    },
+    "special": {
+     "n": 8,
+     "ms": 90,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.667
+    },
+    "cast": {
+     "n": 6,
+     "ms": 130,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.733
+    },
+    "hurt": {
+     "n": 4,
+     "ms": 100,
+     "seq": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.366
+    },
+    "spawn": {
+     "n": 4,
+     "ms": 125,
+     "seq": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.434
+    },
+    "unique_a": {
+     "n": 6,
+     "ms": 130,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.733
+    },
+    "unique_b": {
+     "n": 6,
+     "ms": 130,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.733
+    },
+    "death": {
+     "n": 6,
+     "ms": 130,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "all": true,
+     "real": true
+    },
+    "despawn": {
+     "n": 4,
+     "ms": 110,
+     "seq": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "all": true,
+     "real": true
+    }
+   },
+   "facingCheck": {
+    "enemyRight": {
+     "expect": -1,
+     "drawn": [
+      -1
+     ],
+     "ok": true
+    },
+    "enemyLeft": {
+     "expect": 1,
+     "drawn": [
+      1
+     ],
+     "ok": true
+    }
+   },
+   "sync": {
+    "strike": {
+     "act": "attack",
+     "at": 3,
+     "hits": 3,
+     "matched": 3,
+     "windup": true,
+     "samples": [
+      "attack:3",
+      "attack:3",
+      "attack:3"
+     ],
+     "ok": true
+    },
+    "eliteStrike": {
+     "act": "special",
+     "at": 4,
+     "hits": 3,
+     "matched": 3,
+     "windup": false,
+     "samples": [
+      "special:4",
+      "special:4",
+      "special:4"
+     ],
+     "ok": true
+    },
+    "split": {
+     "children": 3,
+     "firstActs": [
+      "spawn",
+      "spawn",
+      "spawn"
+     ],
+     "ok": true
+    }
+   },
+   "checks": {
+    "hurt": {
+     "seq": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "starts": 1,
+     "ok": true
+    },
+    "death": {
+     "death": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "despawn": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "corpses": 1,
+     "deathAll": true,
+     "despawnAll": true,
+     "noRise": true,
+     "removed": true,
+     "ok": true
+    },
+    "reward": {
+     "kills": 1,
+     "killsAll": 1,
+     "xpDropped": true,
+     "ok": true
+    },
+    "spawn": {
+     "first": "spawn",
+     "seq": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "ok": true
+    }
+   },
+   "loaded": 12,
+   "ok": true
+  },
+  "slimelet": {
+   "id": "slimelet",
+   "name": "小ゼリー",
+   "src": "n_ice_slime",
+   "ai": "chase",
+   "facing": "front",
+   "used": [
+    "idle",
+    "move",
+    "attack",
+    "special",
+    "hurt",
+    "death",
+    "spawn",
+    "despawn",
+    "unique_a",
+    "unique_b"
+   ],
+   "acts": {
+    "idle": {
+     "n": 4,
+     "ms": 180,
+     "seq": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.667
+    },
+    "move": {
+     "n": 6,
+     "ms": 120,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.666
+    },
+    "run": {
+     "n": 6,
+     "ms": 85,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.467
+    },
+    "attack": {
+     "n": 6,
+     "ms": 90,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.5
+    },
+    "special": {
+     "n": 8,
+     "ms": 90,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.667
+    },
+    "cast": {
+     "n": 6,
+     "ms": 130,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.733
+    },
+    "hurt": {
+     "n": 4,
+     "ms": 100,
+     "seq": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.333
+    },
+    "spawn": {
+     "n": 4,
+     "ms": 125,
+     "seq": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.434
+    },
+    "unique_a": {
+     "n": 6,
+     "ms": 130,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.733
+    },
+    "unique_b": {
+     "n": 6,
+     "ms": 130,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.734
+    },
+    "death": {
+     "n": 6,
+     "ms": 130,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "all": true,
+     "real": true
+    },
+    "despawn": {
+     "n": 4,
+     "ms": 110,
+     "seq": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "all": true,
+     "real": true
+    }
+   },
+   "facingCheck": {
+    "enemyRight": {
+     "expect": -1,
+     "drawn": [
+      -1
+     ],
+     "ok": true
+    },
+    "enemyLeft": {
+     "expect": 1,
+     "drawn": [
+      1
+     ],
+     "ok": true
+    }
+   },
+   "sync": {
+    "strike": {
+     "act": "attack",
+     "at": 3,
+     "hits": 3,
+     "matched": 3,
+     "windup": true,
+     "samples": [
+      "attack:3",
+      "attack:3",
+      "attack:3"
+     ],
+     "ok": true
+    },
+    "eliteStrike": {
+     "act": "special",
+     "at": 5,
+     "hits": 3,
+     "matched": 3,
+     "windup": true,
+     "samples": [
+      "special:5",
+      "special:5",
+      "special:5"
+     ],
+     "ok": true
+    }
+   },
+   "checks": {
+    "hurt": {
+     "seq": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "starts": 1,
+     "ok": true
+    },
+    "death": {
+     "death": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "despawn": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "corpses": 1,
+     "deathAll": true,
+     "despawnAll": true,
+     "noRise": true,
+     "removed": true,
+     "ok": true
+    },
+    "reward": {
+     "kills": 1,
+     "xpDropped": true,
+     "ok": true
+    },
+    "spawn": {
+     "first": "spawn",
+     "seq": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "ok": true
+    }
+   },
+   "loaded": 12,
+   "ok": true
+  },
+  "wolf": {
+   "id": "wolf",
+   "name": "蒼牙の狼",
+   "src": "n_frost_wolf",
+   "ai": "chase",
+   "facing": "right",
+   "used": [
+    "idle",
+    "move",
+    "attack",
+    "special",
+    "hurt",
+    "death",
+    "spawn",
+    "despawn",
+    "unique_a",
+    "unique_b"
+   ],
+   "acts": {
+    "idle": {
+     "n": 4,
+     "ms": 180,
+     "seq": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.666
+    },
+    "move": {
+     "n": 6,
+     "ms": 120,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.666
+    },
+    "run": {
+     "n": 6,
+     "ms": 85,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.467
+    },
+    "attack": {
+     "n": 6,
+     "ms": 90,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.5
+    },
+    "special": {
+     "n": 9,
+     "ms": 90,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.767
+    },
+    "cast": {
+     "n": 6,
+     "ms": 130,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.733
+    },
+    "hurt": {
+     "n": 4,
+     "ms": 100,
+     "seq": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.333
+    },
+    "spawn": {
+     "n": 4,
+     "ms": 125,
+     "seq": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.433
+    },
+    "unique_a": {
+     "n": 6,
+     "ms": 130,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.734
+    },
+    "unique_b": {
+     "n": 6,
+     "ms": 130,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.734
+    },
+    "death": {
+     "n": 6,
+     "ms": 130,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "all": true,
+     "real": true
+    },
+    "despawn": {
+     "n": 4,
+     "ms": 110,
+     "seq": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "all": true,
+     "real": true
+    }
+   },
+   "facingCheck": {
+    "enemyRight": {
+     "expect": -1,
+     "drawn": [
+      -1
+     ],
+     "ok": true
+    },
+    "enemyLeft": {
+     "expect": 1,
+     "drawn": [
+      1
+     ],
+     "ok": true
+    }
+   },
+   "sync": {
+    "strike": {
+     "act": "attack",
+     "at": 3,
+     "hits": 3,
+     "matched": 3,
+     "windup": true,
+     "samples": [
+      "attack:3",
+      "attack:3",
+      "attack:3"
+     ],
+     "ok": true
+    },
+    "eliteStrike": {
+     "act": "special",
+     "at": 4,
+     "hits": 3,
+     "matched": 3,
+     "windup": false,
+     "samples": [
+      "special:4",
+      "special:4",
+      "special:4"
+     ],
+     "ok": true
+    }
+   },
+   "checks": {
+    "hurt": {
+     "seq": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "starts": 1,
+     "ok": true
+    },
+    "death": {
+     "death": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "despawn": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "corpses": 1,
+     "deathAll": true,
+     "despawnAll": true,
+     "noRise": true,
+     "removed": true,
+     "ok": true
+    },
+    "reward": {
+     "kills": 1,
+     "xpDropped": true,
+     "ok": true
+    },
+    "spawn": {
+     "first": "spawn",
+     "seq": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "ok": true
+    }
+   },
+   "loaded": 12,
+   "ok": true
+  },
+  "goldgob": {
+   "id": "goldgob",
+   "name": "宝ゴブリン",
+   "src": "n_treasure_goblin",
+   "ai": "flee",
+   "facing": "right",
+   "used": [
+    "idle",
+    "move",
+    "run",
+    "hurt",
+    "death",
+    "spawn",
+    "despawn",
+    "unique_a"
+   ],
+   "acts": {
+    "idle": {
+     "n": 4,
+     "ms": 180,
+     "seq": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.667
+    },
+    "move": {
+     "n": 6,
+     "ms": 120,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.667
+    },
+    "run": {
+     "n": 6,
+     "ms": 85,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.467
+    },
+    "attack": {
+     "n": 6,
+     "ms": 90,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.5
+    },
+    "special": {
+     "n": 9,
+     "ms": 90,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.767
+    },
+    "cast": {
+     "n": 6,
+     "ms": 130,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.734
+    },
+    "hurt": {
+     "n": 4,
+     "ms": 100,
+     "seq": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.334
+    },
+    "spawn": {
+     "n": 4,
+     "ms": 125,
+     "seq": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.433
+    },
+    "unique_a": {
+     "n": 6,
+     "ms": 130,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.733
+    },
+    "unique_b": {
+     "n": 6,
+     "ms": 130,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.733
+    },
+    "death": {
+     "n": 6,
+     "ms": 130,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "all": true,
+     "real": true
+    },
+    "despawn": {
+     "n": 4,
+     "ms": 110,
+     "seq": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "all": true,
+     "real": true
+    }
+   },
+   "facingCheck": {
+    "enemyRight": {
+     "expect": "move",
+     "drawn": [
+      1
+     ],
+     "ok": true
+    },
+    "enemyLeft": {
+     "expect": "move",
+     "drawn": [
+      1
+     ],
+     "ok": true
+    }
+   },
+   "sync": {
+    "flee": {
+     "runPct": 0.48,
+     "faceSamples": 20,
+     "faceOk": 20,
+     "escapeFrames": [
+      3,
+      2,
+      1,
+      0
+     ],
+     "noReward": true,
+     "ok": true
+    }
+   },
+   "checks": {
+    "hurt": {
+     "seq": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "starts": 1,
+     "ok": true
+    },
+    "death": {
+     "death": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "despawn": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "corpses": 1,
+     "deathAll": true,
+     "despawnAll": true,
+     "noRise": true,
+     "removed": true,
+     "ok": true
+    },
+    "reward": {
+     "kills": 1,
+     "xpDropped": true,
+     "ok": true
+    },
+    "spawn": {
+     "first": "spawn",
+     "seq": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "ok": true
+    },
+    "treasure": {
+     "drops": [
+      "xp:12",
+      "gold:60",
+      "diamond:8",
+      "chest:1"
+     ],
+     "ok": true
+    }
+   },
+   "loaded": 12,
+   "ok": true
+  },
+  "minislime": {
+   "id": "minislime",
+   "name": "ジェリー兵",
+   "src": "n_golden_slime",
+   "ai": "chase",
+   "facing": "front",
+   "used": [
+    "idle",
+    "move",
+    "attack",
+    "special",
+    "hurt",
+    "death",
+    "spawn",
+    "despawn",
+    "unique_a",
+    "unique_b"
+   ],
+   "acts": {
+    "idle": {
+     "n": 4,
+     "ms": 180,
+     "seq": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.667
+    },
+    "move": {
+     "n": 6,
+     "ms": 120,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.667
+    },
+    "run": {
+     "n": 6,
+     "ms": 85,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.467
+    },
+    "attack": {
+     "n": 6,
+     "ms": 90,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.5
+    },
+    "special": {
+     "n": 8,
+     "ms": 90,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.667
+    },
+    "cast": {
+     "n": 6,
+     "ms": 130,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.734
+    },
+    "hurt": {
+     "n": 4,
+     "ms": 100,
+     "seq": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.334
+    },
+    "spawn": {
+     "n": 4,
+     "ms": 125,
+     "seq": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.433
+    },
+    "unique_a": {
+     "n": 6,
+     "ms": 130,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.733
+    },
+    "unique_b": {
+     "n": 6,
+     "ms": 130,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.733
+    },
+    "death": {
+     "n": 6,
+     "ms": 130,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "all": true,
+     "real": true
+    },
+    "despawn": {
+     "n": 4,
+     "ms": 110,
+     "seq": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "all": true,
+     "real": true
+    }
+   },
+   "facingCheck": {
+    "enemyRight": {
+     "expect": -1,
+     "drawn": [
+      -1
+     ],
+     "ok": true
+    },
+    "enemyLeft": {
+     "expect": 1,
+     "drawn": [
+      1
+     ],
+     "ok": true
+    }
+   },
+   "sync": {
+    "strike": {
+     "act": "attack",
+     "at": 3,
+     "hits": 3,
+     "matched": 3,
+     "windup": true,
+     "samples": [
+      "attack:3",
+      "attack:3",
+      "attack:3"
+     ],
+     "ok": true
+    },
+    "eliteStrike": {
+     "act": "special",
+     "at": 5,
+     "hits": 3,
+     "matched": 3,
+     "windup": false,
+     "samples": [
+      "special:5",
+      "special:5",
+      "special:5"
+     ],
+     "ok": true
+    }
+   },
+   "checks": {
+    "hurt": {
+     "seq": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "starts": 1,
+     "ok": true
+    },
+    "death": {
+     "death": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "despawn": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "corpses": 1,
+     "deathAll": true,
+     "despawnAll": true,
+     "noRise": true,
+     "removed": true,
+     "ok": true
+    },
+    "reward": {
+     "kills": 1,
+     "xpDropped": true,
+     "ok": true
+    },
+    "spawn": {
+     "first": "spawn",
+     "seq": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "ok": true
+    }
+   },
+   "loaded": 12,
+   "ok": true
+  },
+  "thornbat": {
+   "id": "thornbat",
+   "name": "茨コウモリ",
+   "src": "n_demon_bat",
+   "ai": "erratic",
+   "facing": "right",
+   "used": [
+    "idle",
+    "move",
+    "attack",
+    "special",
+    "cast",
+    "hurt",
+    "death",
+    "spawn",
+    "despawn",
+    "unique_a",
+    "unique_b"
+   ],
+   "acts": {
+    "idle": {
+     "n": 4,
+     "ms": 180,
+     "seq": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.667
+    },
+    "move": {
+     "n": 6,
+     "ms": 120,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.666
+    },
+    "run": {
+     "n": 6,
+     "ms": 85,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.467
+    },
+    "attack": {
+     "n": 6,
+     "ms": 90,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.5
+    },
+    "special": {
+     "n": 9,
+     "ms": 90,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.766
+    },
+    "cast": {
+     "n": 6,
+     "ms": 130,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.733
+    },
+    "hurt": {
+     "n": 4,
+     "ms": 100,
+     "seq": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.333
+    },
+    "spawn": {
+     "n": 4,
+     "ms": 125,
+     "seq": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.467
+    },
+    "unique_a": {
+     "n": 6,
+     "ms": 130,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.733
+    },
+    "unique_b": {
+     "n": 6,
+     "ms": 130,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "all": true,
+     "real": true,
+     "ms_total": 0.734
+    },
+    "death": {
+     "n": 6,
+     "ms": 130,
+     "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "all": true,
+     "real": true
+    },
+    "despawn": {
+     "n": 4,
+     "ms": 110,
+     "seq": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "all": true,
+     "real": true
+    }
+   },
+   "facingCheck": {
+    "enemyRight": {
+     "expect": -1,
+     "drawn": [
+      -1
+     ],
+     "ok": true
+    },
+    "enemyLeft": {
+     "expect": 1,
+     "drawn": [
+      1
+     ],
+     "ok": true
+    }
+   },
+   "sync": {
+    "strike": {
+     "act": "attack",
+     "at": 4,
+     "hits": 3,
+     "matched": 3,
+     "windup": true,
+     "samples": [
+      "attack:4",
+      "attack:4",
+      "attack:4"
+     ],
+     "ok": true
+    },
+    "eliteStrike": {
+     "act": "special",
+     "at": 5,
+     "hits": 3,
+     "matched": 3,
+     "windup": false,
+     "samples": [
+      "special:5",
+      "special:5",
+      "special:5"
+     ],
+     "ok": true
+    }
+   },
+   "checks": {
+    "hurt": {
+     "seq": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "starts": 1,
+     "ok": true
+    },
+    "death": {
+     "death": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "despawn": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "corpses": 1,
+     "deathAll": true,
+     "despawnAll": true,
+     "noRise": true,
+     "removed": true,
+     "ok": true
+    },
+    "reward": {
+     "kills": 1,
+     "xpDropped": true,
+     "ok": true
+    },
+    "spawn": {
+     "first": "spawn",
+     "seq": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "ok": true
+    }
+   },
+   "loaded": 12,
+   "ok": true
+  }
+ },
+ "taunt": {
+  "slime": {
+   "want": "unique_b",
+   "acts": [
+    "idle",
+    "unique_b"
+   ],
+   "ok": true
+  },
+  "bat": {
+   "want": "cast",
+   "acts": [
+    "idle",
+    "cast"
+   ],
+   "ok": true
+  },
+  "goblin": {
+   "want": "unique_b",
+   "acts": [
+    "idle",
+    "unique_b"
+   ],
+   "ok": true
+  },
+  "mushroom": {
+   "want": "unique_b",
+   "acts": [
+    "idle",
+    "unique_b"
+   ],
+   "ok": true
+  },
+  "boar": {
+   "want": "unique_b",
+   "acts": [
+    "idle",
+    "unique_b"
+   ],
+   "ok": true
+  },
+  "archer": {
+   "want": "unique_b",
+   "acts": [
+    "idle",
+    "unique_b"
+   ],
+   "ok": true
+  },
+  "wisp": {
+   "want": "unique_a",
+   "acts": [
+    "idle",
+    "unique_a"
+   ],
+   "ok": true
+  },
+  "treant": {
+   "want": "unique_a",
+   "acts": [
+    "idle",
+    "unique_a"
+   ],
+   "ok": true
+  },
+  "bomber": {
+   "want": "unique_b",
+   "acts": [
+    "idle",
+    "unique_b"
+   ],
+   "ok": true
+  },
+  "caster": {
+   "want": "unique_a",
+   "acts": [
+    "idle",
+    "unique_a"
+   ],
+   "ok": true
+  },
+  "jelly": {
+   "want": "cast",
+   "acts": [
+    "idle",
+    "cast"
+   ],
+   "ok": true
+  },
+  "slimelet": {
+   "want": "unique_b",
+   "acts": [
+    "idle",
+    "unique_b"
+   ],
+   "ok": true
+  },
+  "wolf": {
+   "want": "unique_a",
+   "acts": [
+    "idle",
+    "unique_a"
+   ],
+   "ok": true
+  },
+  "goldgob": {
+   "want": "unique_a",
+   "acts": [
+    "run",
+    "unique_a"
+   ],
+   "ok": true
+  },
+  "minislime": {
+   "want": "unique_a",
+   "acts": [
+    "idle",
+    "unique_a"
+   ],
+   "ok": true
+  },
+  "thornbat": {
+   "want": "cast",
+   "acts": [
+    "idle",
+    "cast"
+   ],
+   "ok": true
+  }
+ },
+ "load": {
+  "motion": {
+   "enemies": 260,
+   "fps": 30,
+   "frameMs": 2.31,
+   "renderMs": {
+    "p50": 1.8,
+    "p95": 5.5,
+    "max": 20.7
+   },
+   "corpses": 6,
+   "frames": 179,
+   "kills": 97,
+   "errors": []
+  },
+  "static": {
+   "enemies": 260,
+   "fps": 30,
+   "frameMs": 2.48,
+   "renderMs": {
+    "p50": 1.4,
+    "p95": 2.4,
+    "max": 17.4
+   },
+   "corpses": 27,
+   "frames": 179,
+   "kills": 135,
+   "errors": []
+  }
+ },
+ "errors": []
+}
