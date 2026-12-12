@@ -69,3 +69,15 @@
 - 260 体でも 60fps 設定で 58〜60fps、30fps 設定で 30fps。描画の時間は 1 枚絵と比べて中央値で +0.3〜0.4ms
 - 測定はこのコンテナの Chromium（PC の CPU）。**iPhone 実機の値ではありません**。FPS は撃破数（落ちた経験値・演出の数）でも変わるので、描画の時間を目安にしてください
 
+
+## 既存 31 体のキャラクターモーションへの影響
+
+モンスターの描画を入れたあとで、キャラクター側のプレイテストをすべてやり直した（キャラクターの素材・登録・アニメーションのコードは変えていない）。
+
+| テスト | 設定 | 結果 |
+|---|---|---|
+| `tests/playtest/lio-motion.mjs`（リオ） | 60fps / 30fps | 表示されたコマ 76/76・76/76、JS エラー 0 |
+| `tests/playtest/mina-motion.mjs`（ミナ） | 60fps / 30fps | 表示されたコマ 76/76・76/76、魔弾の同期 4/4、JS エラー 0 |
+| `tests/playtest/all-motion.mjs`（ほかの 29 人、撮影なし） | 60fps | 29 人すべて 向き・必殺技 OK、表示されたコマ 2200/2200、1 枚絵 0、二重描画 0、JS エラー 0 |
+
+結果の JSON：`docs/playtest/lio-motion/result.json`、`docs/playtest/mina-motion/result.json`（今回の実行で上書き。コマの番号などの細かい値は実行ごとに変わる）、29 人分は [`regression-all-motion-60.json`](regression-all-motion-60.json)。`docs/playtest/all-motion/result-60.json` は撮影つきで実行した前回の結果（攻撃の向きの確認を含む）なので、そのまま残した。
