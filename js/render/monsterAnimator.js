@@ -102,7 +102,8 @@ export class MonsterAnimator {
     m.px = e.x; m.py = e.y; m.spd = e.speed || 0; m.vx = 0;
     // ループの開始位置を敵ごとにずらす（同じ種類が揃って同じコマにならないように）
     m.ph = ((e.phase || 0) * 0.618) % 1 * 2;
-    m.hf = e.hitFlash || 0; m.st = e.shootT || 0; m.cs = e.cast || 0; m.sst = e.state;
+    // 突進の状態（sst）は空から始める：出現と同じフレームに溜めへ入っていても、溜めの動作を出せるように
+    m.hf = e.hitFlash || 0; m.st = e.shootT || 0; m.cs = e.cast || 0; m.sst = null;
     m.cd = 0; m.hurtCd = 0; m.idleT = 0; m.fidgetAt = 1.6 + ((e.phase || 0) * 1.7) % 1.6; m.fi = 0; m.taunted = false;
     m.next = null; m.f = 0;
     m.sa = null; m.sf = -1; m.sk = 0; m.sp = null; m.so = null; // 描画のメモ（renderer）
@@ -172,14 +173,16 @@ export class MonsterAnimator {
       const ai = e.def.ai;
       if (ai === 'spore' || ai === 'ranged' || ai === 'orbiter') this.shooter(e, m, T, dist, ai);
       else if (ai === 'caster') this.caster(e, m, T);
-      else if (ai === 'charger') this.charger(e, m, T);
       else if (ai === 'bomber') this.bomber(e, m, T);
     }
     // ---- 進める ----
     m.t += dt * m.rate;
     if (!m.loop && this.done(m)) this.finish(e, m, T);
-    // 体当たりは進めたあとに決める（出現・被弾が終わった同じフレームに当たっても、当たるコマを出せるように）
-    if (!this.over) this.striker(e, m, T, dist);
+    // 突進・体当たりは進めたあとに決める（出現・被弾が終わった同じフレームに溜め・当たるコマを出せるように）
+    if (!this.over) {
+      if (e.def.ai === 'charger') this.charger(e, m, T);
+      this.striker(e, m, T, dist);
+    }
     if (m.prio === MON_PRIO.loco) this.loco(e, m, T, dt);
     this.frame(m);
   }
@@ -215,7 +218,8 @@ export class MonsterAnimator {
   /** 突進する敵：溜め（予兆の線）→ 突進 → 休み */
   charger(e, m, T) {
     const S = T.spec, st = e.state;
-    if (st === m.sst) return;
+    // 出現の途中に変わった状態は、出現が終わってから（残り時間に合わせて）出す
+    if (st === m.sst || m.prio >= MON_PRIO.spawn) return;
     m.sst = st;
     if (st === 'aim' && S.aim && T.acts[S.aim]) this.play(m, S.aim, MON_PRIO.act, { at: T.acts[S.aim].n, wu: Math.max(0.2, e.stateT), kind: 'aim', hold: 99 });
     else if (st === 'dash' && T.acts.run) this.play(m, 'run', MON_PRIO.act, { loop: true, rate: 1.7, kind: 'dash' });
@@ -261,8 +265,8 @@ export class MonsterAnimator {
   loco(e, m, T, dt) {
     const d = e.def, S = T.spec;
     let act, rate = 1;
-    const fast = d.ai === 'flee' || m.spd > Math.max(150, d.speed * 1.6);
-    if (fast && T.acts.run) { act = 'run'; rate = clamp(m.spd / Math.max(90, d.speed), 0.7, 1.8); }
+    // 走る（run）のは逃げる敵だけ（突進は charger が出す）。ノックバックで押されて速いときは move のまま
+    if (d.ai === 'flee' && T.acts.run) { act = 'run'; rate = clamp(m.spd / Math.max(90, d.speed), 0.7, 1.8); }
     else if (m.spd > (m.act === 'idle' ? 9 : 5)) { act = 'move'; rate = clamp(m.spd / Math.max(20, d.speed), 0.55, 1.5); }
     else act = 'idle';
     if (act === 'idle') {

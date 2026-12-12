@@ -68,6 +68,9 @@ async function startBattle(page, fps) {
     const M = window.__M = { rf: 0, track: new Map(), shots: [], strikes: [], corpses: new Map(), adds: {}, tp: new Map(), hurtPrev: 0, hurtNow: false, bul: 0, tel: 0 };
     const rr = R.render.bind(R);
     R.render = (bb, dt) => {
+      // 倒した敵の経験値でレベルアップしたら、選択画面を自動で閉じる（一時停止したままにしない。報酬の確認は落ちた経験値で行う）
+      if (bb.awaitingChoice && C.pickChoice) C.pickChoice(0);
+      if (bb.chestOpen && bb.closeChest) { bb.closeChest(); const m = C.ui && C.ui.hud.querySelector('.bmodal.chest'); if (m) m.remove(); }
       M.rf++;
       const h = bb.player.hurtT || 0;
       M.hurtNow = h > M.hurtPrev + 0.01; M.hurtPrev = h;

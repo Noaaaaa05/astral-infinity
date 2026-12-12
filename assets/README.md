@@ -31,7 +31,8 @@
 | フォルダ | 内容 | ファイル名 |
 |---|---|---|
 | battle/animations | キャラの正式アニメ（横並びのコマ画像） | `{キャラID}_{動作}.webp`（動作：idle walk run dash dodge attack combo cast summon ult hurt death victory awaken） |
-| battle/monster_animations | モンスター・ボスの正式アニメ | `{敵ID}_{動作}.webp`（walk など） |
+| battle/monster_animations | 通常モンスターの正式アニメ（16 体導入済み） | 提供時の名前のまま `{素材ID}_{動作}.webp` ＋ `{素材ID}.motion.json`（下記「モンスターの正式アニメーション」） |
+| battle/elite_animations・boss_animations・hidden_boss_animations | 強敵・巨大ボス・隠しボスの正式アニメ（今後） | 同上 |
 | battle/effect_sheets | エフェクトのコマアニメ | `{エフェクト名}.webp` |
 | illustrations/cutins | 必殺技カットイン | `{キャラID}.webp` |
 | ui/backgrounds | 画面背景 | `{画面名}.webp`（home・gacha など） |
@@ -111,6 +112,50 @@
 修正版の 8 体は「放つ」コマ（`ultPeak`：ガロ・ジーク・リン・ゼノヴァ・ヴォイド・ゼロ 9 コマ目、グラキエス 10 コマ目、セラフィナ 7 コマ目、アビス 8 コマ目）まで溜めを 1 コマ 0.055 秒で通し、そのコマに入った瞬間に必殺技の提供エフェクト（`js/render/fxArt.js` の `ultFxFor`）を出す（発動から 0.33〜0.5 秒）。どのコマも 30fps の 1 フレームより長く、必ず表示される。必殺技の動作中は本体をエフェクトの手前に描く（ヴォイド・ゼロ・ゼノヴァのブラックホールは本体より大きく、奥に描くと必殺技の動作が隠れるため。動作が終わると今までどおりの順）。完成済み 21 体は今までどおり発動と同時に出し、描く順も変えない。立ち止まって撃った後は狙った向きのまま待つ（撃つたびに振り返らない）。
 
 シートが無い・読み込めない動作は `ANIM_FALLBACK`（`js/render/assets.js`）の近い動作 → 戦闘用 1 枚絵＋仮アニメの順に代わります。
+
+### モンスターの正式アニメーション（通常モンスター 16 体導入済み）
+
+提供 ZIP `astral_normal16`（説明書・一覧は `assets/_source/motion/normal16/`）の 16 体 × 12 動作（idle move run attack special cast hurt death spawn despawn unique_a unique_b）、計 1,059 コマ。
+素材の仮 ID は既存の敵（`js/data/enemies.js` の 16 体）に 1 対 1 で紐付けた（敵の追加・能力の変更はしていない）。
+
+| 素材の仮 ID | 敵 ID（ゲーム内の名前） | 素材の仮 ID | 敵 ID（ゲーム内の名前） |
+|---|---|---|---|
+| n_green_slime | slime（森スライム） | n_magma_beetle | bomber（爆弾虫） |
+| n_devil_bat | bat（夜コウモリ） | n_goblin_mage | caster（ゴブリン呪術師） |
+| n_goblin_clubber | goblin（森ゴブリン） | n_thunder_jelly | jelly（分裂ゼリー） |
+| n_poison_mushroom | mushroom（毒キノコ） | n_ice_slime | slimelet（小ゼリー） |
+| n_wild_boar | boar（突進イノシシ） | n_frost_wolf | wolf（蒼牙の狼） |
+| n_skeleton_archer | archer（骸骨弓兵） | n_treasure_goblin | goldgob（宝ゴブリン） |
+| n_ghost | wisp（鬼火） | n_golden_slime | minislime（ジェリー兵） |
+| n_treant | treant（小樹人） | n_demon_bat | thornbat（茨コウモリ） |
+
+追加のしかた（強敵・巨大ボス・隠しボスも同じ。仕組みは共通）：
+
+1. `MONSTER_TIERS`（`js/data/monsterMotions.js`）の段階のフォルダ（`battle/monster_animations`・`elite_animations`・`boss_animations`・`hidden_boss_animations`）に、提供されたシート `{素材ID}_{動作}.webp`（128×128 のコマを横一列）と `{素材ID}.motion.json` を名前を変えずに置く。
+2. `js/data/monsterMotions.js` の `MONSTER_MOTIONS` に、**既存の敵 ID**（`ENEMIES` のキー。ボスなら `BOSSES` のキー）で 1 件書く：
+   - `src`（素材 ID）・`tier`・`facing`（素材の向き：right / left / front。front は右向き扱い）・`bodyPx`（待機 1 コマ目の長い辺の px。戦闘の大きさ表 `ENEMY_VIS` の大きさに合わせる基準）・`fly`（浮く敵）
+   - 場面と動作の割り当て：`strike`（体当たりの当たるコマ）・`shot`（弾・魔法陣を放つコマ）・`eliteStrike`／`eliteShot`（強敵版）・`aim`／`dash`／`rest`（突進）・`fuse`（自爆）・`teleport`・`flee`／`escape`（逃走）・`afterShot`・`fidget`（待機中の仕草）・`taunt`（プレイヤーが倒れたとき）。`at` は 0 始まりのコマ番号
+   - 素材にある動作でも、**その敵の AI に発動する場面が無い動作は割り当てない**（新しい行動は作らない）。理由を `note` に書く
+3. `node tools/build-asset-manifest.mjs` を実行。マニフェストに `manim/{敵ID}_{動作}` が登録される（JSON の `frame_count`・`anchor_px`・`preview_frame_ms`・`loop` を読み、画像の幅と照合。登録の無い素材・存在しない敵 ID・重複は警告／エラー）。
+4. `npm test`（`tests/unit/monsterMotions.test.mjs`）→ `node tests/playtest/monster-motion.mjs --only {敵ID} --shots` → `python3 tools/make-monster-sheet.py`。
+
+再生のしかた（`js/render/monsterAnimator.js`。描画側だけの状態 `e.ma` を持ち、エンジンの値は読むだけ。攻撃力・速度・クールダウン・AI は変えない）：
+
+| 場面（エンジンの状態） | 動作 |
+|---|---|
+| 出現（画面内に現れた直後） | spawn を 1 回 |
+| 止まっている／動いている（実際に動いた速さ） | idle（しばらく止まっていると fidget の仕草）／move（速さに合わせて再生速度 0.55〜1.5 倍）。run は突進と逃走だけ（ノックバックで押されたときは move のまま） |
+| 体当たり（接触ダメージ） | 触れる直前に予備動作を始め、接触ダメージが入った瞬間に当たるコマ（`strike.at`）。強敵は `eliteStrike` |
+| 弾・魔法陣（`shootT`・`cast`） | 発射までの残り時間から予備動作を始め、弾が出た瞬間に放つコマ（`shot.at`） |
+| 突進（aim → dash → rest） | 溜め（予兆の線のあいだ）→ run を速く → 休み |
+| 自爆（fuse） | 点滅のあいだ `fuse` の動作（溜めたまま）→ 爆発で死亡 |
+| 瞬間移動（呪術師） | 元の位置は spawn の逆再生で薄くなって消え、移った先で spawn |
+| 逃走（宝ゴブリン） | run（走っていく向き）。時間切れで逃げたときは spawn の逆再生で消える（報酬なし） |
+| 被弾（hitFlash） | hurt（0.8 秒に 1 回まで。攻撃中は割り込まない） |
+| HP 0 | death → despawn を 1 回ずつ再生して消える（敵はエンジンから取り除かれ、残るのは描画だけ。起き上がらない） |
+| プレイヤーが倒れた | 生きている敵が 1 回だけ `taunt` |
+
+軽くするため：シートは種類ごとに 1 組（同じ種類の敵で共有）、コマの切り出し・拡縮はキャッシュ（毎フレーム作らない）、画面外の敵は描かず 4 フレームに 1 回だけ進める、待機の開始コマを敵ごとにずらす、そのステージに出る敵の、使う動作のシートだけを先読み（`usedMonsterActs`）し、他のステージのシートは解放（`releaseAssets`）。
 
 ## 素材を作り直すとき
 

@@ -481,6 +481,17 @@ await section('画像素材：ID 対応・優先表示・遅延読み込み・�
   check(used.slime && used.ground, '戦闘でモンスターのドット絵と、ワールドの地面を使う');
   check(used.weapon, 'HUD に装備武器のドット絵を表示');
   check(used.unknown === null, '素材の無い ID は null（手続き描画に戻る）');
+  // 通常モンスター 16 体の正式アニメーション：出てきた敵が共通のモンスターアニメーション管理で動く
+  await page.waitForFunction(() => window.__battle.b.enemies.some((e) => !e.dead && e.ma && e.ma.T), null, { timeout: 8000 }).catch(() => {});
+  const mon = await page.evaluate(async () => {
+    const MM = await import('/js/data/monsterMotions.js');
+    const C = window.__battle, b = C.b, R = C.renderer;
+    const live = b.enemies.filter((e) => !e.dead && !e.boss);
+    const anim = live.filter((e) => e.ma && e.ma.T);
+    const files = [...new Set(performance.getEntriesByType('resource').map((r) => r.name).filter((n) => n.includes('/monster_animations/')).map((n) => n.split('/').pop()))];
+    return { live: live.length, anim: anim.length, acts: [...new Set(anim.map((e) => e.ma.act))], ok: anim.every((e) => MM.MONSTER_ACTS.includes(e.ma.act) && e.ma.f >= 0 && e.ma.f < e.ma.n), types: R.mon.tab.size, files: files.length };
+  });
+  check(mon.anim >= 1 && mon.anim === mon.live && mon.ok && mon.types >= 1 && mon.files >= 1, `戦闘の敵は正式アニメーション（共通のモンスターアニメーション管理）で動く（${mon.anim}/${mon.live} 体、動作 ${mon.acts.join('・')}、シート ${mon.files} 枚）`);
   const battleReq = imgReq.filter((u) => /\/battle\/characters\//.test(u)).length;
   check(battleReq <= 2, '戦闘ではそのステージに必要なキャラ素材だけ読む（' + battleReq + ' 件）');
   const animReq = imgReq.filter((u) => /\/battle\/animations\//.test(u));
