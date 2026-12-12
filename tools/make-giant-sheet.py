@@ -3,7 +3,7 @@
 #   python3 tools/make-giant-sheet.py
 #   入力 1：assets/battle/boss_animations/*.webp と *.motion.json（素材そのもの）
 #   入力 2：tests/e2e/out/giant-motion/60/*.png（node tests/playtest/giant-motion.mjs --shots の戦闘画面）
-#   出力：docs/playtest/giant-motion/battle-{boss_id}.webp … 1 体の戦闘場面（WARNING・登場・攻撃の予兆（第一形態・第二形態・怒り）・第二形態・怒り・討伐）
+#   出力：docs/playtest/giant-motion/battle-{boss_id}.webp … 1 体の戦闘場面（戦闘の流れの順：WARNING・登場・第一形態の攻撃・第二形態・その攻撃・怒り・必殺技・討伐）
 #         docs/playtest/giant-motion/overview-battle.webp … 16 体 × 代表の場面
 #         docs/playtest/giant-motion/overview-frames.webp … 16 体 × 15 動作の真ん中のコマ（素材そのもの）
 # =============================================================
@@ -43,9 +43,17 @@ def label(d, x, y, text, f=font, fill=(255, 255, 255)):
 
 
 def scenes(bid):
-    """戦闘場面の画像（撮った順）。ファイル名 {id}_{番号}{場面}.png"""
+    """戦闘場面の画像（戦闘の流れの順：WARNING・登場・第一形態の攻撃・第二形態・その攻撃・怒り・必殺技・討伐）。
+    ファイル名 {id}_{番号}{場面}.png"""
+    rank = {'1warn': 1, '2intro': 2, '3atk_p1': 3, '4phase2': 4, '3atk_p2': 5, '5enrage': 6, '3atk_enr': 7, '6defeat': 8}
+
+    def key(p):
+        name = os.path.basename(p)[len(bid) + 1:-4]
+        k = '_'.join(name.split('_', 2)[:2]) if name.startswith('3atk_') else name
+        return (rank.get(k, 9), name)
+
     out = []
-    for p in sorted(glob.glob(os.path.join(SHOT, bid + '_*.png'))):
+    for p in sorted(glob.glob(os.path.join(SHOT, bid + '_*.png')), key=key):
         name = os.path.basename(p)[len(bid) + 1:-4]
         tag = name[1:]
         if tag.startswith('atk_'):

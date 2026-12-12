@@ -1,0 +1,5394 @@
+{
+ "fps": 60,
+ "at": "2026-12-12T11:31:02.927Z",
+ "ok": true,
+ "results": [
+  {
+   "id": "fire_dragon",
+   "name": "灼熱の魔龍",
+   "ok": true,
+   "problems": [],
+   "sheetsHeld": {
+    "held": 12,
+    "own": 12
+   },
+   "sum": {
+    "cleared": true,
+    "giantKilled": "fire_dragon",
+    "used": {
+     "fd_claw": 2,
+     "fd_breath": 2,
+     "fd_rush": 2,
+     "fd_ult": 2
+    }
+   },
+   "dupRejected": true,
+   "ev": {
+    "banner": 2,
+    "giantWarning": 1,
+    "sfx": 36,
+    "bossSpawn": 1,
+    "giantSpawn": 1,
+    "shake": 8,
+    "kill": 8,
+    "gem": 24,
+    "giantPhase": 1,
+    "levelup": 1,
+    "skill": 1,
+    "giantUlt": 2,
+    "giantEnrage": 1,
+    "giantDefeat": 1,
+    "clear": 1,
+    "over": 1
+   },
+   "fires": [
+    {
+     "atk": "fd_claw",
+     "motion": "attack",
+     "act": "attack",
+     "n": 8,
+     "f": 4,
+     "hitF": 4,
+     "dt": 0,
+     "hitDmg": true
+    },
+    {
+     "atk": "fd_breath",
+     "motion": "breath",
+     "act": "breath",
+     "n": 10,
+     "f": 5,
+     "hitF": 5,
+     "dt": 0,
+     "hitDmg": true
+    },
+    {
+     "atk": "fd_rush",
+     "motion": "charge",
+     "act": "charge",
+     "n": 10,
+     "f": 5,
+     "hitF": 5,
+     "dt": 0.017,
+     "hitDmg": true
+    },
+    {
+     "atk": "fd_claw",
+     "motion": "attack",
+     "act": "attack",
+     "n": 8,
+     "f": 4,
+     "hitF": 4,
+     "dt": 0.007,
+     "hitDmg": true
+    },
+    {
+     "atk": "fd_breath",
+     "motion": "breath",
+     "act": "breath",
+     "n": 10,
+     "f": 5,
+     "hitF": 5,
+     "dt": 0.005,
+     "hitDmg": true
+    },
+    {
+     "atk": "fd_rush",
+     "motion": "charge",
+     "act": "charge",
+     "n": 10,
+     "f": 5,
+     "hitF": 5,
+     "dt": 0.017,
+     "hitDmg": true
+    },
+    {
+     "atk": "fd_ult",
+     "motion": "ultimate",
+     "act": "ultimate",
+     "n": 10,
+     "f": 5,
+     "hitF": 5,
+     "dt": 0.008,
+     "hitDmg": true
+    },
+    {
+     "atk": "fd_ult",
+     "motion": "ultimate",
+     "act": "ultimate",
+     "n": 10,
+     "f": 5,
+     "hitF": 5,
+     "dt": 0,
+     "hitDmg": true
+    }
+   ],
+   "frames": {
+    "idle": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "attack": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "recover": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "breath": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "charge": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "enrage": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "ultimate": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "combo": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "hurt": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "move": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "run": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "#death": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ]
+   },
+   "afterDeath": {
+    "tel": 0,
+    "bul": 0,
+    "sum": 0
+   },
+   "transHit": 0,
+   "frameMs": {
+    "p50": 0.5,
+    "p95": 1.1,
+    "n": 2542
+   },
+   "codex": 1,
+   "errors": [],
+   "sec": 44
+  },
+  {
+   "id": "ice_dragon",
+   "name": "絶零の氷龍",
+   "ok": true,
+   "problems": [],
+   "sheetsHeld": {
+    "held": 12,
+    "own": 12
+   },
+   "sum": {
+    "cleared": true,
+    "giantKilled": "ice_dragon",
+    "used": {
+     "id_claw": 2,
+     "id_breath": 2,
+     "id_field": 2,
+     "id_ult": 2
+    }
+   },
+   "dupRejected": true,
+   "ev": {
+    "banner": 2,
+    "giantWarning": 1,
+    "sfx": 25,
+    "bossSpawn": 1,
+    "giantSpawn": 1,
+    "shake": 4,
+    "giantPhase": 1,
+    "giantUlt": 2,
+    "giantEnrage": 1,
+    "giantDefeat": 1,
+    "clear": 1,
+    "gem": 16,
+    "over": 1
+   },
+   "fires": [
+    {
+     "atk": "id_claw",
+     "motion": "attack",
+     "act": "attack",
+     "n": 8,
+     "f": 4,
+     "hitF": 4,
+     "dt": 0.017,
+     "hitDmg": true
+    },
+    {
+     "atk": "id_breath",
+     "motion": "breath",
+     "act": "breath",
+     "n": 8,
+     "f": 4,
+     "hitF": 4,
+     "dt": 0.017,
+     "hitDmg": true
+    },
+    {
+     "atk": "id_field",
+     "motion": "area",
+     "act": "area",
+     "n": 8,
+     "f": 4,
+     "hitF": 4,
+     "dt": 0.007,
+     "hitDmg": true
+    },
+    {
+     "atk": "id_claw",
+     "motion": "attack",
+     "act": "attack",
+     "n": 8,
+     "f": 4,
+     "hitF": 4,
+     "dt": 0.007,
+     "hitDmg": true
+    },
+    {
+     "atk": "id_breath",
+     "motion": "breath",
+     "act": "breath",
+     "n": 8,
+     "f": 4,
+     "hitF": 4,
+     "dt": 0.007,
+     "hitDmg": true
+    },
+    {
+     "atk": "id_field",
+     "motion": "area",
+     "act": "area",
+     "n": 8,
+     "f": 4,
+     "hitF": 4,
+     "dt": 0.007,
+     "hitDmg": true
+    },
+    {
+     "atk": "id_ult",
+     "motion": "ultimate",
+     "act": "ultimate",
+     "n": 10,
+     "f": 5,
+     "hitF": 5,
+     "dt": 0.013,
+     "hitDmg": true
+    },
+    {
+     "atk": "id_ult",
+     "motion": "ultimate",
+     "act": "ultimate",
+     "n": 10,
+     "f": 5,
+     "hitF": 5,
+     "dt": 0.007,
+     "hitDmg": true
+    }
+   ],
+   "frames": {
+    "idle": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "move": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "attack": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "breath": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "area": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "enrage": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "ultimate": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "roar": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "charge": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "combo": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "run": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "#death": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ]
+   },
+   "afterDeath": {
+    "tel": 0,
+    "bul": 0,
+    "sum": 0
+   },
+   "transHit": 0,
+   "frameMs": {
+    "p50": 0.4,
+    "p95": 0.9,
+    "n": 2607
+   },
+   "codex": 1,
+   "errors": [],
+   "sec": 45
+  },
+  {
+   "id": "gold_dragon",
+   "name": "黄金の神龍",
+   "ok": true,
+   "problems": [],
+   "sheetsHeld": {
+    "held": 12,
+    "own": 12
+   },
+   "sum": {
+    "cleared": true,
+    "giantKilled": "gold_dragon",
+    "used": {
+     "gd_slash": 2,
+     "gd_laser": 2,
+     "gd_orbs": 2,
+     "gd_ult": 2
+    }
+   },
+   "dupRejected": true,
+   "ev": {
+    "banner": 2,
+    "giantWarning": 1,
+    "sfx": 51,
+    "bossSpawn": 1,
+    "giantSpawn": 1,
+    "shake": 4,
+    "giantPhase": 1,
+    "giantUlt": 2,
+    "giantEnrage": 1,
+    "giantDefeat": 1,
+    "clear": 1,
+    "gem": 16,
+    "over": 1
+   },
+   "fires": [
+    {
+     "atk": "gd_slash",
+     "motion": "attack",
+     "act": "attack",
+     "n": 7,
+     "f": 3,
+     "hitF": 3,
+     "dt": 0.017,
+     "hitDmg": true
+    },
+    {
+     "atk": "gd_laser",
+     "motion": "breath",
+     "act": "breath",
+     "n": 10,
+     "f": 5,
+     "hitF": 5,
+     "dt": 0.017,
+     "hitDmg": true
+    },
+    {
+     "atk": "gd_orbs",
+     "motion": "cast",
+     "act": "cast",
+     "n": 10,
+     "f": 5,
+     "hitF": 5,
+     "dt": 0.017,
+     "hitDmg": false
+    },
+    {
+     "atk": "gd_orbs",
+     "motion": "cast",
+     "act": "cast",
+     "n": 10,
+     "f": 5,
+     "hitF": 5,
+     "dt": 0.017,
+     "hitDmg": false
+    },
+    {
+     "atk": "gd_orbs",
+     "motion": "cast",
+     "act": "cast",
+     "n": 10,
+     "f": 5,
+     "hitF": 5,
+     "dt": 0.017,
+     "hitDmg": false
+    },
+    {
+     "atk": "gd_slash",
+     "motion": "attack",
+     "act": "attack",
+     "n": 7,
+     "f": 3,
+     "hitF": 3,
+     "dt": 0.009,
+     "hitDmg": true
+    },
+    {
+     "atk": "gd_laser",
+     "motion": "breath",
+     "act": "breath",
+     "n": 10,
+     "f": 5,
+     "hitF": 5,
+     "dt": 0.005,
+     "hitDmg": true
+    },
+    {
+     "atk": "gd_orbs",
+     "motion": "cast",
+     "act": "cast",
+     "n": 10,
+     "f": 5,
+     "hitF": 5,
+     "dt": 0.012,
+     "hitDmg": false
+    },
+    {
+     "atk": "gd_orbs",
+     "motion": "cast",
+     "act": "cast",
+     "n": 10,
+     "f": 5,
+     "hitF": 5,
+     "dt": 0.012,
+     "hitDmg": false
+    },
+    {
+     "atk": "gd_orbs",
+     "motion": "cast",
+     "act": "cast",
+     "n": 10,
+     "f": 5,
+     "hitF": 5,
+     "dt": 0.012,
+     "hitDmg": false
+    },
+    {
+     "atk": "gd_orbs",
+     "motion": "cast",
+     "act": "cast",
+     "n": 10,
+     "f": 5,
+     "hitF": 5,
+     "dt": 0.012,
+     "hitDmg": false
+    },
+    {
+     "atk": "gd_orbs",
+     "motion": "cast",
+     "act": "cast",
+     "n": 10,
+     "f": 5,
+     "hitF": 5,
+     "dt": 0.012,
+     "hitDmg": false
+    },
+    {
+     "atk": "gd_ult",
+     "motion": "ultimate",
+     "act": "ultimate",
+     "n": 10,
+     "f": 5,
+     "hitF": 5,
+     "dt": 0.013,
+     "hitDmg": true
+    },
+    {
+     "atk": "gd_ult",
+     "motion": "ultimate",
+     "act": "ultimate",
+     "n": 10,
+     "f": 5,
+     "hitF": 5,
+     "dt": 0.007,
+     "hitDmg": true
+    }
+   ],
+   "frames": {
+    "idle": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "move": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "attack": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "breath": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "cast": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "enrage": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "ultimate": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "charge": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "combo": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "hurt": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "run": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "#death": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ]
+   },
+   "afterDeath": {
+    "tel": 0,
+    "bul": 0,
+    "sum": 0
+   },
+   "transHit": 0,
+   "frameMs": {
+    "p50": 0.4,
+    "p95": 1,
+    "n": 2569
+   },
+   "codex": 1,
+   "errors": [],
+   "sec": 45
+  },
+  {
+   "id": "sea_god",
+   "name": "深海の邪神",
+   "ok": true,
+   "problems": [],
+   "sheetsHeld": {
+    "held": 12,
+    "own": 12
+   },
+   "sum": {
+    "cleared": true,
+    "giantKilled": "sea_god",
+    "used": {
+     "sg_tentacle": 2,
+     "sg_bolts": 2,
+     "sg_whirl": 2,
+     "sg_ult": 2
+    }
+   },
+   "dupRejected": true,
+   "ev": {
+    "banner": 2,
+    "giantWarning": 1,
+    "sfx": 23,
+    "bossSpawn": 1,
+    "giantSpawn": 1,
+    "shake": 4,
+    "giantPhase": 1,
+    "giantUlt": 2,
+    "giantEnrage": 1,
+    "giantDefeat": 1,
+    "clear": 1,
+    "gem": 16,
+    "over": 1
+   },
+   "fires": [
+    {
+     "atk": "sg_tentacle",
+     "motion": "attack",
+     "act": "attack",
+     "n": 10,
+     "f": 5,
+     "hitF": 5,
+     "dt": 0.017,
+     "hitDmg": true
+    },
+    {
+     "atk": "sg_bolts",
+     "motion": "ranged",
+     "act": "ranged",
+     "n": 10,
+     "f": 5,
+     "hitF": 5,
+     "dt": 0.017,
+     "hitDmg": false
+    },
+    {
+     "atk": "sg_bolts",
+     "motion": "ranged",
+     "act": "ranged",
+     "n": 10,
+     "f": 5,
+     "hitF": 5,
+     "dt": 0.017,
+     "hitDmg": false
+    },
+    {
+     "atk": "sg_bolts",
+     "motion": "ranged",
+     "act": "ranged",
+     "n": 10,
+     "f": 5,
+     "hitF": 5,
+     "dt": 0.017,
+     "hitDmg": false
+    },
+    {
+     "atk": "sg_whirl",
+     "motion": "sweep",
+     "act": "sweep",
+     "n": 10,
+     "f": 5,
+     "hitF": 5,
+     "dt": 0,
+     "hitDmg": true
+    },
+    {
+     "atk": "sg_tentacle",
+     "motion": "attack",
+     "act": "attack",
+     "n": 10,
+     "f": 5,
+     "hitF": 5,
+     "dt": 0.009,
+     "hitDmg": true
+    },
+    {
+     "atk": "sg_bolts",
+     "motion": "ranged",
+     "act": "ranged",
+     "n": 10,
+     "f": 5,
+     "hitF": 5,
+     "dt": 0.014,
+     "hitDmg": false
+    },
+    {
+     "atk": "sg_bolts",
+     "motion": "ranged",
+     "act": "ranged",
+     "n": 10,
+     "f": 5,
+     "hitF": 5,
+     "dt": 0.014,
+     "hitDmg": false
+    },
+    {
+     "atk": "sg_bolts",
+     "motion": "ranged",
+     "act": "ranged",
+     "n": 10,
+     "f": 5,
+     "hitF": 5,
+     "dt": 0.014,
+     "hitDmg": false
+    },
+    {
+     "atk": "sg_whirl",
+     "motion": "sweep",
+     "act": "sweep",
+     "n": 10,
+     "f": 5,
+     "hitF": 5,
+     "dt": 0.013,
+     "hitDmg": true
+    },
+    {
+     "atk": "sg_ult",
+     "motion": "ultimate",
+     "act": "ultimate",
+     "n": 10,
+     "f": 5,
+     "hitF": 5,
+     "dt": 0.013,
+     "hitDmg": true
+    },
+    {
+     "atk": "sg_ult",
+     "motion": "ultimate",
+     "act": "ultimate",
+     "n": 10,
+     "f": 5,
+     "hitF": 5,
+     "dt": 0.007,
+     "hitDmg": true
+    }
+   ],
+   "frames": {
+    "idle": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "move": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "attack": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "ranged": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "sweep": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "enrage": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "ultimate": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "roar": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "hurt": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "run": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "#death": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "#despawn": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ]
+   },
+   "afterDeath": {
+    "tel": 0,
+    "bul": 0,
+    "sum": 0
+   },
+   "transHit": 0,
+   "frameMs": {
+    "p50": 0.3,
+    "p95": 0.8,
+    "n": 2519
+   },
+   "codex": 1,
+   "errors": [],
+   "sec": 44
+  },
+  {
+   "id": "hydra",
+   "name": "ヒュドラ",
+   "ok": true,
+   "problems": [],
+   "sheetsHeld": {
+    "held": 16,
+    "own": 16
+   },
+   "sum": {
+    "cleared": true,
+    "giantKilled": "hydra",
+    "used": {
+     "hy_bite": 2,
+     "hy_spit": 2,
+     "hy_tail": 2,
+     "hy_ult": 2
+    }
+   },
+   "dupRejected": true,
+   "ev": {
+    "banner": 2,
+    "giantWarning": 1,
+    "sfx": 33,
+    "bossSpawn": 1,
+    "giantSpawn": 1,
+    "shake": 4,
+    "giantPhase": 1,
+    "giantUlt": 2,
+    "giantEnrage": 1,
+    "giantDefeat": 1,
+    "clear": 1,
+    "gem": 16,
+    "over": 1
+   },
+   "fires": [
+    {
+     "atk": "hy_bite",
+     "motion": "attack",
+     "act": "attack",
+     "n": 9,
+     "f": 4,
+     "hitF": 4,
+     "dt": 0.017,
+     "hitDmg": true
+    },
+    {
+     "atk": "hy_spit",
+     "motion": "ranged",
+     "act": "ranged",
+     "n": 9,
+     "f": 4,
+     "hitF": 4,
+     "dt": 0.017,
+     "hitDmg": false
+    },
+    {
+     "atk": "hy_spit",
+     "motion": "ranged",
+     "act": "ranged",
+     "n": 9,
+     "f": 4,
+     "hitF": 4,
+     "dt": 0.017,
+     "hitDmg": false
+    },
+    {
+     "atk": "hy_spit",
+     "motion": "ranged",
+     "act": "ranged",
+     "n": 9,
+     "f": 4,
+     "hitF": 4,
+     "dt": 0.017,
+     "hitDmg": false
+    },
+    {
+     "atk": "hy_tail",
+     "motion": "combo",
+     "act": "combo",
+     "n": 9,
+     "f": 4,
+     "hitF": 4,
+     "dt": 0.017,
+     "hitDmg": true
+    },
+    {
+     "atk": "hy_bite",
+     "motion": "attack",
+     "act": "attack",
+     "n": 9,
+     "f": 4,
+     "hitF": 4,
+     "dt": 0.009,
+     "hitDmg": true
+    },
+    {
+     "atk": "hy_spit",
+     "motion": "ranged",
+     "act": "ranged",
+     "n": 9,
+     "f": 4,
+     "hitF": 4,
+     "dt": 0.017,
+     "hitDmg": false
+    },
+    {
+     "atk": "hy_spit",
+     "motion": "ranged",
+     "act": "ranged",
+     "n": 9,
+     "f": 4,
+     "hitF": 4,
+     "dt": 0.017,
+     "hitDmg": false
+    },
+    {
+     "atk": "hy_spit",
+     "motion": "ranged",
+     "act": "ranged",
+     "n": 9,
+     "f": 4,
+     "hitF": 4,
+     "dt": 0.017,
+     "hitDmg": false
+    },
+    {
+     "atk": "hy_tail",
+     "motion": "combo",
+     "act": "combo",
+     "n": 9,
+     "f": 4,
+     "hitF": 4,
+     "dt": 0.005,
+     "hitDmg": true
+    },
+    {
+     "atk": "hy_ult",
+     "motion": "area",
+     "act": "area",
+     "n": 9,
+     "f": 4,
+     "hitF": 4,
+     "dt": 0.008,
+     "hitDmg": true
+    },
+    {
+     "atk": "hy_ult",
+     "motion": "area",
+     "act": "area",
+     "n": 9,
+     "f": 4,
+     "hitF": 4,
+     "dt": 0.008,
+     "hitDmg": true
+    }
+   ],
+   "frames": {
+    "spawn": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "idle": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "move": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "attack": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "recover": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "ranged": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "combo": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "enrage": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "area": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "roar": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "hurt": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "run": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "stagger": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "telegraph": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "#death": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "#despawn": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ]
+   },
+   "afterDeath": {
+    "tel": 0,
+    "bul": 0,
+    "sum": 0
+   },
+   "transHit": 0,
+   "frameMs": {
+    "p50": 0.4,
+    "p95": 0.9,
+    "n": 2833
+   },
+   "codex": 1,
+   "errors": [],
+   "sec": 49
+  },
+  {
+   "id": "ancient_golem",
+   "name": "古代超巨大ゴーレム",
+   "ok": true,
+   "problems": [],
+   "sheetsHeld": {
+    "held": 17,
+    "own": 17
+   },
+   "sum": {
+    "cleared": true,
+    "giantKilled": "ancient_golem",
+    "used": {
+     "ag_fist": 2,
+     "ag_quake": 2,
+     "ag_beam": 2,
+     "ag_ult": 2
+    }
+   },
+   "dupRejected": true,
+   "ev": {
+    "banner": 2,
+    "giantWarning": 1,
+    "sfx": 46,
+    "bossSpawn": 1,
+    "giantSpawn": 1,
+    "shake": 4,
+    "giantPhase": 1,
+    "giantUlt": 2,
+    "giantWeak": 2,
+    "giantEnrage": 1,
+    "giantDefeat": 1,
+    "clear": 1,
+    "gem": 16,
+    "over": 1
+   },
+   "fires": [
+    {
+     "atk": "ag_fist",
+     "motion": "attack",
+     "act": "attack",
+     "n": 9,
+     "f": 4,
+     "hitF": 4,
+     "dt": 0.017,
+     "hitDmg": true
+    },
+    {
+     "atk": "ag_quake",
+     "motion": "slam",
+     "act": "slam",
+     "n": 9,
+     "f": 4,
+     "hitF": 4,
+     "dt": 0.012,
+     "hitDmg": true
+    },
+    {
+     "atk": "ag_beam",
+     "motion": "cast",
+     "act": "cast",
+     "n": 9,
+     "f": 4,
+     "hitF": 4,
+     "dt": 0.017,
+     "hitDmg": true
+    },
+    {
+     "atk": "ag_fist",
+     "motion": "attack",
+     "act": "attack",
+     "n": 9,
+     "f": 4,
+     "hitF": 4,
+     "dt": 0.017,
+     "hitDmg": true
+    },
+    {
+     "atk": "ag_quake",
+     "motion": "slam",
+     "act": "slam",
+     "n": 9,
+     "f": 4,
+     "hitF": 4,
+     "dt": 0.012,
+     "hitDmg": true
+    },
+    {
+     "atk": "ag_beam",
+     "motion": "cast",
+     "act": "cast",
+     "n": 9,
+     "f": 4,
+     "hitF": 4,
+     "dt": 0.01,
+     "hitDmg": true
+    },
+    {
+     "atk": "ag_ult",
+     "motion": "area",
+     "act": "area",
+     "n": 9,
+     "f": 4,
+     "hitF": 4,
+     "dt": 0.013,
+     "hitDmg": true
+    },
+    {
+     "atk": "ag_ult",
+     "motion": "area",
+     "act": "area",
+     "n": 9,
+     "f": 4,
+     "hitF": 4,
+     "dt": 0.007,
+     "hitDmg": true
+    }
+   ],
+   "frames": {
+    "spawn": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "idle": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "move": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "attack": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "recover": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "slam": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "cast": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "enrage": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "area": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "combo": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "down": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "guard": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "hurt": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "run": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "stagger": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "#death": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "#despawn": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ]
+   },
+   "afterDeath": {
+    "tel": 0,
+    "bul": 0,
+    "sum": 0
+   },
+   "transHit": 0,
+   "frameMs": {
+    "p50": 0.4,
+    "p95": 0.9,
+    "n": 2819
+   },
+   "codex": 1,
+   "errors": [],
+   "sec": 49
+  },
+  {
+   "id": "undead_king",
+   "name": "不死王",
+   "ok": true,
+   "problems": [],
+   "sheetsHeld": {
+    "held": 16,
+    "own": 16
+   },
+   "sum": {
+    "cleared": true,
+    "giantKilled": "undead_king",
+    "used": {
+     "uk_slash": 2,
+     "uk_bolts": 2,
+     "uk_summon": 2,
+     "uk_ult": 2
+    }
+   },
+   "dupRejected": true,
+   "ev": {
+    "banner": 2,
+    "giantWarning": 1,
+    "sfx": 33,
+    "bossSpawn": 1,
+    "giantSpawn": 1,
+    "shake": 4,
+    "giantPhase": 1,
+    "giantUlt": 2,
+    "giantEnrage": 1,
+    "giantDefeat": 1,
+    "clear": 1,
+    "gem": 16,
+    "over": 1
+   },
+   "fires": [
+    {
+     "atk": "uk_slash",
+     "motion": "attack",
+     "act": "attack",
+     "n": 10,
+     "f": 5,
+     "hitF": 5,
+     "dt": 0.017,
+     "hitDmg": true
+    },
+    {
+     "atk": "uk_bolts",
+     "motion": "cast",
+     "act": "cast",
+     "n": 10,
+     "f": 5,
+     "hitF": 5,
+     "dt": 0.017,
+     "hitDmg": false
+    },
+    {
+     "atk": "uk_bolts",
+     "motion": "cast",
+     "act": "cast",
+     "n": 10,
+     "f": 5,
+     "hitF": 5,
+     "dt": 0.017,
+     "hitDmg": false
+    },
+    {
+     "atk": "uk_bolts",
+     "motion": "cast",
+     "act": "cast",
+     "n": 10,
+     "f": 5,
+     "hitF": 5,
+     "dt": 0.017,
+     "hitDmg": false
+    },
+    {
+     "atk": "uk_summon",
+     "motion": "cast",
+     "act": "cast",
+     "n": 10,
+     "f": 5,
+     "hitF": 5,
+     "dt": 0,
+     "hitDmg": true
+    },
+    {
+     "atk": "uk_slash",
+     "motion": "attack",
+     "act": "attack",
+     "n": 10,
+     "f": 5,
+     "hitF": 5,
+     "dt": 0.012,
+     "hitDmg": true
+    },
+    {
+     "atk": "uk_bolts",
+     "motion": "cast",
+     "act": "cast",
+     "n": 10,
+     "f": 5,
+     "hitF": 5,
+     "dt": 0.017,
+     "hitDmg": false
+    },
+    {
+     "atk": "uk_bolts",
+     "motion": "cast",
+     "act": "cast",
+     "n": 10,
+     "f": 5,
+     "hitF": 5,
+     "dt": 0.017,
+     "hitDmg": false
+    },
+    {
+     "atk": "uk_bolts",
+     "motion": "cast",
+     "act": "cast",
+     "n": 10,
+     "f": 5,
+     "hitF": 5,
+     "dt": 0.017,
+     "hitDmg": false
+    },
+    {
+     "atk": "uk_summon",
+     "motion": "cast",
+     "act": "cast",
+     "n": 10,
+     "f": 5,
+     "hitF": 5,
+     "dt": 0.003,
+     "hitDmg": true
+    },
+    {
+     "atk": "uk_ult",
+     "motion": "ultimate",
+     "act": "ultimate",
+     "n": 10,
+     "f": 5,
+     "hitF": 5,
+     "dt": 0.013,
+     "hitDmg": true
+    },
+    {
+     "atk": "uk_ult",
+     "motion": "ultimate",
+     "act": "ultimate",
+     "n": 10,
+     "f": 5,
+     "hitF": 5,
+     "dt": 0.007,
+     "hitDmg": true
+    }
+   ],
+   "frames": {
+    "spawn": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "idle": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "move": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "attack": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "recover": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "cast": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "enrage": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "ultimate": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "combo": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "down": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "guard": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "hurt": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "run": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "telegraph": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "#death": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "#despawn": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ]
+   },
+   "afterDeath": {
+    "tel": 0,
+    "bul": 0,
+    "sum": 0
+   },
+   "transHit": 0,
+   "frameMs": {
+    "p50": 0.4,
+    "p95": 0.9,
+    "n": 2801
+   },
+   "codex": 1,
+   "errors": [],
+   "sec": 49
+  },
+  {
+   "id": "fallen_angel",
+   "name": "堕天使",
+   "ok": true,
+   "problems": [],
+   "sheetsHeld": {
+    "held": 16,
+    "own": 16
+   },
+   "sum": {
+    "cleared": true,
+    "giantKilled": "fallen_angel",
+    "used": {
+     "fa_sword": 2,
+     "fa_dash": 2,
+     "fa_feathers": 2,
+     "fa_ult": 2
+    }
+   },
+   "dupRejected": true,
+   "ev": {
+    "banner": 2,
+    "giantWarning": 1,
+    "sfx": 69,
+    "bossSpawn": 1,
+    "giantSpawn": 1,
+    "shake": 4,
+    "giantPhase": 1,
+    "giantUlt": 2,
+    "giantEnrage": 1,
+    "giantDefeat": 1,
+    "clear": 1,
+    "gem": 16,
+    "over": 1
+   },
+   "fires": [
+    {
+     "atk": "fa_sword",
+     "motion": "attack",
+     "act": "attack",
+     "n": 10,
+     "f": 5,
+     "hitF": 5,
+     "dt": 0.017,
+     "hitDmg": true
+    },
+    {
+     "atk": "fa_dash",
+     "motion": "run",
+     "act": "run",
+     "n": 9,
+     "f": 4,
+     "hitF": 4,
+     "dt": 0.017,
+     "hitDmg": true
+    },
+    {
+     "atk": "fa_feathers",
+     "motion": "cast",
+     "act": "cast",
+     "n": 10,
+     "f": 5,
+     "hitF": 5,
+     "dt": 0.017,
+     "hitDmg": false
+    },
+    {
+     "atk": "fa_feathers",
+     "motion": "cast",
+     "act": "cast",
+     "n": 10,
+     "f": 5,
+     "hitF": 5,
+     "dt": 0.017,
+     "hitDmg": false
+    },
+    {
+     "atk": "fa_feathers",
+     "motion": "cast",
+     "act": "cast",
+     "n": 10,
+     "f": 5,
+     "hitF": 5,
+     "dt": 0.017,
+     "hitDmg": false
+    },
+    {
+     "atk": "fa_sword",
+     "motion": "attack",
+     "act": "attack",
+     "n": 10,
+     "f": 5,
+     "hitF": 5,
+     "dt": 0.007,
+     "hitDmg": true
+    },
+    {
+     "atk": "fa_dash",
+     "motion": "run",
+     "act": "run",
+     "n": 9,
+     "f": 4,
+     "hitF": 4,
+     "dt": 0.017,
+     "hitDmg": true
+    },
+    {
+     "atk": "fa_feathers",
+     "motion": "cast",
+     "act": "cast",
+     "n": 10,
+     "f": 5,
+     "hitF": 5,
+     "dt": 0.017,
+     "hitDmg": false
+    },
+    {
+     "atk": "fa_feathers",
+     "motion": "cast",
+     "act": "cast",
+     "n": 10,
+     "f": 5,
+     "hitF": 5,
+     "dt": 0.017,
+     "hitDmg": false
+    },
+    {
+     "atk": "fa_feathers",
+     "motion": "cast",
+     "act": "cast",
+     "n": 10,
+     "f": 5,
+     "hitF": 5,
+     "dt": 0.017,
+     "hitDmg": false
+    },
+    {
+     "atk": "fa_feathers",
+     "motion": "cast",
+     "act": "cast",
+     "n": 10,
+     "f": 5,
+     "hitF": 5,
+     "dt": 0.017,
+     "hitDmg": false
+    },
+    {
+     "atk": "fa_feathers",
+     "motion": "cast",
+     "act": "cast",
+     "n": 10,
+     "f": 5,
+     "hitF": 5,
+     "dt": 0.017,
+     "hitDmg": false
+    },
+    {
+     "atk": "fa_ult",
+     "motion": "ultimate",
+     "act": "ultimate",
+     "n": 10,
+     "f": 5,
+     "hitF": 5,
+     "dt": 0.008,
+     "hitDmg": true
+    },
+    {
+     "atk": "fa_ult",
+     "motion": "ultimate",
+     "act": "ultimate",
+     "n": 10,
+     "f": 5,
+     "hitF": 5,
+     "dt": 0.008,
+     "hitDmg": true
+    }
+   ],
+   "frames": {
+    "spawn": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "idle": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "move": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "attack": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "recover": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "run": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "cast": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "enrage": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "ultimate": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "area": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "combo": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10
+    ],
+    "hurt": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "ranged": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "telegraph": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "#death": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "#despawn": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ]
+   },
+   "afterDeath": {
+    "tel": 0,
+    "bul": 0,
+    "sum": 0
+   },
+   "transHit": 0,
+   "frameMs": {
+    "p50": 0.4,
+    "p95": 0.8,
+    "n": 2850
+   },
+   "codex": 1,
+   "errors": [],
+   "sec": 49
+  },
+  {
+   "id": "inferno_king",
+   "name": "魔王",
+   "ok": true,
+   "problems": [],
+   "sheetsHeld": {
+    "held": 16,
+    "own": 16
+   },
+   "sum": {
+    "cleared": true,
+    "giantKilled": "inferno_king",
+    "used": {
+     "ik_sword": 2,
+     "ik_spin": 2,
+     "ik_fire": 2,
+     "ik_ult": 2
+    }
+   },
+   "dupRejected": true,
+   "ev": {
+    "banner": 2,
+    "giantWarning": 1,
+    "sfx": 82,
+    "bossSpawn": 1,
+    "giantSpawn": 1,
+    "shake": 15,
+    "giantPhase": 1,
+    "kill": 16,
+    "gem": 32,
+    "levelup": 3,
+    "skill": 3,
+    "giantUlt": 2,
+    "giantEnrage": 1,
+    "giantDefeat": 1,
+    "clear": 1,
+    "over": 1
+   },
+   "fires": [
+    {
+     "atk": "ik_sword",
+     "motion": "attack",
+     "act": "attack",
+     "n": 12,
+     "f": 6,
+     "hitF": 6,
+     "dt": 0.017,
+     "hitDmg": true
+    },
+    {
+     "atk": "ik_spin",
+     "motion": "sweep",
+     "act": "sweep",
+     "n": 12,
+     "f": 6,
+     "hitF": 6,
+     "dt": 0.017,
+     "hitDmg": true
+    },
+    {
+     "atk": "ik_fire",
+     "motion": "ranged",
+     "act": "ranged",
+     "n": 12,
+     "f": 6,
+     "hitF": 6,
+     "dt": 0,
+     "hitDmg": false
+    },
+    {
+     "atk": "ik_fire",
+     "motion": "ranged",
+     "act": "ranged",
+     "n": 12,
+     "f": 6,
+     "hitF": 6,
+     "dt": 0,
+     "hitDmg": false
+    },
+    {
+     "atk": "ik_fire",
+     "motion": "ranged",
+     "act": "ranged",
+     "n": 12,
+     "f": 6,
+     "hitF": 6,
+     "dt": 0,
+     "hitDmg": false
+    },
+    {
+     "atk": "ik_sword",
+     "motion": "attack",
+     "act": "attack",
+     "n": 12,
+     "f": 6,
+     "hitF": 6,
+     "dt": 0.007,
+     "hitDmg": true
+    },
+    {
+     "atk": "ik_spin",
+     "motion": "sweep",
+     "act": "sweep",
+     "n": 12,
+     "f": 6,
+     "hitF": 6,
+     "dt": 0.003,
+     "hitDmg": true
+    },
+    {
+     "atk": "ik_fire",
+     "motion": "ranged",
+     "act": "ranged",
+     "n": 12,
+     "f": 6,
+     "hitF": 6,
+     "dt": 0.014,
+     "hitDmg": false
+    },
+    {
+     "atk": "ik_fire",
+     "motion": "ranged",
+     "act": "ranged",
+     "n": 12,
+     "f": 6,
+     "hitF": 6,
+     "dt": 0.014,
+     "hitDmg": false
+    },
+    {
+     "atk": "ik_fire",
+     "motion": "ranged",
+     "act": "ranged",
+     "n": 12,
+     "f": 6,
+     "hitF": 6,
+     "dt": 0.014,
+     "hitDmg": false
+    },
+    {
+     "atk": "ik_ult",
+     "motion": "ultimate",
+     "act": "ultimate",
+     "n": 12,
+     "f": 6,
+     "hitF": 6,
+     "dt": 0.011,
+     "hitDmg": true
+    },
+    {
+     "atk": "ik_ult",
+     "motion": "ultimate",
+     "act": "ultimate",
+     "n": 12,
+     "f": 6,
+     "hitF": 6,
+     "dt": 0.011,
+     "hitDmg": true
+    }
+   ],
+   "frames": {
+    "spawn": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11
+    ],
+    "idle": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11
+    ],
+    "move": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11
+    ],
+    "attack": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11
+    ],
+    "recover": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11
+    ],
+    "sweep": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11
+    ],
+    "ranged": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11
+    ],
+    "enrage": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11
+    ],
+    "ultimate": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11
+    ],
+    "area": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11
+    ],
+    "cast": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11
+    ],
+    "combo": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11
+    ],
+    "hurt": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11
+    ],
+    "run": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11
+    ],
+    "#death": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11
+    ],
+    "#despawn": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11
+    ]
+   },
+   "afterDeath": {
+    "tel": 0,
+    "bul": 0,
+    "sum": 0
+   },
+   "transHit": 0,
+   "frameMs": {
+    "p50": 0.4,
+    "p95": 0.8,
+    "n": 2773
+   },
+   "codex": 1,
+   "errors": [],
+   "sec": 48
+  },
+  {
+   "id": "time_lord",
+   "name": "時空の支配者",
+   "ok": true,
+   "problems": [],
+   "sheetsHeld": {
+    "held": 16,
+    "own": 16
+   },
+   "sum": {
+    "cleared": true,
+    "giantKilled": "time_lord",
+    "used": {
+     "tl_slash": 2,
+     "tl_rift": 2,
+     "tl_slow": 2,
+     "tl_ult": 2
+    }
+   },
+   "dupRejected": true,
+   "ev": {
+    "banner": 2,
+    "giantWarning": 1,
+    "sfx": 88,
+    "bossSpawn": 1,
+    "giantSpawn": 1,
+    "shake": 4,
+    "giantPhase": 1,
+    "giantUlt": 2,
+    "giantEnrage": 1,
+    "giantDefeat": 1,
+    "clear": 1,
+    "gem": 16,
+    "over": 1
+   },
+   "fires": [
+    {
+     "atk": "tl_slash",
+     "motion": "attack",
+     "act": "attack",
+     "n": 10,
+     "f": 5,
+     "hitF": 5,
+     "dt": 0.017,
+     "hitDmg": true
+    },
+    {
+     "atk": "tl_rift",
+     "motion": "ranged",
+     "act": "ranged",
+     "n": 10,
+     "f": 5,
+     "hitF": 5,
+     "dt": 0.017,
+     "hitDmg": true
+    },
+    {
+     "atk": "tl_slow",
+     "motion": "area",
+     "act": "area",
+     "n": 10,
+     "f": 5,
+     "hitF": 5,
+     "dt": 0.017,
+     "hitDmg": true
+    },
+    {
+     "atk": "tl_slash",
+     "motion": "attack",
+     "act": "attack",
+     "n": 10,
+     "f": 5,
+     "hitF": 5,
+     "dt": 0.012,
+     "hitDmg": true
+    },
+    {
+     "atk": "tl_rift",
+     "motion": "ranged",
+     "act": "ranged",
+     "n": 10,
+     "f": 5,
+     "hitF": 5,
+     "dt": 0.005,
+     "hitDmg": true
+    },
+    {
+     "atk": "tl_slow",
+     "motion": "area",
+     "act": "area",
+     "n": 10,
+     "f": 5,
+     "hitF": 5,
+     "dt": 0.007,
+     "hitDmg": true
+    },
+    {
+     "atk": "tl_ult",
+     "motion": "ultimate",
+     "act": "ultimate",
+     "n": 10,
+     "f": 5,
+     "hitF": 5,
+     "dt": 0.002,
+     "hitDmg": true
+    },
+    {
+     "atk": "tl_ult",
+     "motion": "ultimate",
+     "act": "ultimate",
+     "n": 10,
+     "f": 5,
+     "hitF": 5,
+     "dt": 0.005,
+     "hitDmg": true
+    }
+   ],
+   "frames": {
+    "spawn": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "idle": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "move": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "attack": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "recover": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "ranged": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "area": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "enrage": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "ultimate": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "cast": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "combo": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "hurt": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "run": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "telegraph": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "#death": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "#despawn": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ]
+   },
+   "afterDeath": {
+    "tel": 0,
+    "bul": 0,
+    "sum": 0
+   },
+   "transHit": 0,
+   "frameMs": {
+    "p50": 0.5,
+    "p95": 0.9,
+    "n": 2799
+   },
+   "codex": 1,
+   "errors": [],
+   "sec": 49
+  },
+  {
+   "id": "leviathan",
+   "name": "深淵海獣",
+   "ok": true,
+   "problems": [],
+   "sheetsHeld": {
+    "held": 15,
+    "own": 15
+   },
+   "sum": {
+    "cleared": true,
+    "giantKilled": "leviathan",
+    "used": {
+     "lv_bite": 2,
+     "lv_rush": 2,
+     "lv_beam": 2,
+     "lv_ult": 2
+    }
+   },
+   "dupRejected": true,
+   "ev": {
+    "banner": 2,
+    "giantWarning": 1,
+    "sfx": 25,
+    "bossSpawn": 1,
+    "giantSpawn": 1,
+    "shake": 4,
+    "giantPhase": 1,
+    "giantUlt": 2,
+    "giantEnrage": 1,
+    "giantDefeat": 1,
+    "clear": 1,
+    "gem": 16,
+    "over": 1
+   },
+   "fires": [
+    {
+     "atk": "lv_bite",
+     "motion": "attack",
+     "act": "attack",
+     "n": 10,
+     "f": 5,
+     "hitF": 5,
+     "dt": 0.017,
+     "hitDmg": true
+    },
+    {
+     "atk": "lv_rush",
+     "motion": "run",
+     "act": "run",
+     "n": 10,
+     "f": 5,
+     "hitF": 5,
+     "dt": 0.017,
+     "hitDmg": true
+    },
+    {
+     "atk": "lv_beam",
+     "motion": "ranged",
+     "act": "ranged",
+     "n": 10,
+     "f": 5,
+     "hitF": 5,
+     "dt": 0.017,
+     "hitDmg": true
+    },
+    {
+     "atk": "lv_bite",
+     "motion": "attack",
+     "act": "attack",
+     "n": 10,
+     "f": 5,
+     "hitF": 5,
+     "dt": 0.009,
+     "hitDmg": true
+    },
+    {
+     "atk": "lv_rush",
+     "motion": "run",
+     "act": "run",
+     "n": 10,
+     "f": 5,
+     "hitF": 5,
+     "dt": 0.005,
+     "hitDmg": true
+    },
+    {
+     "atk": "lv_beam",
+     "motion": "ranged",
+     "act": "ranged",
+     "n": 10,
+     "f": 5,
+     "hitF": 5,
+     "dt": 0.008,
+     "hitDmg": true
+    },
+    {
+     "atk": "lv_ult",
+     "motion": "ultimate",
+     "act": "ultimate",
+     "n": 10,
+     "f": 5,
+     "hitF": 5,
+     "dt": 0.013,
+     "hitDmg": true
+    },
+    {
+     "atk": "lv_ult",
+     "motion": "ultimate",
+     "act": "ultimate",
+     "n": 10,
+     "f": 5,
+     "hitF": 5,
+     "dt": 0.007,
+     "hitDmg": true
+    }
+   ],
+   "frames": {
+    "idle": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "attack": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "recover": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "run": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "ranged": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "enrage": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "ultimate": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "area": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "cast": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "combo": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "hurt": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "move": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "telegraph": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "#death": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "#despawn": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ]
+   },
+   "afterDeath": {
+    "tel": 0,
+    "bul": 0,
+    "sum": 0
+   },
+   "transHit": 0,
+   "frameMs": {
+    "p50": 0.4,
+    "p95": 0.7,
+    "n": 2771
+   },
+   "codex": 1,
+   "errors": [],
+   "sec": 48
+  },
+  {
+   "id": "astral_dragon",
+   "name": "星界龍",
+   "ok": true,
+   "problems": [],
+   "sheetsHeld": {
+    "held": 16,
+    "own": 16
+   },
+   "sum": {
+    "cleared": true,
+    "giantKilled": "astral_dragon",
+    "used": {
+     "ad_claw": 2,
+     "ad_ring": 2,
+     "ad_orbit": 2,
+     "ad_ult": 2
+    }
+   },
+   "dupRejected": true,
+   "ev": {
+    "banner": 2,
+    "giantWarning": 1,
+    "sfx": 46,
+    "bossSpawn": 1,
+    "giantSpawn": 1,
+    "shake": 4,
+    "giantPhase": 1,
+    "giantUlt": 2,
+    "giantEnrage": 1,
+    "giantDefeat": 1,
+    "clear": 1,
+    "gem": 16,
+    "over": 1
+   },
+   "fires": [
+    {
+     "atk": "ad_claw",
+     "motion": "attack",
+     "act": "attack",
+     "n": 9,
+     "f": 4,
+     "hitF": 4,
+     "dt": 0,
+     "hitDmg": true
+    },
+    {
+     "atk": "ad_ring",
+     "motion": "combo",
+     "act": "combo",
+     "n": 9,
+     "f": 4,
+     "hitF": 4,
+     "dt": 0.017,
+     "hitDmg": true
+    },
+    {
+     "atk": "ad_orbit",
+     "motion": "ranged",
+     "act": "ranged",
+     "n": 9,
+     "f": 4,
+     "hitF": 4,
+     "dt": 0.017,
+     "hitDmg": false
+    },
+    {
+     "atk": "ad_orbit",
+     "motion": "ranged",
+     "act": "ranged",
+     "n": 9,
+     "f": 4,
+     "hitF": 4,
+     "dt": 0.017,
+     "hitDmg": false
+    },
+    {
+     "atk": "ad_orbit",
+     "motion": "ranged",
+     "act": "ranged",
+     "n": 9,
+     "f": 4,
+     "hitF": 4,
+     "dt": 0.017,
+     "hitDmg": false
+    },
+    {
+     "atk": "ad_claw",
+     "motion": "attack",
+     "act": "attack",
+     "n": 9,
+     "f": 4,
+     "hitF": 4,
+     "dt": 0.009,
+     "hitDmg": true
+    },
+    {
+     "atk": "ad_ring",
+     "motion": "combo",
+     "act": "combo",
+     "n": 9,
+     "f": 4,
+     "hitF": 4,
+     "dt": 0.002,
+     "hitDmg": true
+    },
+    {
+     "atk": "ad_orbit",
+     "motion": "ranged",
+     "act": "ranged",
+     "n": 9,
+     "f": 4,
+     "hitF": 4,
+     "dt": 0.014,
+     "hitDmg": false
+    },
+    {
+     "atk": "ad_orbit",
+     "motion": "ranged",
+     "act": "ranged",
+     "n": 9,
+     "f": 4,
+     "hitF": 4,
+     "dt": 0.014,
+     "hitDmg": false
+    },
+    {
+     "atk": "ad_orbit",
+     "motion": "ranged",
+     "act": "ranged",
+     "n": 9,
+     "f": 4,
+     "hitF": 4,
+     "dt": 0.014,
+     "hitDmg": false
+    },
+    {
+     "atk": "ad_orbit",
+     "motion": "ranged",
+     "act": "ranged",
+     "n": 9,
+     "f": 4,
+     "hitF": 4,
+     "dt": 0.014,
+     "hitDmg": false
+    },
+    {
+     "atk": "ad_orbit",
+     "motion": "ranged",
+     "act": "ranged",
+     "n": 9,
+     "f": 4,
+     "hitF": 4,
+     "dt": 0.014,
+     "hitDmg": false
+    },
+    {
+     "atk": "ad_ult",
+     "motion": "ultimate",
+     "act": "ultimate",
+     "n": 9,
+     "f": 4,
+     "hitF": 4,
+     "dt": 0.013,
+     "hitDmg": true
+    },
+    {
+     "atk": "ad_ult",
+     "motion": "ultimate",
+     "act": "ultimate",
+     "n": 9,
+     "f": 4,
+     "hitF": 4,
+     "dt": 0.007,
+     "hitDmg": true
+    }
+   ],
+   "frames": {
+    "spawn": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "idle": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "move": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "attack": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "recover": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "combo": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "ranged": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "enrage": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "ultimate": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "area": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "cast": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "hurt": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "run": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "telegraph": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "#death": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "#despawn": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ]
+   },
+   "afterDeath": {
+    "tel": 0,
+    "bul": 0,
+    "sum": 0
+   },
+   "transHit": 0,
+   "frameMs": {
+    "p50": 0.4,
+    "p95": 0.9,
+    "n": 2790
+   },
+   "codex": 1,
+   "errors": [],
+   "sec": 48
+  },
+  {
+   "id": "void_god",
+   "name": "虚無の魔神",
+   "ok": true,
+   "problems": [],
+   "sheetsHeld": {
+    "held": 16,
+    "own": 16
+   },
+   "sum": {
+    "cleared": true,
+    "giantKilled": "void_god",
+    "used": {
+     "vg_slash": 2,
+     "vg_orbs": 2,
+     "vg_well": 2,
+     "vg_ult": 2
+    }
+   },
+   "dupRejected": true,
+   "ev": {
+    "banner": 2,
+    "giantWarning": 1,
+    "sfx": 73,
+    "bossSpawn": 1,
+    "giantSpawn": 1,
+    "shake": 4,
+    "giantPhase": 1,
+    "giantUlt": 2,
+    "giantEnrage": 1,
+    "giantDefeat": 1,
+    "clear": 1,
+    "gem": 16,
+    "over": 1
+   },
+   "fires": [
+    {
+     "atk": "vg_slash",
+     "motion": "attack",
+     "act": "attack",
+     "n": 9,
+     "f": 4,
+     "hitF": 4,
+     "dt": 0.016,
+     "hitDmg": true
+    },
+    {
+     "atk": "vg_orbs",
+     "motion": "ranged",
+     "act": "ranged",
+     "n": 9,
+     "f": 4,
+     "hitF": 4,
+     "dt": 0,
+     "hitDmg": false
+    },
+    {
+     "atk": "vg_orbs",
+     "motion": "ranged",
+     "act": "ranged",
+     "n": 9,
+     "f": 4,
+     "hitF": 4,
+     "dt": 0,
+     "hitDmg": false
+    },
+    {
+     "atk": "vg_orbs",
+     "motion": "ranged",
+     "act": "ranged",
+     "n": 9,
+     "f": 4,
+     "hitF": 4,
+     "dt": 0,
+     "hitDmg": false
+    },
+    {
+     "atk": "vg_well",
+     "motion": "area",
+     "act": "area",
+     "n": 9,
+     "f": 4,
+     "hitF": 4,
+     "dt": 0,
+     "hitDmg": true
+    },
+    {
+     "atk": "vg_slash",
+     "motion": "attack",
+     "act": "attack",
+     "n": 9,
+     "f": 4,
+     "hitF": 4,
+     "dt": 0.009,
+     "hitDmg": true
+    },
+    {
+     "atk": "vg_orbs",
+     "motion": "ranged",
+     "act": "ranged",
+     "n": 9,
+     "f": 4,
+     "hitF": 4,
+     "dt": 0,
+     "hitDmg": false
+    },
+    {
+     "atk": "vg_orbs",
+     "motion": "ranged",
+     "act": "ranged",
+     "n": 9,
+     "f": 4,
+     "hitF": 4,
+     "dt": 0,
+     "hitDmg": false
+    },
+    {
+     "atk": "vg_orbs",
+     "motion": "ranged",
+     "act": "ranged",
+     "n": 9,
+     "f": 4,
+     "hitF": 4,
+     "dt": 0,
+     "hitDmg": false
+    },
+    {
+     "atk": "vg_well",
+     "motion": "area",
+     "act": "area",
+     "n": 9,
+     "f": 4,
+     "hitF": 4,
+     "dt": 0.007,
+     "hitDmg": true
+    },
+    {
+     "atk": "vg_ult",
+     "motion": "ultimate",
+     "act": "ultimate",
+     "n": 9,
+     "f": 4,
+     "hitF": 4,
+     "dt": 0.002,
+     "hitDmg": true
+    },
+    {
+     "atk": "vg_ult",
+     "motion": "ultimate",
+     "act": "ultimate",
+     "n": 9,
+     "f": 4,
+     "hitF": 4,
+     "dt": 0.005,
+     "hitDmg": true
+    }
+   ],
+   "frames": {
+    "spawn": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "idle": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "move": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "attack": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "recover": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "ranged": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "area": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "enrage": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "ultimate": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "cast": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "combo": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "hurt": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "run": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "telegraph": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "#death": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "#despawn": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ]
+   },
+   "afterDeath": {
+    "tel": 0,
+    "bul": 0,
+    "sum": 0
+   },
+   "transHit": 0,
+   "frameMs": {
+    "p50": 0.5,
+    "p95": 0.9,
+    "n": 2747
+   },
+   "codex": 1,
+   "errors": [],
+   "sec": 48
+  },
+  {
+   "id": "lava_titan",
+   "name": "溶岩巨神",
+   "ok": true,
+   "problems": [],
+   "sheetsHeld": {
+    "held": 16,
+    "own": 16
+   },
+   "sum": {
+    "cleared": true,
+    "giantKilled": "lava_titan",
+    "used": {
+     "lt_fist": 2,
+     "lt_sweep": 2,
+     "lt_bombs": 2,
+     "lt_ult": 2
+    }
+   },
+   "dupRejected": true,
+   "ev": {
+    "banner": 2,
+    "giantWarning": 1,
+    "sfx": 57,
+    "bossSpawn": 1,
+    "giantSpawn": 1,
+    "shake": 16,
+    "giantPhase": 1,
+    "kill": 12,
+    "gem": 28,
+    "levelup": 2,
+    "skill": 2,
+    "giantUlt": 2,
+    "giantEnrage": 1,
+    "giantDefeat": 1,
+    "clear": 1,
+    "over": 1
+   },
+   "fires": [
+    {
+     "atk": "lt_fist",
+     "motion": "attack",
+     "act": "attack",
+     "n": 10,
+     "f": 5,
+     "hitF": 5,
+     "dt": 0,
+     "hitDmg": true
+    },
+    {
+     "atk": "lt_sweep",
+     "motion": "combo",
+     "act": "combo",
+     "n": 10,
+     "f": 5,
+     "hitF": 5,
+     "dt": 0.017,
+     "hitDmg": true
+    },
+    {
+     "atk": "lt_bombs",
+     "motion": "ranged",
+     "act": "ranged",
+     "n": 10,
+     "f": 5,
+     "hitF": 5,
+     "dt": 0.017,
+     "hitDmg": false
+    },
+    {
+     "atk": "lt_bombs",
+     "motion": "ranged",
+     "act": "ranged",
+     "n": 10,
+     "f": 5,
+     "hitF": 5,
+     "dt": 0.017,
+     "hitDmg": false
+    },
+    {
+     "atk": "lt_bombs",
+     "motion": "ranged",
+     "act": "ranged",
+     "n": 10,
+     "f": 5,
+     "hitF": 5,
+     "dt": 0.017,
+     "hitDmg": false
+    },
+    {
+     "atk": "lt_fist",
+     "motion": "attack",
+     "act": "attack",
+     "n": 10,
+     "f": 5,
+     "hitF": 5,
+     "dt": 0.012,
+     "hitDmg": true
+    },
+    {
+     "atk": "lt_sweep",
+     "motion": "combo",
+     "act": "combo",
+     "n": 10,
+     "f": 5,
+     "hitF": 5,
+     "dt": 0.002,
+     "hitDmg": true
+    },
+    {
+     "atk": "lt_bombs",
+     "motion": "ranged",
+     "act": "ranged",
+     "n": 10,
+     "f": 5,
+     "hitF": 5,
+     "dt": 0.017,
+     "hitDmg": false
+    },
+    {
+     "atk": "lt_bombs",
+     "motion": "ranged",
+     "act": "ranged",
+     "n": 10,
+     "f": 5,
+     "hitF": 5,
+     "dt": 0.017,
+     "hitDmg": false
+    },
+    {
+     "atk": "lt_bombs",
+     "motion": "ranged",
+     "act": "ranged",
+     "n": 10,
+     "f": 5,
+     "hitF": 5,
+     "dt": 0.017,
+     "hitDmg": false
+    },
+    {
+     "atk": "lt_ult",
+     "motion": "ultimate",
+     "act": "ultimate",
+     "n": 10,
+     "f": 5,
+     "hitF": 5,
+     "dt": 0.013,
+     "hitDmg": true
+    },
+    {
+     "atk": "lt_ult",
+     "motion": "ultimate",
+     "act": "ultimate",
+     "n": 10,
+     "f": 5,
+     "hitF": 5,
+     "dt": 0.004,
+     "hitDmg": true
+    }
+   ],
+   "frames": {
+    "spawn": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "idle": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "move": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "attack": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "recover": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "combo": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "ranged": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "enrage": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "ultimate": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "area": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "cast": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "hurt": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "run": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "telegraph": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "#death": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "#despawn": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ]
+   },
+   "afterDeath": {
+    "tel": 0,
+    "bul": 0,
+    "sum": 0
+   },
+   "transHit": 0,
+   "frameMs": {
+    "p50": 0.4,
+    "p95": 0.8,
+    "n": 2785
+   },
+   "codex": 1,
+   "errors": [],
+   "sec": 48
+  },
+  {
+   "id": "cosmic_lord",
+   "name": "宇宙の支配者",
+   "ok": true,
+   "problems": [],
+   "sheetsHeld": {
+    "held": 16,
+    "own": 16
+   },
+   "sum": {
+    "cleared": true,
+    "giantKilled": "cosmic_lord",
+    "used": {
+     "cl_ring": 2,
+     "cl_planets": 2,
+     "cl_collapse": 2,
+     "cl_ult": 2
+    }
+   },
+   "dupRejected": true,
+   "ev": {
+    "banner": 2,
+    "giantWarning": 1,
+    "sfx": 60,
+    "bossSpawn": 1,
+    "giantSpawn": 1,
+    "shake": 4,
+    "giantPhase": 1,
+    "giantUlt": 2,
+    "giantEnrage": 1,
+    "giantDefeat": 1,
+    "clear": 1,
+    "gem": 16,
+    "over": 1
+   },
+   "fires": [
+    {
+     "atk": "cl_ring",
+     "motion": "attack",
+     "act": "attack",
+     "n": 9,
+     "f": 4,
+     "hitF": 4,
+     "dt": 0,
+     "hitDmg": true
+    },
+    {
+     "atk": "cl_planets",
+     "motion": "ranged",
+     "act": "ranged",
+     "n": 9,
+     "f": 4,
+     "hitF": 4,
+     "dt": 0.017,
+     "hitDmg": false
+    },
+    {
+     "atk": "cl_planets",
+     "motion": "ranged",
+     "act": "ranged",
+     "n": 9,
+     "f": 4,
+     "hitF": 4,
+     "dt": 0.017,
+     "hitDmg": false
+    },
+    {
+     "atk": "cl_planets",
+     "motion": "ranged",
+     "act": "ranged",
+     "n": 9,
+     "f": 4,
+     "hitF": 4,
+     "dt": 0.017,
+     "hitDmg": false
+    },
+    {
+     "atk": "cl_collapse",
+     "motion": "area",
+     "act": "area",
+     "n": 9,
+     "f": 4,
+     "hitF": 4,
+     "dt": 0.017,
+     "hitDmg": true
+    },
+    {
+     "atk": "cl_ring",
+     "motion": "attack",
+     "act": "attack",
+     "n": 9,
+     "f": 4,
+     "hitF": 4,
+     "dt": 0.014,
+     "hitDmg": true
+    },
+    {
+     "atk": "cl_planets",
+     "motion": "ranged",
+     "act": "ranged",
+     "n": 9,
+     "f": 4,
+     "hitF": 4,
+     "dt": 0,
+     "hitDmg": false
+    },
+    {
+     "atk": "cl_planets",
+     "motion": "ranged",
+     "act": "ranged",
+     "n": 9,
+     "f": 4,
+     "hitF": 4,
+     "dt": 0,
+     "hitDmg": false
+    },
+    {
+     "atk": "cl_planets",
+     "motion": "ranged",
+     "act": "ranged",
+     "n": 9,
+     "f": 4,
+     "hitF": 4,
+     "dt": 0,
+     "hitDmg": false
+    },
+    {
+     "atk": "cl_planets",
+     "motion": "ranged",
+     "act": "ranged",
+     "n": 9,
+     "f": 4,
+     "hitF": 4,
+     "dt": 0,
+     "hitDmg": false
+    },
+    {
+     "atk": "cl_collapse",
+     "motion": "area",
+     "act": "area",
+     "n": 9,
+     "f": 4,
+     "hitF": 4,
+     "dt": 0.007,
+     "hitDmg": true
+    },
+    {
+     "atk": "cl_ult",
+     "motion": "ultimate",
+     "act": "ultimate",
+     "n": 9,
+     "f": 4,
+     "hitF": 4,
+     "dt": 0.002,
+     "hitDmg": true
+    },
+    {
+     "atk": "cl_ult",
+     "motion": "ultimate",
+     "act": "ultimate",
+     "n": 9,
+     "f": 4,
+     "hitF": 4,
+     "dt": 0.005,
+     "hitDmg": true
+    }
+   ],
+   "frames": {
+    "spawn": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "idle": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "move": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "attack": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "recover": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "ranged": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "area": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "enrage": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "ultimate": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "cast": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "combo": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "hurt": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "run": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "telegraph": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "#death": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "#despawn": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ]
+   },
+   "afterDeath": {
+    "tel": 0,
+    "bul": 0,
+    "sum": 0
+   },
+   "transHit": 0,
+   "frameMs": {
+    "p50": 0.5,
+    "p95": 1.1,
+    "n": 2885
+   },
+   "codex": 1,
+   "errors": [],
+   "sec": 50
+  },
+  {
+   "id": "sky_citadel",
+   "name": "天空の神城",
+   "ok": true,
+   "problems": [],
+   "sheetsHeld": {
+    "held": 16,
+    "own": 16
+   },
+   "sum": {
+    "cleared": true,
+    "giantKilled": "sky_citadel",
+    "used": {
+     "sc_cannon": 2,
+     "sc_laser": 2,
+     "sc_punish": 2,
+     "sc_ult": 2
+    }
+   },
+   "dupRejected": true,
+   "ev": {
+    "banner": 2,
+    "giantWarning": 1,
+    "sfx": 29,
+    "bossSpawn": 1,
+    "giantSpawn": 1,
+    "shake": 4,
+    "giantPhase": 1,
+    "giantUlt": 2,
+    "giantEnrage": 1,
+    "giantDefeat": 1,
+    "clear": 1,
+    "gem": 16,
+    "over": 1
+   },
+   "fires": [
+    {
+     "atk": "sc_cannon",
+     "motion": "ranged",
+     "act": "ranged",
+     "n": 10,
+     "f": 5,
+     "hitF": 5,
+     "dt": 0.017,
+     "hitDmg": false
+    },
+    {
+     "atk": "sc_cannon",
+     "motion": "ranged",
+     "act": "ranged",
+     "n": 10,
+     "f": 5,
+     "hitF": 5,
+     "dt": 0.017,
+     "hitDmg": false
+    },
+    {
+     "atk": "sc_cannon",
+     "motion": "ranged",
+     "act": "ranged",
+     "n": 10,
+     "f": 5,
+     "hitF": 5,
+     "dt": 0.017,
+     "hitDmg": false
+    },
+    {
+     "atk": "sc_laser",
+     "motion": "beam",
+     "act": "beam",
+     "n": 10,
+     "f": 5,
+     "hitF": 5,
+     "dt": 0.017,
+     "hitDmg": true
+    },
+    {
+     "atk": "sc_punish",
+     "motion": "area",
+     "act": "area",
+     "n": 10,
+     "f": 5,
+     "hitF": 5,
+     "dt": 0,
+     "hitDmg": true
+    },
+    {
+     "atk": "sc_cannon",
+     "motion": "ranged",
+     "act": "ranged",
+     "n": 10,
+     "f": 5,
+     "hitF": 5,
+     "dt": 0.002,
+     "hitDmg": false
+    },
+    {
+     "atk": "sc_cannon",
+     "motion": "ranged",
+     "act": "ranged",
+     "n": 10,
+     "f": 5,
+     "hitF": 5,
+     "dt": 0.002,
+     "hitDmg": false
+    },
+    {
+     "atk": "sc_cannon",
+     "motion": "ranged",
+     "act": "ranged",
+     "n": 10,
+     "f": 5,
+     "hitF": 5,
+     "dt": 0.002,
+     "hitDmg": false
+    },
+    {
+     "atk": "sc_laser",
+     "motion": "beam",
+     "act": "beam",
+     "n": 10,
+     "f": 5,
+     "hitF": 5,
+     "dt": 0.01,
+     "hitDmg": true
+    },
+    {
+     "atk": "sc_punish",
+     "motion": "area",
+     "act": "area",
+     "n": 10,
+     "f": 5,
+     "hitF": 5,
+     "dt": 0.003,
+     "hitDmg": true
+    },
+    {
+     "atk": "sc_ult",
+     "motion": "ultimate",
+     "act": "ultimate",
+     "n": 10,
+     "f": 5,
+     "hitF": 5,
+     "dt": 0.007,
+     "hitDmg": true
+    },
+    {
+     "atk": "sc_ult",
+     "motion": "ultimate",
+     "act": "ultimate",
+     "n": 10,
+     "f": 5,
+     "hitF": 5,
+     "dt": 0.003,
+     "hitDmg": true
+    }
+   ],
+   "frames": {
+    "spawn": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "idle": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "move": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "ranged": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "recover": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "beam": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "area": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "enrage": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "ultimate": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "attack": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "combo": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "guard": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "hurt": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "run": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "#death": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "#despawn": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ]
+   },
+   "afterDeath": {
+    "tel": 0,
+    "bul": 0,
+    "sum": 0
+   },
+   "transHit": 0,
+   "frameMs": {
+    "p50": 0.4,
+    "p95": 0.7,
+    "n": 2886
+   },
+   "codex": 1,
+   "errors": [],
+   "sec": 50
+  }
+ ]
+}
