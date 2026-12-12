@@ -27,6 +27,7 @@ const { CHARACTERS } = await import('../js/data/characters.js');
 const { EQUIP_BASES } = await import('../js/data/equipment.js');
 const { ENEMIES, BOSSES } = await import('../js/data/enemies.js');
 const { WORLDS } = await import('../js/data/stages.js');
+const { MONSTER_MOTIONS, MONSTER_TIERS, MONSTER_ACTS, monsterIdOfSrc } = await import('../js/data/monsterMotions.js');
 
 // ---- 有効な ID ----
 const charIds = new Set(CHARACTERS.map((c) => c.id));
@@ -39,7 +40,6 @@ const anyName = (id) => /^[a-z0-9_]+$/.test(id);
 /** 追加素材のフォルダ（assets/ からの相対パス → カテゴリ, ID の検証, 横並びコマか） */
 const DIRECT_DIRS = {
   'battle/animations': { cat: 'banim', ok: isAnim((c) => charIds.has(c)), strip: true },
-  'battle/monster_animations': { cat: 'manim', ok: isAnim((c) => !!ENEMIES[c] || !!BOSSES[c]), strip: true },
   'battle/effect_sheets': { cat: 'fxsheet', ok: anyName, strip: true },
   'illustrations/cutins': { cat: 'cutin', ok: (id) => charIds.has(id) },
   'ui/backgrounds': { cat: 'bg', ok: anyName },
@@ -227,7 +227,50 @@ function applyMotionMeta(dir, cat) {
   }
 }
 applyMotionMeta('battle/animations', 'banim');
-applyMotionMeta('battle/monster_animations', 'manim');
+// ---- 2c) モンスターの正式アニメーション ----
+//   素材は提供の仮 ID のファイル名のまま（{素材ID}_{動作}.webp と {素材ID}.motion.json）。
+//   js/data/monsterMotions.js の表で仮 ID → ゲーム内の敵 ID を引き、manim/{敵ID}_{動作} として登録する。
+//   表に無い素材は「未登録」として読み込まない（同じ敵を重複して追加しない）。
+const monsterSeen = new Set();
+for (const tier of Object.values(MONSTER_TIERS)) {
+  const full = path.join(ASSETS, tier.dir);
+  if (!fs.existsSync(full)) continue;
+  for (const name of fs.readdirSync(full).sort()) {
+    if (!name.endsWith('.motion.json')) continue;
+    let meta;
+    try { meta = JSON.parse(fs.readFileSync(path.join(full, name), 'utf8')); } catch (err) { errors.push('JSON として読めません：assets/' + tier.dir + '/' + name); continue; }
+    const src = meta.monster_id || name.replace(/\.motion\.json$/, '');
+    const id = monsterIdOfSrc(src);
+    if (!id) { warnings.push(`未登録のモンスター素材：assets/${tier.dir}/${name}（js/data/monsterMotions.js に追加すると使われます）`); continue; }
+    if (!ENEMIES[id] && !BOSSES[id]) { errors.push('不明な敵 ID：' + id + '（' + src + '）'); continue; }
+    if (monsterSeen.has(id)) { errors.push('同じ敵に 2 つの素材が割り当てられています：' + id); continue; }
+    monsterSeen.add(id);
+    const mm = MONSTER_MOTIONS[id];
+    let total = 0;
+    for (const act of MONSTER_ACTS) {
+      const m = (meta.actions || {})[act];
+      if (!m) { warnings.push(`動作がありません：${src} の ${act}（${id}）`); continue; }
+      const rel = tier.dir + '/' + path.basename(m.path || (src + '_' + act + '.webp'));
+      const e = fileEntry(rel);
+      if (!e) continue;
+      const n = m.frame_count | 0, fw = m.frame_width | 0, fh = m.frame_height | 0;
+      if (!n || e.w !== n * fw || e.h !== fh) { errors.push(`コマ数・大きさが合いません：${rel}（画像 ${e.w}×${e.h}、JSON ${n}コマ×${fw}×${fh}）`); continue; }
+      e.frames = n; e.fw = fw; e.fh = fh;
+      if (Array.isArray(m.anchor_px)) { e.ax = m.anchor_px[0]; e.ay = m.anchor_px[1]; }
+      if (m.preview_frame_ms) e.ms = m.preview_frame_ms;
+      e.loop = m.loop ? 1 : 0;
+      if (mm.facing === 'left') e.face = -1;
+      e.bh = mm.bodyPx;
+      e.src = src;
+      entries['manim/' + id + '_' + act] = e;
+      total += n;
+    }
+    if (meta.frame_total && total !== meta.frame_total) warnings.push(`${name}：コマの合計 ${total} が frame_total ${meta.frame_total} と異なります`);
+  }
+}
+for (const [id, m] of Object.entries(MONSTER_MOTIONS)) {
+  if (!monsterSeen.has(id) && fs.existsSync(path.join(ASSETS, MONSTER_TIERS[m.tier].dir))) warnings.push('モンスターの素材が見つかりません：' + id + '（' + m.src + '）');
+}
 for (const [k, e] of Object.entries(entries)) if (k.startsWith('banim/') || k.startsWith('manim/')) e.px = 1;
 
 // ---- 書き出し ----
@@ -248,7 +291,7 @@ const rows = [
   ['フィールド配置物', 'prop', null], ['エフェクト', 'fx', null],
   ['将来用エリート（戦闘/絵）', 'belite', null], ['将来用エリート絵', 'ielite', null], ['将来用巨大ボス', 'bgiant', null], ['将来用巨大ボス絵', 'igiant', null],
   ['将来用隠しボス', 'bhidden', null], ['将来用隠しボス絵', 'ihidden', null],
-  ['正式アニメーション', 'banim', charIds.size * ANIMS.length], ['敵アニメーション', 'manim', null], ['カットイン', 'cutin', charIds.size],
+  ['正式アニメーション', 'banim', charIds.size * ANIMS.length], ['敵アニメーション', 'manim', Object.keys(MONSTER_MOTIONS).length * MONSTER_ACTS.length], ['カットイン', 'cutin', charIds.size],
 ];
 console.log('画像素材の登録状況（提供素材 ' + (pack.assets || []).length + ' 点）');
 for (const [label, cat, total] of rows) console.log(`  ${label.padEnd(14, '　')} ${String(count(cat)).padStart(4)}${total ? ' / ' + total : ''}`);

@@ -15,7 +15,7 @@
 //     fx/{名前}               エフェクト静止画（100 種）
 //     ground/{ワールドID}     戦闘用の地面テクスチャ（dim＝明るい世界を暗くする量）
 //     banim/{キャラID}_{anim}  正式アニメーション（横並びの正方形コマ。あれば静止画より優先）
-//     manim/{敵ID}_{anim}      敵の正式アニメーション（将来用）
+//     manim/{敵ID}_{動作}      敵の正式アニメーション（js/data/monsterMotions.js。動作は MONSTER_ACTS の 12 種）
 //     fxsheet/{名前}          エフェクトのアニメーション（将来用）
 //   ── UI（高品質イラスト） ──
 //     portrait/{キャラID}  chibi/{キャラID}  card/{キャラID}  cutin/{キャラID}
@@ -117,6 +117,25 @@ export function preloadAssets(list, timeout = 2500) {
 }
 
 function clearScaled() { scaled.clear(); canvasBytes = 0; }
+/**
+ * そのカテゴリのうち keep（ID の集合）に無い素材の画像と縮小キャッシュを手放す（端末メモリの節約）。
+ *   戦闘開始時に、このステージに出ないモンスターのアニメーションを手放すのに使う。必要になればまた読み込まれる
+ */
+export function releaseAssets(cat, keep) {
+  const pre = cat + '/';
+  let n = 0;
+  for (const k of [...images.keys()]) if (k.startsWith(pre) && !keep.has(k.slice(pre.length))) { images.delete(k); n++; }
+  for (const k of [...scaled.keys()]) {
+    if (!k.startsWith(pre)) continue;
+    const rest = k.slice(pre.length);
+    const cut = rest.search(/[#@]/);
+    if (keep.has(cut < 0 ? rest : rest.slice(0, cut))) continue;
+    const c = scaled.get(k);
+    canvasBytes -= c.width * c.height * 4;
+    scaled.delete(k);
+  }
+  return n;
+}
 function remember(key, c) {
   scaled.set(key, c);
   canvasBytes += c.width * c.height * 4;

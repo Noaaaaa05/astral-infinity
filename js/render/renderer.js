@@ -9,8 +9,9 @@ import { Ground } from './background.js';
 import { FieldProps } from './field.js';
 import { fieldArtOf } from '../data/worldArt.js';
 import {
-  heroPose, enemyPose, defeatPose, enemyVis, basePose, HERO_VIS_H,
+  heroPose, enemyPose, defeatPose, enemyVis, basePose, HERO_VIS_H, monsterPose,
 } from './motion.js';
+import { MonsterAnimator, corpseFrame, corpseLength } from './monsterAnimator.js';
 import { fxFor, FX_DIR, WEAPON_TYPE_FX, elemOfColor, ultFxFor } from './fxArt.js';
 import {
   setSpriteScale, enemySprite, bossSprite, projSprite, pickupSprite, gemTier, flashOf, sprite,
@@ -18,7 +19,7 @@ import {
 import { heroSprite, heroSpriteKey, summonSprite, summonStyle } from './heroSprites.js';
 import { heroBox } from './charArt.js';
 import {
-  heroAssetSprite, assetSprite, assetSpriteFit, assetFrames, assetEntry, assetsEnabled, tintedSprite, outlinedSprite,
+  heroAssetSprite, assetSprite, assetSpriteFit, assetEntry, assetsEnabled, tintedSprite, outlinedSprite,
   hasCharAnims, resolveCharAnim, charAnimInfo, charSheetFace, animFrameSprite, animHotspot,
 } from './assets.js';
 import { HeroAnimator, motionProfileFor } from './heroAnimator.js';
@@ -57,6 +58,9 @@ export class BattleRenderer {
     this.pose = basePose();
     this.animator = new HeroAnimator(); // 正式アニメーション（スプライトシート）の再生管理
     this.animB = null;
+    // モンスターの正式アニメーション（monsterAnimator.js。素材の無い敵はこれまでどおり 1 枚絵＋仮アニメーション）
+    this.mon = new MonsterAnimator((type, act) => { const e = assetEntry('manim', type + '_' + act); return e ? { n: e.frames || 1, ms: e.ms || 100 } : null; });
+    this.cf = { act: null, f: 0, k: 0, alpha: 1 };
     // 魔術師の正式アニメーション：杖先の位置（主人公の足元からのずれ）・演出の合図の既読・必殺技の演出の待ち・着弾済みの弾
     this.staff = null; this.mageNow = false;
     this.sigSeen = { shot: 0, castPeak: 0, ultPeak: 0 };
@@ -401,13 +405,18 @@ export class BattleRenderer {
   drawEntities(g, b, heroTop = false) {
     const L = this.drawList; L.length = 0;
     const p = b.player;
+    const MA = this.useArt ? this.mon : null;
+    if (MA) MA.begin(b);
     for (const e of b.enemies) {
-      if (e.dead) { this.addCorpse(e); continue; }
-      if (!this.inView(e.x, e.y, e.r * 2 + 40)) continue;
+      if (e.dead) { this.addCorpse(e, b); continue; }
+      const iv = this.inView(e.x, e.y, e.r * 2 + 40);
+      if (MA) MA.update(e, iv); // 画面外は 4 フレームに 1 回だけ進める
+      if (!iv) continue;
       const vis = enemyVis(e);
       e.rsy = e.y + e.r * vis.foot;
       L.push(e);
     }
+    if (MA && MA.vanish.length) { for (const v of MA.vanish) this.addVanish(v); MA.vanish.length = 0; }
     for (const a of b.allies) { a.rsy = a.y; L.push(a); }
     p.rsy = p.y; L.push(p);
     // 立ち物（木・岩・柱…）
@@ -442,33 +451,93 @@ export class BattleRenderer {
     g.drawImage(sp.c, -w / 2, -h, w, h);
     g.restore();
   }
-  /** 撃破された敵の消滅演出（エンジンの敵オブジェクトは再利用されるので、必要な情報だけを写す） */
-  addCorpse(e) {
+  /**
+   * 撃破された敵の消滅演出（エンジンの敵オブジェクトは再利用されるので、必要な情報だけを写す）。
+   *   正式アニメーションのある敵：死亡 → 消滅を 1 回だけ再生（敵 ID ごとに 1 回。立ち上がらない）。
+   *   宝ゴブリンが逃げたとき（倒されずに消えた）は出現の逆再生で金貨の中へ消える。浮いている敵は死亡の間に地面へ落ちる
+   */
+  addCorpse(e, b) {
     if (e.corpseOf === e.id || !this.useArt || e.boss) return;
     e.corpseOf = e.id;
     if (this.corpses.length >= MAX_CORPSES || !this.inView(e.x, e.y, 40)) return;
     const vis = enemyVis(e);
+    const m = e.ma;
+    if (m && m.id === e.id && m.T && m.T.acts.death) {
+      const esc = e.hp > 0 && e.def.ai === 'flee' && !!m.spec.escape && !!b && b.phase === 'play';
+      const kind = esc ? 'vanish' : 'death';
+      this.corpses.push({
+        isCorpse: true, mon: m.T, kind, wpp: vis.size / m.spec.bodyPx, x: e.x, y: e.y + e.r * vis.foot,
+        fall: m.spec.fly && !esc ? e.r * 0.9 : 0, flip: this.mon.flipOf(e, m), t: 0, len: corpseLength(m.T.acts, kind), elite: e.elite, size: vis.size,
+      });
+      return;
+    }
     const sp = this.enemySprite(e, vis);
     if (!sp) return;
     this.corpses.push({ isCorpse: true, sp, x: e.x, y: e.y + e.r * vis.foot, flip: this.enemyFlip(e), t: 0, elite: e.elite, size: vis.size });
   }
+  /** 瞬間移動で元の位置から消える（出現の逆再生） */
+  addVanish(v) {
+    const e = v.e, m = e.ma;
+    if (!m || !m.T || this.corpses.length >= MAX_CORPSES || !this.inView(v.x, v.y, 40)) return;
+    const vis = enemyVis(e);
+    this.corpses.push({
+      isCorpse: true, mon: m.T, kind: 'vanish', wpp: vis.size / m.spec.bodyPx, x: v.x, y: v.y + e.r * vis.foot,
+      fall: 0, flip: v.flip, t: 0, len: corpseLength(m.T.acts, 'vanish'), elite: e.elite, size: vis.size,
+    });
+  }
   updateCorpses(dt) {
     const C = this.corpses;
-    for (let i = C.length - 1; i >= 0; i--) { C[i].t += dt; if (C[i].t >= DEFEAT_T) { C[i] = C[C.length - 1]; C.pop(); } }
+    // 正式アニメーションの消滅は戦闘時間で進める（一時停止・時間停止で止まる）。大量に倒したときは早送りして数を抑える
+    const gdt = this.useArt ? this.mon.dt * (C.length > 24 ? 1.6 : 1) : dt;
+    for (let i = C.length - 1; i >= 0; i--) {
+      const c = C[i];
+      c.t += c.mon ? gdt : dt;
+      if (c.t >= (c.mon ? c.len : DEFEAT_T)) { C[i] = C[C.length - 1]; C.pop(); }
+    }
   }
   drawCorpse(g, c) {
+    if (c.mon) { this.drawMonsterCorpse(g, c); return; }
     const k = c.t / DEFEAT_T;
     this.drawPosed(g, c.sp, c.x, c.y, defeatPose(k, this.pose), c.flip);
     if (k < 0.6 && !this.lowFx) this.drawFxImage(g, 'enemy_defeat', c.x, c.y - c.size * 0.35, c.size * (0.9 + k * 0.6), 0, (1 - k / 0.6) * 0.9);
   }
-  /** 敵の画像（正式アニメーション manim → 戦闘用 1 枚絵 bmon/bboss）。無ければ null */
+  drawMonsterCorpse(g, c) {
+    const F = corpseFrame(c.mon.acts, c.kind, c.t, this.cf);
+    if (!F) return;
+    const sp0 = animFrameSprite('manim', c.mon.type + '_' + F.act, F.f, c.wpp, this.s);
+    if (!sp0) return;
+    const P = this.pose;
+    P.sx = 1; P.sy = 1; P.rot = 0; P.dx = 0; P.dy = 0; P.alpha = F.alpha; P.flash = 0; P.tint = null; P.tintA = 0; P.after = false;
+    const y = c.y + (c.fall ? c.fall * Math.min(1, F.k * F.k * 1.3) : 0);
+    this.drawPosed(g, this.lowFx ? sp0 : outlinedSprite(sp0), c.x, y, P, c.flip);
+    if (c.kind === 'death' && c.t < 0.22 && !this.lowFx) this.drawFxImage(g, 'enemy_defeat', c.x, c.y - c.size * 0.35, c.size * (0.9 + c.t * 2), 0, (1 - c.t / 0.22) * 0.55);
+  }
+  /** 敵の画像（戦闘用 1 枚絵 bmon/bboss）。無ければ null。正式アニメーション（manim）は monsterSprite */
   enemySprite(e, vis) {
     if (!this.useArt) return null;
     const cat = e.boss ? 'bboss' : 'bmon';
     const id = e.boss ? e.bossId : e.type;
-    const n = assetFrames('manim', id + '_walk');
-    if (n) return assetSpriteFit('manim', id + '_walk', vis.size, this.s, Math.floor(this.time * 8 + (e.phase || 0)) % n, 1);
     return assetSpriteFit(cat, id, vis.size, this.s, 0, 1);
+  }
+  /**
+   * 正式アニメーションの今のコマ（monsterAnimator が決めたもの）。大きさは種類ごとに一定（待機 1 コマ目の長辺 ＝ vis.size）。
+   *   同じコマが続く間は前のスプライトをそのまま使う（毎フレームの検索・文字列を作らない）。
+   *   シートがまだ読み込まれていなければ待機の 1 コマ目、それも無ければ null（1 枚絵で描く）
+   */
+  monsterSprite(e, vis) {
+    const m = e.ma;
+    if (!m || m.id !== e.id || !m.T) return null;
+    const k = vis.size / m.spec.bodyPx;
+    if (m.sp && m.sa === m.act && m.sf === m.f && m.sk === k && m.ss === this.s) return m.sp;
+    let sp = animFrameSprite('manim', m.T.type + '_' + m.act, m.f, k, this.s);
+    if (sp) { m.sa = m.act; m.sf = m.f; m.sk = k; m.ss = this.s; }
+    else {
+      sp = animFrameSprite('manim', m.T.type + '_idle', 0, k, this.s);
+      m.sa = null;
+      if (!sp) return null;
+    }
+    if (sp !== m.sp) { m.sp = sp; m.so = null; }
+    return sp;
   }
   /** 素材の向き：左向きに描かれた素材は face を反転して扱う */
   enemyFlip(e) {
@@ -479,6 +548,10 @@ export class BattleRenderer {
     const r = e.r;
     const jump = e.jump || 0;
     const vis = enemyVis(e);
+    if (this.useArt && e.ma) {
+      const msp = this.monsterSprite(e, vis);
+      if (msp) { this.drawMonsterArt(g, b, e, msp, vis); return; }
+    }
     const asp = this.enemySprite(e, vis);
     if (asp) { this.drawEnemyArt(g, b, e, asp, vis); return; }
     this.drawSprite(g, sh, e.x, e.y + r * 0.8, r / 14 * (jump ? Math.max(0.4, 1 - jump / 250) : 1), e.alpha);
@@ -502,7 +575,41 @@ export class BattleRenderer {
     if (fuseBlink) this.drawSprite(g, flashOf('en_' + e.type + frame + flip + Math.round(r), sp), e.x + ox, e.y, 1, 0.7);
     this.drawEnemyStatus(g, b, e, r);
   }
-  /** 提供素材の敵：足元の影 → オーラ → 本体（仮アニメーション）→ 状態表示 */
+  /**
+   * 正式アニメーションの敵：足元の影 → エリートのオーラ → 本体（コマ送り。変形しない）→ 状態表示。
+   *   影・オーラ・HP バーの位置は種類ごとの大きさで決める（コマごとに揺れない）
+   */
+  drawMonsterArt(g, b, e, sp, vis) {
+    const m = e.ma;
+    const t = b.timeStop > 0 ? 0 : this.time;
+    const footY = e.y + e.r * vis.foot;
+    const P = monsterPose(e, t, vis, this.pose);
+    const flip = this.mon.flipOf(e, m);
+    const fly = vis.foot === 0;
+    const H = vis.size * 0.86;
+    const a = e.alpha === undefined ? 1 : e.alpha;
+    const shw = vis.size * (fly ? 0.36 : 0.5);
+    this.drawSprite(g, this.shadow(), e.x, fly ? e.y + e.r * 0.9 : footY - 1, shw / 20, (fly ? 0.55 : 0.85) * a);
+    if (e.elite) {
+      const pulse = 1 + Math.sin(this.time * 6) * 0.06;
+      this.drawSprite(g, this.glow('#ffcf3f', 40), e.x, footY - H * 0.45, H / 60 * pulse, 0.55);
+      g.strokeStyle = 'rgba(255,214,90,' + (0.55 + Math.sin(this.time * 6) * 0.2) + ')'; g.lineWidth = 2;
+      g.beginPath(); g.ellipse(e.x, footY - 1, shw * 0.6, shw * 0.2, 0, 0, TAU); g.stroke();
+    }
+    if (P.after && !this.lowFx) { // 突進の残像
+      const dx = -(e.vx || (e.face || 1) * 60) * 0.05, dy = -(e.vy || 0) * 0.05;
+      for (let i = 2; i >= 1; i--) {
+        const a0 = P.alpha;
+        P.alpha = a0 * 0.22 * (3 - i);
+        this.drawPosed(g, sp, e.x + dx * i, footY + dy * i, P, flip, e.def.c1 || '#ffffff');
+        P.alpha = a0;
+      }
+    }
+    const osp = this.lowFx ? sp : (m.so || (m.so = outlinedSprite(sp)));
+    this.drawPosed(g, osp, e.x, footY, P, flip);
+    this.drawEnemyStatus(g, b, e, e.r, H, footY);
+  }
+  /** 提供素材の敵（1 枚絵）：足元の影 → オーラ → 本体（仮アニメーション）→ 状態表示 */
   drawEnemyArt(g, b, e, sp, vis) {
     const t = b.timeStop > 0 ? 0 : this.time;
     const footY = e.y + e.r * vis.foot;

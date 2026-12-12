@@ -2,7 +2,7 @@
 // 静止画用の仮アニメーション（独立モジュール）
 //   提供素材は 1 枚絵なので、拡大縮小・傾き・移動・点滅・残像で動きを付ける。
 //   正式なスプライトシート（banim/manim）が追加されたら renderer がそちらを優先し、
-//   ここでは「コマを変形しない」軽い動き（被弾の点滅・死亡時のフェードなど）だけを使う。
+//   ここでは「コマを変形しない」軽い動き（被弾の点滅・死亡時のフェードなど）だけを使う（formalPose・monsterPose）。
 //
 //   見た目の大きさ（VIS）は当たり判定（engine の r）とは別に管理する。
 //   pose = { sx, sy, rot, dx, dy, alpha, flash, tint, tintA, after }
@@ -202,6 +202,23 @@ export function enemyPose(e, t, vis, out = basePose()) {
     if (e.enter > 0) { const q = Math.min(1, e.enter / 1.2); P.alpha *= 1 - q * 0.9; P.dy -= q * 40; P.sx *= 1 - q * 0.3; P.sy *= 1 + q * 0.3; P.flash = Math.max(P.flash, q * 0.6); }
     if (e.phaseIdx > 0) { P.tint = P.tint || '#ff2a2a'; P.tintA = Math.max(P.tintA, 0.16 + Math.sin(t * 7) * 0.1); P.dx += Math.sin(t * 31) * 0.8; }
   }
+  return P;
+}
+
+/**
+ * モンスターの正式アニメーション（コマ送り）のとき：動きはコマに描かれているので、伸縮・傾きは加えない。
+ * 足すのは画像を変形しない合図だけ：浮いている敵のゆっくりした上下（位置だけ）、突進の残像、突進の溜めの震え（位置だけ）、
+ * 自爆前の赤い点滅（ゲームの予兆）、被弾の短い白フラッシュ、凍結の色。
+ */
+export function monsterPose(e, t, vis, out = basePose()) {
+  const P = out;
+  P.sx = 1; P.sy = 1; P.rot = 0; P.dx = 0; P.dy = 0; P.alpha = e.alpha === undefined ? 1 : e.alpha; P.flash = 0; P.tint = null; P.tintA = 0; P.after = false;
+  if (vis.foot === 0) P.dy = Math.sin((t + (e.phase || 0)) * 2.4) * 2.2 - 2;
+  if (e.state === 'dash') P.after = true;
+  if (e.shake) P.dx = (Math.random() - 0.5) * 2;
+  if (e.state === 'fuse') { P.tint = '#ff3020'; P.tintA = Math.floor(t * 14) % 2 ? 0.42 : 0.1; }
+  if (e.hitFlash > 0) P.flash = 0.6 * Math.min(1, e.hitFlash / 0.08);
+  if (e.frozenT > 0) { P.tint = '#9fe8ff'; P.tintA = 0.45; P.dy = 0; P.dx = 0; }
   return P;
 }
 

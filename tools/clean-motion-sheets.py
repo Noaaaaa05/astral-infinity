@@ -10,6 +10,7 @@
 #       なじみ（RGB すべて >= 215）を透明にする（光輪の輪の内側など、透過が届かなかった白い背景）。
 #       白い髪のハイライトなども同じ条件に当てはまることがあるので、必ずコマを見て確かめてから使う（小さくしすぎない）
 #       --core 230 で「真っ白」の基準を下げる（少し灰色がかった背景残り。初期値 244）
+#       --ymin 92 で、塊の中心がコマの上から 92px より下にあるものだけにする（足のあいだの背景残りだけを消すとき）
 #   python3 tools/clean-motion-sheets.py fill {ID} [--min 4] [--dark 1.0] [--dry]
 #       体に空いた穴：不透明な画素に囲まれた透明な部分（外につながっていない）のうち --min 画素以上を、
 #       周りの色で外側から順に埋める（不透明にする）。--dark で埋めた色を暗くする（口の中など）。
@@ -79,12 +80,12 @@ def defringe_frame(fr):
     return n
 
 
-def pockets_frame(fr, big, core=244):
+def pockets_frame(fr, big, core=244, ymin=0):
     mn = fr[:, :, :3].astype(int).min(2)
     op = fr[:, :, 3] > 0
     rm = np.zeros(mn.shape, bool)
     for pts in components(op & (fr[:, :, 3] > 200) & (mn >= core)):
-        if len(pts) >= big:
+        if len(pts) >= big and sum(y for y, _ in pts) / len(pts) >= ymin:
             for y, x in pts:
                 rm[y, x] = True
     if not rm.any():
@@ -166,7 +167,7 @@ def parse_only(spec):
     return out
 
 
-def run(mode, cid, big, dry, kind='char', only=None, dark=1.0, core=244, light=False, fur=False):
+def run(mode, cid, big, dry, kind='char', only=None, dark=1.0, core=244, light=False, fur=False, ymin=0):
     total = {}
     for act in ACTSETS[kind]:
         if only is not None and act not in only:
@@ -183,7 +184,7 @@ def run(mode, cid, big, dry, kind='char', only=None, dark=1.0, core=244, light=F
             if mode == 'defringe':
                 n += defringe_frame(fr)
             elif mode == 'pockets':
-                n += pockets_frame(fr, big, core)
+                n += pockets_frame(fr, big, core, ymin)
             else:
                 n += fill_frame(fr, big, dark, light, fur)
         total[act] = n
@@ -200,4 +201,4 @@ if __name__ == '__main__':
     mode = sys.argv[1]
     big = int(arg('--min', 60 if mode == 'pockets' else 4))
     for cid in sys.argv[2].split(','):
-        run(mode, cid, big, '--dry' in sys.argv, arg('--kind', 'char'), parse_only(arg('--only', None)), float(arg('--dark', 1.0)), int(arg('--core', 244)), '--light' in sys.argv, '--fur' in sys.argv)
+        run(mode, cid, big, '--dry' in sys.argv, arg('--kind', 'char'), parse_only(arg('--only', None)), float(arg('--dark', 1.0)), int(arg('--core', 244)), '--light' in sys.argv, '--fur' in sys.argv, int(arg('--ymin', 0)))

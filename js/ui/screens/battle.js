@@ -17,7 +17,8 @@ import { computeStats } from '../../systems/stats.js';
 import { deployChar } from '../../systems/characters.js';
 import { applyBattleResult } from '../../systems/rewards.js';
 import { skillIconURL, icon } from '../../render/icons.js';
-import { preloadAssets, assetURL, assetCssUrl, ANIMS } from '../../render/assets.js';
+import { preloadAssets, releaseAssets, assetURL, assetCssUrl, ANIMS } from '../../render/assets.js';
+import { MONSTER_MOTIONS, MONSTER_ACTS } from '../../data/monsterMotions.js';
 import { ENEMIES } from '../../data/enemies.js';
 import { ultFxFor } from '../../render/fxArt.js';
 import { fieldArtOf, fieldPropNames } from '../../data/worldArt.js';
@@ -87,6 +88,13 @@ function preloadBattleAssets(stage, charId, charDef) {
   }
   for (const k of [...enemies]) if (ENEMIES[k] && ENEMIES[k].split) enemies.add(ENEMIES[k].split);
   for (const k of enemies) list.push(['bmon', k]);
+  // モンスターの正式アニメーション（12 動作）。このステージに出ない種類のものは手放す（同じ種類の敵は同じ画像を共有する）
+  const keepAnim = new Set();
+  for (const k of enemies) {
+    if (!MONSTER_MOTIONS[k]) continue;
+    for (const a of MONSTER_ACTS) { list.push(['manim', k + '_' + a]); keepAnim.add(k + '_' + a); }
+  }
+  releaseAssets('manim', keepAnim);
   const art = fieldArtOf(stage);
   list.push(['ground', art.world]);
   for (const n of fieldPropNames(art)) list.push(['prop', n]);
