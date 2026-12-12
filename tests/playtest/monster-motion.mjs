@@ -238,7 +238,9 @@ async function runMonster(page, id) {
     if (SHOTS) await shotWhen(page, eid, path.join(dir, 'move-' + (side > 0 ? 'right' : 'left') + '.png'), () => true, 200);
     const L = await track(page, eid);
     const last = L.slice(-6);
-    R.facingCheck[side > 0 ? 'enemyRight' : 'enemyLeft'] = { expect: -side, drawn: [...new Set(last.map((r) => r.drawn))], ok: last.length > 0 && last.every((r) => r.drawn === -side) };
+    // 逃げる敵（宝ゴブリン）は走っていく向きを向く。止めても左右にふらつく（エンジンの逃走は横揺れ 40/秒）ので、動いている向きと比べる
+    const want = (r) => (def.ai === 'flee' && Math.abs(r.vx) > 8 ? Math.sign(r.vx) : -side);
+    R.facingCheck[side > 0 ? 'enemyRight' : 'enemyLeft'] = { expect: def.ai === 'flee' ? 'move' : -side, drawn: [...new Set(last.map((r) => r.drawn))], ok: last.length > 0 && last.every((r) => r.drawn === want(r)) };
   }
   await enemy(page, eid, 'e.ma.prio = 0; e.ma.loop = false; return true;');
   // ---- 被弾（続けて当たっても間隔を空ける）----
@@ -361,7 +363,8 @@ async function runMonster(page, id) {
       const L = await track(page, sid);
       const by = (st) => L.filter((r) => r.st === st);
       const pct = (arr, act) => (arr.length ? arr.filter((r) => r.act === act).length / arr.length : 0);
-      const aim = by('aim'), dash = by('dash'), rest = by('rest');
+      // 出現の途中に溜めへ入ったときは、出現を終えてから溜めの動作（残り時間に合わせて）。出現のコマは数えない
+      const aim = by('aim').filter((r) => r.act !== 'spawn'), dash = by('dash'), rest = by('rest');
       R.sync[elite ? 'eliteCharge' : 'charge'] = {
         aim: { n: aim.length, act: S.aim, pct: +pct(aim, S.aim).toFixed(2), frames: framesOf(aim, S.aim) }, dash: { n: dash.length, pct: +pct(dash, 'run').toFixed(2) }, rest: { n: rest.length, act: S.rest, pct: +pct(rest, S.rest).toFixed(2) },
         ok: aim.length > 0 && pct(aim, S.aim) >= 0.9 && pct(dash, 'run') >= 0.9 && pct(rest, S.rest) >= 0.8,
@@ -397,7 +400,7 @@ async function runMonster(page, id) {
     const faceOk = moving.filter((r) => r.drawn === Math.sign(r.vx)).length;
     const before = await st(page, () => window.__battle.b.pickups.length);
     await enemy(page, sid, 'e.life = 0.05; return true;');
-    if (SHOTS) await shotWhen(page, sid, path.join(dir, 'escape.png'), (r) => r.kind === 'vanish' && r.f === 1, 3000, true);
+    if (SHOTS) await shotWhen(page, sid, path.join(dir, 'escape.png'), (r) => r.kind === 'vanish' && r.f === 2, 3000, true);
     await wait(900);
     const after = await st(page, () => window.__battle.b.pickups.length);
     const c = await corpses(page, sid);
