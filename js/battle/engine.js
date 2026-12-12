@@ -15,6 +15,7 @@ import { elementMul, ELEMENTS } from '../data/elements.js';
 import { WEAPONS, EVOLUTIONS, PASSIVES, weaponParams } from '../data/battleSkills.js';
 import { updateEnemy } from './enemyAI.js';
 import { createBossEntity, updateBoss } from './bossAI.js';
+import { isGiant, createGiantEntity, updateGiant, giantOnHit, giantOnDeath, startGiantWarning, updateGiantWorld, pathPos, applyPlayerStatus as applyGiantStatus } from './giantAI.js';
 import { BEHAVIORS } from './weapons.js';
 import { startUlt, updateUlts } from './ultimates.js';
 import { rollChoices, applyChoice, openChest } from './upgrades.js';
@@ -248,6 +249,7 @@ export class Battle {
       return;
     }
     this.updatePlayer(dt);
+    if (this.gw) updateGiantWorld(this, dt); // 巨大ボス：WARNING → 出現・床・状態異常・引き寄せ
     if (this.phase === 'play') { this.updateSpawner(dt); this.checkObjective(); }
     if (this.timeStop > 0) {
       this.timeStop -= dt;
@@ -273,7 +275,7 @@ export class Battle {
     }
     if (this.phase === 'clearing') {
       this.clearT += dtReal;
-      if (this.clearT > 2.4) this.finish(true);
+      if (this.clearT > (this.giantKilled ? 4.6 : 2.4)) this.finish(true); // 巨大ボスは討伐演出のぶん長く
     }
   }
 
@@ -293,8 +295,10 @@ export class Battle {
       const sp = 900;
       p.x += p.dashDirX * sp * dt; p.y += p.dashDirY * sp * dt;
       if (this.fxScale > 0 && this.rng() < 0.9) this.addPart(p.x, p.y - 14, 0, 0, 0.25, 10, this.charColor(), 'ghost');
+    } else if (p.frozenT > 0) {
+      // 凍結中（巨大ボスの攻撃。最大 0.6 秒・その間は無敵）は動けない
     } else if (p.moving) {
-      const spd = st.move * Math.min(1, il);
+      const spd = st.move * Math.min(1, il) * (p.moveMul || 1);
       p.x += ix * spd * dt; p.y += iy * spd * dt;
     }
     // 闘技場
@@ -326,7 +330,7 @@ export class Battle {
 
   requestDash() {
     const p = this.player;
-    if (this.phase !== 'play' || p.dashCharges <= 0 || p.dashT > 0 || this.awaitingChoice) return false;
+    if (this.phase !== 'play' || p.dashCharges <= 0 || p.dashT > 0 || this.awaitingChoice || p.frozenT > 0) return false;
     let dx = this.input.x, dy = this.input.y;
     const l = Math.hypot(dx, dy);
     if (l < 0.1) { dx = p.dirX; dy = p.dirY; } else { dx /= l; dy /= l; }
@@ -418,7 +422,8 @@ export class Battle {
   updateSpawner(dt) {
     const w = this.currentWave();
     let rate = w.rate * (1 + this.t / 300);
-    if (this.boss) rate *= 0.35;
+    if (this.boss) rate *= this.boss.giant ? 0.22 : 0.35;
+    if (this.gw && this.gw.introT > 0) rate = 0; // 巨大ボスの WARNING・登場演出の間は出さない
     if (this.objective.type === 'kills' || this.objective.type === 'elites') rate *= 1.1;
     this.spawnAcc += rate * dt;
     const cap = Math.min(this.maxEnemies, w.cap * (this.gim.has('swarm') ? 1.4 : 1) + 40);
@@ -441,13 +446,18 @@ export class Battle {
     }
     // ボス
     const obj = this.objective;
-    if (obj.type === 'boss' && !this.bossWarned && this.t >= obj.at - 3) {
+    if (obj.type === 'boss' && !this.bossWarned && isGiant(obj.boss) && this.t >= obj.at) {
+      // 巨大ボス：WARNING（約 2.6 秒・タップで飛ばせる）→ 出現 → 登場演出。雑魚・敵弾は消える
+      this.bossWarned = true;
+      for (const e of this.enemies) if (!e.dead && !e.boss) { e.dead = true; if (!this.headless) this.addFx({ type: 'puff', x: e.x, y: e.y, r: e.r * 1.4, life: 0.4, color: '#ffffff' }); }
+      startGiantWarning(this, obj.boss);
+    } else if (obj.type === 'boss' && !this.bossWarned && !isGiant(obj.boss) && this.t >= obj.at - 3) {
       this.bossWarned = true;
       this.emit('bossWarning', { boss: obj.boss });
       this.schedule(3, () => this.spawnBoss(obj.boss));
     }
     // 隠しボス（ランダム出現）
-    if (this.mimicAt > 0 && this.t >= this.mimicAt && !this.mimic && !this.boss) {
+    if (this.mimicAt > 0 && this.t >= this.mimicAt && !this.mimic && !this.boss && !this.stage.giant) {
       this.mimicAt = -1;
       this.emit('bossWarning', { boss: 'mimic', hidden: true });
       this.schedule(2.5, () => { this.mimic = this.spawnBoss('mimic', true); });
@@ -541,6 +551,17 @@ export class Battle {
 
   spawnBoss(id, hidden) {
     const p = this.player;
+    if (isGiant(id)) {
+      // 巨大ボス：プレイヤーの上（画面の中）に出現。闘技場はプレイヤーの位置を中心に
+      const e = this.spawnEnemy('slime', p.x, p.y - 290, { force: true });
+      createGiantEntity(this, e, id);
+      this.boss = e; this.bossSpawned = true;
+      this.arena = { x: p.x, y: p.y - 60, r: 640 };
+      this.emit('bossSpawn', { boss: id, giant: true });
+      this.emit('giantSpawn', { boss: id });
+      this.emit('shake', { amt: 20 });
+      return e;
+    }
     const a = this.rng() * Math.PI * 2;
     const def = BOSSES[id];
     const e = this.spawnEnemy('slime', p.x + Math.cos(a) * 320, p.y + Math.sin(a) * 320, { force: true });
@@ -582,7 +603,8 @@ export class Battle {
       if (e.slowT > 0) { e.slowT -= dt; if (e.slowT <= 0) e.slowF = 1; }
       if (e.dead) continue;
       if (frozen) continue;
-      if (e.boss) updateBoss(this, e, dt);
+      if (e.giant) updateGiant(this, e, dt);
+      else if (e.boss) updateBoss(this, e, dt);
       else updateEnemy(this, e, dt);
       // ノックバック
       if (e.kvx || e.kvy) {
@@ -617,7 +639,7 @@ export class Battle {
       }
       // 接触ダメージ
       const rr = e.r + p.r - 4;
-      if (d2 < rr * rr && e.atk > 0 && !e.jump && e.alpha > 0.5) this.hurtPlayer(e.atk, e.x, e.y);
+      if (d2 < rr * rr && e.atk > 0 && !e.jump && e.alpha > 0.5 && !e.noTouch) this.hurtPlayer(e.touchAtk || e.atk, e.x, e.y);
     }
   }
 
@@ -647,6 +669,7 @@ export class Battle {
     if (e.markT > 0) m *= 1.15;
     if (e.curseT > 0) m *= 1.15;
     if (e.boss) m *= 1 + st.bossDmg;
+    if (e.dmgTakenMul) m *= e.dmgTakenMul; // 巨大ボスのブレイク・弱点露出
     if (o.summon) m *= st.summonDmg;
     const sp = this.special;
     if (sp.lowHpDmg) m *= 1 + sp.lowHpDmg * (1 - p.hp / p.maxHp);
@@ -677,6 +700,7 @@ export class Battle {
     if (this.timeStop > 0) e.tsDmg += dmg;
     else e.hp -= dmg;
     e.hitFlash = 0.08;
+    if (e.giant) giantOnHit(this, e, dmg);
     if (dmg > this.maxHit) this.maxHit = dmg;
     if (tier === 4) { this.godCrits++; this.emit('godcrit', {}); this.slowmo(0.2, 0.25); }
     else if (tier === 3) this.emit('shake', { amt: 5 });
@@ -836,6 +860,7 @@ export class Battle {
   }
 
   onBossDeath(e) {
+    if (e.giant) { this.onGiantDeath(e); return; }
     const hidden = e.bossDef.hidden;
     this.addFx({ type: 'bossDeath', x: e.x, y: e.y, r: e.r, life: 2.0, color: e.bossDef.c2 });
     this.emit('bossDefeat', { boss: e.bossId, hidden });
@@ -866,6 +891,28 @@ export class Battle {
     }
   }
 
+  /** 巨大ボスの撃破：攻撃・召喚をすべて止め、報酬（戦利品）は 1 回だけ。討伐演出のあとでクリア */
+  onGiantDeath(e) {
+    if (this.giantKilled) return;
+    giantOnDeath(this, e);
+    this.giantKilled = e.bossId;
+    this.giantUsed = Object.assign({}, e.g.used); // 使った攻撃の回数（シミュレーション・テスト用）
+    this.bossKilled = null;
+    this.emit('shake', { amt: 26 });
+    this.slowmo(0.28, 1.6);
+    this.kills++;
+    const st = this.st;
+    for (let i = 0; i < 16; i++) this.dropPickup('xp', e.x + (this.rng() - 0.5) * 160, e.y + (this.rng() - 0.5) * 160, 12);
+    this.dropPickup('chest', e.x, e.y, 3);
+    this.dropPickup('gold', e.x + 26, e.y, 160);
+    this.dropPickup('diamond', e.x - 26, e.y, Math.round((30 + this.rng() * 20) * st.diamondMul));
+    this.player.ult = Math.min(100, this.player.ult + 30);
+    this.player.iframes = Math.max(this.player.iframes, 3);
+    this.boss = null; this.arena = null;
+    if (this.gw) this.gw.floors.length = 0;
+    if (this.objective.type === 'boss') this.startClear();
+  }
+
   // ------------------------------------------------------------
   // 目標
   // ------------------------------------------------------------
@@ -874,7 +921,7 @@ export class Battle {
     if (o.type === 'survive') return { cur: Math.min(this.t, o.time), max: o.time };
     if (o.type === 'kills') return { cur: Math.min(this.kills, o.count), max: o.count };
     if (o.type === 'elites') return { cur: Math.min(this.eliteKills, o.count), max: o.count };
-    return { cur: this.bossKilled || this.hiddenKilled ? 1 : 0, max: 1 };
+    return { cur: this.bossKilled || this.hiddenKilled || this.giantKilled ? 1 : 0, max: 1 };
   }
   checkObjective() {
     const o = this.objective;
@@ -897,6 +944,7 @@ export class Battle {
       this.addFx({ type: 'puff', x: e.x, y: e.y, r: e.r * 1.5, life: 0.5, color: '#ffffff' });
     }
     this.ebullets.length = 0; this.telegraphs.length = 0;
+    if (this.gw) { this.gw.floors.length = 0; this.gw.timers.length = 0; }
   }
   finish(cleared) {
     if (this.over) return;
@@ -914,7 +962,7 @@ export class Battle {
   summary(cleared) {
     return {
       battleId: this.battleId, stageId: this.stage.id, cleared: !!cleared, time: this.t, kills: this.kills,
-      eliteKills: this.eliteKills, goldgobKills: this.goldgobKills, bossKilled: this.bossKilled, hiddenKilled: this.hiddenKilled,
+      eliteKills: this.eliteKills, goldgobKills: this.goldgobKills, bossKilled: this.bossKilled, hiddenKilled: this.hiddenKilled, giantKilled: this.giantKilled || null,
       goldCollected: this.goldCollected, diamondsCollected: this.diamondsCollected, goldMul: this.base.goldMul || 0,
       maxHit: new BigNum(this.maxHit, this.Sd).toJSON(), level: this.level, evolutions: this.evolutions, godCrits: this.godCrits,
       ults: this.ults, dashes: this.dashes, enemyKills: this.enemyKills,
@@ -1127,6 +1175,7 @@ export class Battle {
     const b = this.ebPool.pop() || {};
     b.x = x; b.y = y; b.vx = vx; b.vy = vy; b.dmg = dmg; b.r = o.r || 7; b.life = o.life || 5; b.t = 0;
     b.color = o.color || '#ff5a7a'; b.kind = o.kind || 'orb'; b.accel = o.accel || 0; b.curve = o.curve || 0;
+    b.path = null; b.onEnd = null; b.status = null; b.owner = 0;
     this.ebullets.push(b);
     return b;
   }
@@ -1135,7 +1184,22 @@ export class Battle {
     for (let i = eb.length - 1; i >= 0; i--) {
       const b = eb[i];
       b.t += dt;
-      if (b.t > b.life) { eb[i] = eb[eb.length - 1]; eb.pop(); this.ebPool.push(b); continue; }
+      if (b.t > b.life) {
+        if (b.onEnd) b.onEnd(this, b);
+        b.path = null; b.onEnd = null; b.status = null; b.owner = 0;
+        eb[i] = eb[eb.length - 1]; eb.pop(); this.ebPool.push(b); continue;
+      }
+      if (b.path) { // 巨大ボスの弾：予兆と同じ軌道（点の列）の上を進む
+        const q = pathPos(b.path, b.t);
+        b.vx = (q[0] - b.x) / Math.max(dt, 1e-3); b.vy = (q[1] - b.y) / Math.max(dt, 1e-3);
+        b.x = q[0]; b.y = q[1];
+        const rr = b.r + p.r - 5, dx = b.x - p.x, dy = b.y - p.y;
+        if (dx * dx + dy * dy < rr * rr && this.hurtPlayer(b.dmg, b.x, b.y)) {
+          if (b.status) applyGiantStatus(this, b.status);
+          b.onEnd = null; b.t = b.life + 1;
+        }
+        continue;
+      }
       if (b.curve) { const c = Math.cos(b.curve * dt), s = Math.sin(b.curve * dt); const vx = b.vx * c - b.vy * s; b.vy = b.vx * s + b.vy * c; b.vx = vx; }
       if (b.accel) { b.vx *= 1 + b.accel * dt; b.vy *= 1 + b.accel * dt; }
       b.x += b.vx * dt; b.y += b.vy * dt;
@@ -1146,9 +1210,14 @@ export class Battle {
       }
     }
   }
-  /** 攻撃予兆。shape: circle(r) / rect(ang,len,w) / ring(r1,r2) / cone(ang,r,half) */
+  /**
+   * 攻撃予兆。shape: circle(r) / rect(ang,len,w) / ring(r1,r2) / cone(ang,r,half) / path(pts,w：弾の軌道。判定は弾そのもの)
+   *   warn の間はダメージなし。warn の終わりに判定（dmg>0 のとき）。active>0 なら、その秒数のあいだ範囲が残り、入ると 1 回だけ当たる。
+   *   delay：その秒数たってから表示・時間を数え始める（順番に着弾する爆撃）。onHit：当たったとき（状態異常）
+   */
   addTelegraph(o) {
-    const t = Object.assign({ t: 0, warn: 1, color: '#ff3b3b', dmg: 0, hit: true }, o);
+    const t = Object.assign({ t: 0, warn: 1, color: '#ff3b3b', dmg: 0, hit: true, active: 0 }, o);
+    if (t.delay) { t.t = -t.delay; t.delay = 0; }
     this.telegraphs.push(t);
     return t;
   }
@@ -1169,19 +1238,39 @@ export class Battle {
       while (a < -Math.PI) a += Math.PI * 2;
       return Math.abs(a) < tg.half;
     }
+    if (tg.shape === 'path') { // 弾の軌道：折れ線からの距離
+      const P = tg.pts, lim = tg.w / 2 + r;
+      for (let i = 1; i < P.length; i++) {
+        const ax = P[i - 1][0], ay = P[i - 1][1], bx = P[i][0] - ax, by = P[i][1] - ay;
+        const l2 = bx * bx + by * by || 1;
+        const k = Math.max(0, Math.min(1, ((x - ax) * bx + (y - ay) * by) / l2));
+        const qx = ax + bx * k - x, qy = ay + by * k - y;
+        if (qx * qx + qy * qy < lim * lim) return true;
+      }
+      return false;
+    }
     return false;
   }
   updateTelegraphs(dt) {
     const p = this.player;
-    for (let i = this.telegraphs.length - 1; i >= 0; i--) {
-      const tg = this.telegraphs[i];
+    for (const tg of this.telegraphs.slice()) {
       tg.t += dt;
-      if (tg.follow && tg.t < tg.warn * 0.6) { tg.x = p.x; tg.y = p.y; }
-      if (tg.t >= tg.warn) {
-        if (tg.hit && tg.dmg > 0 && this.inTelegraph(tg, p.x, p.y, p.r - 4)) this.hurtPlayer(tg.dmg, tg.x, tg.y);
+      if (tg.t < 0) continue; // 順番待ち（delay）
+      const fol = tg.follow === true ? 0.6 : tg.follow || 0;
+      if (fol && tg.t < tg.warn * fol) { tg.x = p.x; tg.y = p.y; }
+      if (tg.t >= tg.warn && !tg.fired) {
+        tg.fired = true;
+        if (tg.hit && tg.dmg > 0 && this.inTelegraph(tg, p.x, p.y, p.r - 4) && this.hurtPlayer(tg.dmg, tg.x, tg.y)) { tg.didHit = true; if (tg.onHit) tg.onHit(this, tg); }
         if (tg.onFire) tg.onFire(this, tg);
         if (!this.headless) this.telegraphBurst(tg);
-        this.telegraphs.splice(i, 1);
+      }
+      if (tg.fired && !tg.didHit && tg.active > 0 && tg.t < tg.warn + tg.active && tg.hit && tg.dmg > 0) {
+        // 持続（active）：範囲が残っている間に入ると 1 回だけ当たる
+        if (this.inTelegraph(tg, p.x, p.y, p.r - 4) && this.hurtPlayer(tg.dmg, tg.x, tg.y)) { tg.didHit = true; if (tg.onHit) tg.onHit(this, tg); }
+      }
+      if (tg.fired && tg.t >= tg.warn + (tg.active || 0)) {
+        const k = this.telegraphs.indexOf(tg);
+        if (k >= 0) this.telegraphs.splice(k, 1);
       }
     }
   }
@@ -1190,7 +1279,7 @@ export class Battle {
     if (tg.shape === 'circle') this.addFx({ type: 'explosion', x: tg.x, y: tg.y, r: tg.r, life: 0.35, color: c, art });
     else if (tg.shape === 'ring') this.addFx({ type: 'ring', x: tg.x, y: tg.y, r0: tg.r1, r1: tg.r2, life: art ? 0.6 : 0.35, color: c, art });
     else if (tg.shape === 'rect') this.addFx({ type: 'beam', x: tg.x, y: tg.y, ang: tg.ang, len: tg.len, w: tg.w, life: art ? 0.55 : 0.3, color: c, art });
-    else if (tg.shape === 'cone') this.addFx({ type: 'cone', x: tg.x, y: tg.y, ang: tg.ang, r: tg.r, half: tg.half, life: 0.35, color: c });
+    else if (tg.shape === 'cone') this.addFx({ type: 'cone', x: tg.x, y: tg.y, ang: tg.ang, r: tg.r, half: tg.half, life: art ? 0.5 : 0.35, color: c, art });
     if (tg.dmg > 0) this.emit('sfx', { name: tg.sfx || 'explode' });
   }
   updateHazards(dt) {

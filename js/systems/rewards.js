@@ -6,9 +6,10 @@ import { BigNum } from '../core/bignum.js';
 import { rng as defaultRng } from '../core/rng.js';
 import { STAGE_BY_ID, stageScale } from '../data/stages.js';
 import { BOSSES } from '../data/enemies.js';
+import { GIANT_BOSSES } from '../data/giantBosses.js';
 import { newlyReached } from '../data/unlocks.js';
 import { addGold, recordMaxDamage } from '../state/state.js';
-import { rollDrop, createItem, INVENTORY_CAP, dismantleYield } from './equipment.js';
+import { rollDrop, createItem, INVENTORY_CAP, dismantleYield, itemTier } from './equipment.js';
 import { trackMission } from './missions.js';
 
 export const REWARD = {
@@ -17,8 +18,22 @@ export const REWARD = {
   bossFirstKill: 300,
   hiddenBossFirst: 3000,
   hiddenBossRepeat: 500,
+  // 巨大ボス（神域討伐）：初討伐・再討伐のダイヤ、覚醒石
+  giantFirstKill: 500,
+  giantRepeat: 40,
+  giantAwakenFirst: 8,
+  giantAwakenRepeat: 2,
 };
 
+/**
+ * 巨大ボスの戦利品：同じ格の通常ステージより 8 段先の出やすさで抽選し、格 minTier（1＝R、2＝SR）以上が出るまで引き直す。
+ *   既存のドロップ表（dropWeights・rollDrop）はそのまま使う
+ */
+export function giantDrop(n, rng, minTier) {
+  let it = null;
+  for (let i = 0; i < 40; i++) { it = rollDrop(n + 8, rng); if (itemTier(it) >= minTier) break; }
+  return it;
+}
 export function repeatDiamonds(n) { return Math.min(50, 10 + Math.round(n * 2)); }
 
 /**
@@ -38,7 +53,10 @@ export function applyBattleResult(state, sum, rng = defaultRng) {
   const cleared = !!sum.cleared;
   const prevRec = state.progress.cleared[String(stage.id)];
   const firstClear = cleared && !prevRec;
-  const out = { cleared, firstClear, gold: BigNum.ZERO, diamond: 0, stone: 0, awaken: 0, items: [], converted: null, lines: [], unlocks: [], newHidden: [] };
+  const out = { cleared, firstClear, gold: BigNum.ZERO, diamond: 0, stone: 0, awaken: 0, items: [], converted: null, lines: [], unlocks: [], newHidden: [], rare: [], giant: null };
+  // 巨大ボス：その戦闘で倒した巨大ボス（ステージの巨大ボスと一致するときだけ）
+  const giantId = stage.giant && sum.giantKilled && sum.giantKilled === stage.giantBoss && GIANT_BOSSES[sum.giantKilled] ? sum.giantKilled : null;
+  const giantFirst = !!giantId && !state.codex.bosses[giantId];
 
   // --- ゴールド ---
   const goldBase = (sum.goldCollected || 0) + (sum.kills || 0) * 0.8 + (cleared ? 120 : 30);
@@ -59,11 +77,17 @@ export function applyBattleResult(state, sum, rng = defaultRng) {
     const v = first ? REWARD.hiddenBossFirst : REWARD.hiddenBossRepeat;
     dia += v; out.lines.push({ label: first ? '隠しボス初討伐！' : '隠しボス討伐', diamond: v });
   }
+  if (giantId) {
+    const v = giantFirst ? REWARD.giantFirstKill : REWARD.giantRepeat;
+    dia += v; out.lines.push({ label: giantFirst ? '巨大ボス初討伐！' : '巨大ボス討伐', diamond: v });
+    out.giant = { id: giantId, first: giantFirst };
+  }
   out.diamond = dia;
   // --- 強化石・覚醒石 ---
   out.stone = Math.floor(((sum.kills || 0) / 30 + (sum.eliteKills || 0) * 2 + (sum.bossKilled ? 10 : 0) + (cleared ? 5 : 1)) * (1 + n * 0.08));
   if (sum.bossKilled) out.awaken += state.codex.bosses[sum.bossKilled] ? 1 : 5;
   if (sum.hiddenKilled) out.awaken += 10;
+  if (giantId) { out.stone += Math.round(15 * (1 + n * 0.08)); out.awaken += giantFirst ? REWARD.giantAwakenFirst : REWARD.giantAwakenRepeat; }
 
   // --- 装備ドロップ ---
   const equipOpen = (state.progress.maxStage || 0) >= 3 || (cleared && n >= 3);
@@ -72,6 +96,12 @@ export function applyBattleResult(state, sum, rng = defaultRng) {
     cnt = Math.min(8, cnt);
     for (let i = 0; i < cnt; i++) out.items.push(rollDrop(n, rng, (sum.bossKilled || sum.hiddenKilled) && i >= cnt - 2 ? 1 : 0));
     if (firstClear && n === 3) out.items.unshift(createItem('w_sword_1', rng, { source: 'gift' }), createItem('a_body_1', rng, { source: 'gift' }));
+  }
+  // 巨大ボスの戦利品：2〜3 個（格が上がりやすい）。初討伐は格がさらに上がりやすいレアドロップを 1 個（リザルトで演出）
+  if (giantId) {
+    const k = giantFirst ? 3 : 2;
+    for (let i = 0; i < k; i++) out.items.push(giantDrop(n, rng, 1));
+    if (giantFirst) { const it = giantDrop(n, rng, 2); out.items.push(it); out.rare.push(it); }
   }
 
   // --- 付与 ---
@@ -97,8 +127,9 @@ export function applyBattleResult(state, sum, rng = defaultRng) {
     rec.clears++;
     if (rec.bestTime === null || sum.time < rec.bestTime) rec.bestTime = Math.round(sum.time);
     state.progress.cleared[String(stage.id)] = rec;
-    if (!stage.hidden && stage.num > prevMax) state.progress.maxStage = stage.num;
-    state.progress.lastStage = stage.hidden ? state.progress.lastStage : Math.min(stage.num + 1, 20);
+    // 神域討伐（巨大ボス）は通常ステージの進行（最高到達・前回のステージ）を変えない
+    if (!stage.hidden && !stage.giant && stage.num > prevMax) state.progress.maxStage = stage.num;
+    state.progress.lastStage = stage.hidden || stage.giant ? state.progress.lastStage : Math.min(stage.num + 1, 20);
   }
   const reached = newlyReached(prevMax, state.progress.maxStage);
   for (const f of reached) { out.unlocks.push(f.id); if (!state.pendingUnlocks.includes(f.id)) state.pendingUnlocks.push(f.id); }
@@ -117,10 +148,11 @@ export function applyBattleResult(state, sum, rng = defaultRng) {
   if (sum.maxHit) recordMaxDamage(state, sum.maxHit);
   if (sum.bossKilled) { S.bossKills++; state.codex.bosses[sum.bossKilled] = (state.codex.bosses[sum.bossKilled] || 0) + 1; }
   if (sum.hiddenKilled) { S.hiddenKills++; S.bossKills++; state.codex.bosses[sum.hiddenKilled] = (state.codex.bosses[sum.hiddenKilled] || 0) + 1; }
+  if (giantId) { S.bossKills++; S.giantKills = (S.giantKills || 0) + 1; state.codex.bosses[giantId] = (state.codex.bosses[giantId] || 0) + 1; }
   for (const k in sum.enemyKills || {}) state.codex.enemies[k] = (state.codex.enemies[k] || 0) + sum.enemyKills[k];
   trackMission(state, 'kills', sum.kills || 0);
   if (cleared) trackMission(state, 'clears', 1);
-  if (sum.bossKilled || sum.hiddenKilled) trackMission(state, 'boss', 1);
+  if (sum.bossKilled || sum.hiddenKilled || giantId) trackMission(state, 'boss', 1);
   if (sum.ults) trackMission(state, 'ults', sum.ults);
 
   // --- 隠しステージ発見 ---

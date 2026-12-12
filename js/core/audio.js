@@ -26,6 +26,19 @@ export const BGM_THEMES = {
   boss: { bpm: 150, root: 52, scale: 'harm', prog: [0, 0, 5, 4], pad: 0.35, arp: 'fast', bass: 'heavy', drums: 'heavy', lead: 0.4, seed: 51 },
   gacha: { bpm: 84, root: 62, scale: 'lydian', prog: [0, 4, 1, 4], pad: 0.5, arp: 'sparkle', bass: 'long', drums: 'none', lead: 0.0, seed: 61 },
   result: { bpm: 96, root: 60, scale: 'major', prog: [0, 3, 4, 0], pad: 0.45, arp: 'slow', bass: 'long', drums: 'soft', lead: 0.3, seed: 71 },
+  // 巨大ボス（神域討伐）：ボスの属性・個性ごとの戦闘曲（手続き生成。音源ファイルは使わない）
+  giantFire: { bpm: 158, root: 50, scale: 'phryg', prog: [0, 1, 0, 6], pad: 0.32, arp: 'fast', bass: 'heavy', drums: 'heavy', lead: 0.42, seed: 101 },
+  giantIce: { bpm: 142, root: 54, scale: 'harm', prog: [0, 5, 3, 4], pad: 0.42, arp: 'sparkle', bass: 'heavy', drums: 'heavy', lead: 0.36, seed: 102 },
+  giantLight: { bpm: 148, root: 57, scale: 'harm', prog: [0, 3, 4, 4], pad: 0.4, arp: 'fast', bass: 'drive', drums: 'heavy', lead: 0.4, seed: 103 },
+  giantDeep: { bpm: 132, root: 45, scale: 'phryg', prog: [0, 0, 1, 6], pad: 0.5, arp: 'slow', bass: 'heavy', drums: 'half', lead: 0.3, seed: 104 },
+  giantWind: { bpm: 162, root: 52, scale: 'dorian', prog: [0, 6, 5, 4], pad: 0.3, arp: 'fast', bass: 'drive', drums: 'heavy', lead: 0.4, seed: 105 },
+  giantThunder: { bpm: 140, root: 43, scale: 'minor', prog: [0, 0, 5, 6], pad: 0.36, arp: 'fast', bass: 'heavy', drums: 'heavy', lead: 0.34, seed: 106 },
+  giantDark: { bpm: 136, root: 47, scale: 'harm', prog: [0, 1, 5, 4], pad: 0.48, arp: 'slow', bass: 'heavy', drums: 'heavy', lead: 0.38, seed: 107 },
+  giantTime: { bpm: 152, root: 55, scale: 'lydian', prog: [0, 1, 6, 4], pad: 0.4, arp: 'sparkle', bass: 'drive', drums: 'heavy', lead: 0.36, seed: 108 },
+  giantAstral: { bpm: 156, root: 59, scale: 'harm', prog: [0, 5, 6, 4], pad: 0.38, arp: 'sparkle', bass: 'heavy', drums: 'heavy', lead: 0.42, seed: 109 },
+  giantVoid: { bpm: 128, root: 42, scale: 'phryg', prog: [0, 1, 0, 1], pad: 0.55, arp: 'slow', bass: 'heavy', drums: 'half', lead: 0.3, seed: 110 },
+  giantCosmos: { bpm: 164, root: 49, scale: 'harm', prog: [0, 3, 1, 4], pad: 0.42, arp: 'fast', bass: 'heavy', drums: 'heavy', lead: 0.45, seed: 111 },
+  giantSky: { bpm: 146, root: 60, scale: 'major', prog: [0, 5, 3, 4], pad: 0.45, arp: 'sparkle', bass: 'drive', drums: 'heavy', lead: 0.4, seed: 112 },
 };
 
 class AudioSystem {
@@ -157,6 +170,11 @@ class AudioSystem {
         this._tone('sine', 55, 30, 1.0, 0.4, null, 0.55); break;
       case 'warning': if (!this._ok(name, 0.5)) return;
         for (let i = 0; i < 3; i++) { this._tone('square', 440, 440, 0.22, 0.1, null, i * 0.5); this._tone('square', 330, 330, 0.22, 0.1, null, i * 0.5 + 0.25); } break;
+      case 'roar': if (!this._ok(name, 0.8)) return; // 巨大ボスの咆哮（出現・形態変化）
+        this._noise(1.1, 0.5, 'lowpass', 700, 120, 0.9); this._tone('sawtooth', 140, 55, 1.0, 0.18); this._tone('square', 95, 48, 0.9, 0.08, null, 0.05); break;
+      case 'quake': if (!this._ok(name, 0.25)) return; this._noise(0.6, 0.45, 'lowpass', 300, 40, 0.7); this._tone('sine', 60, 30, 0.5, 0.35); break;
+      case 'giantWarn': if (!this._ok(name, 1)) return; // 巨大ボスの WARNING（低い警報を 2 回）
+        for (let i = 0; i < 2; i++) { this._tone('sawtooth', 220, 180, 0.5, 0.12, null, i * 0.8); this._tone('square', 110, 90, 0.5, 0.08, null, i * 0.8 + 0.02); this._noise(0.4, 0.15, 'lowpass', 600, 100, 0.8); } break;
       case 'bossDown': if (!this._ok(name, 0.5)) return;
         this._noise(1.6, 0.55, 'lowpass', 1200, 50, 0.6); this._tone('sine', 80, 25, 1.4, 0.45);
         [0, 4, 7, 12].forEach((n, i) => this._tone('triangle', mtof(67 + n), 0, 0.8, 0.1, null, 0.6 + i * 0.1)); break;

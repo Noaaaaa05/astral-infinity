@@ -1,0 +1,1406 @@
+{
+  "version": 1,
+  "tuning_note": "Proposed defaults; scale to existing game world units and preserve rewards/progression. Not executable gameplay code.",
+  "bosses": [
+    {
+      "boss_id": "fire_dragon",
+      "name": "灼熱の魔龍",
+      "static_asset": "assets/battle/bosses/001_fire_dragon.webp",
+      "motion_manifest": "assets/battle/boss_animations/fire_dragon.motion.json",
+      "phase2": {
+        "hp_ratio": 0.5,
+        "name": "灼熱の翼",
+        "effect": "炎床の追加・ブレス二連",
+        "transition_ms": 1200
+      },
+      "enrage": {
+        "hp_ratio": 0.2,
+        "attack_cooldown_multiplier": 0.8,
+        "damage_multiplier": 1.15,
+        "windup_min_ms": 650
+      },
+      "intro": "炎の輪から降臨",
+      "defeat": "炎と煙になって崩落",
+      "attacks": [
+        {
+          "name": "灼熱爪撃",
+          "shape": "cone",
+          "geometry_world_units_initial": {
+            "radius": 125,
+            "angle_deg": 80
+          },
+          "motion": "attack",
+          "windup_ms": 800,
+          "active_ms": 400,
+          "recovery_ms": 550,
+          "cooldown_ms": 2600,
+          "damage_multiplier": 0.85,
+          "target_lock": "at_telegraph_start",
+          "phase_min": 1
+        },
+        {
+          "name": "獄炎ブレス",
+          "shape": "cone",
+          "geometry_world_units_initial": {
+            "radius": 125,
+            "angle_deg": 80
+          },
+          "motion": "breath",
+          "windup_ms": 1100,
+          "active_ms": 400,
+          "recovery_ms": 550,
+          "cooldown_ms": 2600,
+          "damage_multiplier": 0.85,
+          "target_lock": "at_telegraph_start",
+          "phase_min": 1
+        },
+        {
+          "name": "火龍突進",
+          "shape": "line",
+          "geometry_world_units_initial": {
+            "length": 290,
+            "width": 72
+          },
+          "motion": "charge",
+          "windup_ms": 1000,
+          "active_ms": 400,
+          "recovery_ms": 550,
+          "cooldown_ms": 2600,
+          "damage_multiplier": 0.85,
+          "target_lock": "at_telegraph_start",
+          "phase_min": 1
+        },
+        {
+          "name": "煉獄大爆炎",
+          "shape": "circle",
+          "geometry_world_units_initial": {
+            "radius": 110
+          },
+          "motion": "ultimate",
+          "windup_ms": 1500,
+          "active_ms": 400,
+          "recovery_ms": 850,
+          "cooldown_ms": 6500,
+          "damage_multiplier": 1.5,
+          "target_lock": "at_telegraph_start",
+          "phase_min": 2
+        }
+      ]
+    },
+    {
+      "boss_id": "ice_dragon",
+      "name": "絶零の氷龍",
+      "static_asset": "assets/battle/bosses/002_ice_dragon.webp",
+      "motion_manifest": "assets/battle/boss_animations/ice_dragon.motion.json",
+      "phase2": {
+        "hp_ratio": 0.5,
+        "name": "絶対零度",
+        "effect": "氷柱追加・凍結は短時間上限",
+        "transition_ms": 1200
+      },
+      "enrage": {
+        "hp_ratio": 0.2,
+        "attack_cooldown_multiplier": 0.8,
+        "damage_multiplier": 1.15,
+        "windup_min_ms": 650
+      },
+      "intro": "氷結晶から出現",
+      "defeat": "氷の破片へ崩壊",
+      "attacks": [
+        {
+          "name": "氷爪",
+          "shape": "cone",
+          "geometry_world_units_initial": {
+            "radius": 125,
+            "angle_deg": 80
+          },
+          "motion": "attack",
+          "windup_ms": 800,
+          "active_ms": 400,
+          "recovery_ms": 550,
+          "cooldown_ms": 2600,
+          "damage_multiplier": 0.85,
+          "target_lock": "at_telegraph_start",
+          "phase_min": 1
+        },
+        {
+          "name": "凍結ブレス",
+          "shape": "cone",
+          "geometry_world_units_initial": {
+            "radius": 125,
+            "angle_deg": 80
+          },
+          "motion": "breath",
+          "windup_ms": 1150,
+          "active_ms": 400,
+          "recovery_ms": 550,
+          "cooldown_ms": 2600,
+          "damage_multiplier": 0.85,
+          "target_lock": "at_telegraph_start",
+          "phase_min": 1
+        },
+        {
+          "name": "氷結地帯",
+          "shape": "circle",
+          "geometry_world_units_initial": {
+            "radius": 110
+          },
+          "motion": "area",
+          "windup_ms": 1200,
+          "active_ms": 400,
+          "recovery_ms": 550,
+          "cooldown_ms": 2600,
+          "damage_multiplier": 0.85,
+          "target_lock": "at_telegraph_start",
+          "phase_min": 1
+        },
+        {
+          "name": "絶零氷獄",
+          "shape": "ring",
+          "geometry_world_units_initial": {
+            "inner_radius": 62,
+            "outer_radius": 165
+          },
+          "motion": "ultimate",
+          "windup_ms": 1600,
+          "active_ms": 400,
+          "recovery_ms": 850,
+          "cooldown_ms": 6500,
+          "damage_multiplier": 1.5,
+          "target_lock": "at_telegraph_start",
+          "phase_min": 2
+        }
+      ]
+    },
+    {
+      "boss_id": "gold_dragon",
+      "name": "黄金の神龍",
+      "static_asset": "assets/battle/bosses/003_gold_dragon.webp",
+      "motion_manifest": "assets/battle/boss_animations/gold_dragon.motion.json",
+      "phase2": {
+        "hp_ratio": 0.5,
+        "name": "神光覚醒",
+        "effect": "光弾の追加・光柱の連続化",
+        "transition_ms": 1200
+      },
+      "enrage": {
+        "hp_ratio": 0.2,
+        "attack_cooldown_multiplier": 0.8,
+        "damage_multiplier": 1.15,
+        "windup_min_ms": 650
+      },
+      "intro": "金色の光輪から降臨",
+      "defeat": "金色の粒子へ消滅",
+      "attacks": [
+        {
+          "name": "神龍斬",
+          "shape": "cone",
+          "geometry_world_units_initial": {
+            "radius": 125,
+            "angle_deg": 80
+          },
+          "motion": "attack",
+          "windup_ms": 850,
+          "active_ms": 400,
+          "recovery_ms": 550,
+          "cooldown_ms": 2600,
+          "damage_multiplier": 0.85,
+          "target_lock": "at_telegraph_start",
+          "phase_min": 1
+        },
+        {
+          "name": "神光ブレス",
+          "shape": "line",
+          "geometry_world_units_initial": {
+            "length": 290,
+            "width": 72
+          },
+          "motion": "breath",
+          "windup_ms": 1100,
+          "active_ms": 400,
+          "recovery_ms": 550,
+          "cooldown_ms": 2600,
+          "damage_multiplier": 0.85,
+          "target_lock": "at_telegraph_start",
+          "phase_min": 1
+        },
+        {
+          "name": "聖光弾",
+          "shape": "projectile",
+          "geometry_world_units_initial": {
+            "count": 3,
+            "speed": 210,
+            "radius": 12,
+            "spread_deg": 35
+          },
+          "motion": "cast",
+          "windup_ms": 900,
+          "active_ms": 800,
+          "recovery_ms": 550,
+          "cooldown_ms": 2600,
+          "damage_multiplier": 0.85,
+          "target_lock": "at_telegraph_start",
+          "phase_min": 1
+        },
+        {
+          "name": "天罰光柱",
+          "shape": "multi_circle",
+          "geometry_world_units_initial": {
+            "count": 3,
+            "radius": 58,
+            "spacing": 135
+          },
+          "motion": "ultimate",
+          "windup_ms": 1600,
+          "active_ms": 400,
+          "recovery_ms": 850,
+          "cooldown_ms": 6500,
+          "damage_multiplier": 1.5,
+          "target_lock": "at_telegraph_start",
+          "phase_min": 2
+        }
+      ]
+    },
+    {
+      "boss_id": "sea_god",
+      "name": "深海の邪神",
+      "static_asset": "assets/battle/bosses/004_sea_god.webp",
+      "motion_manifest": "assets/battle/boss_animations/sea_god.motion.json",
+      "phase2": {
+        "hp_ratio": 0.5,
+        "name": "深海の覚醒",
+        "effect": "渦潮拡大・触手追撃",
+        "transition_ms": 1200
+      },
+      "enrage": {
+        "hp_ratio": 0.2,
+        "attack_cooldown_multiplier": 0.8,
+        "damage_multiplier": 1.15,
+        "windup_min_ms": 650
+      },
+      "intro": "水面の渦から浮上",
+      "defeat": "水泡と水しぶきに分解",
+      "attacks": [
+        {
+          "name": "触手叩き",
+          "shape": "line",
+          "geometry_world_units_initial": {
+            "length": 290,
+            "width": 72
+          },
+          "motion": "attack",
+          "windup_ms": 850,
+          "active_ms": 400,
+          "recovery_ms": 550,
+          "cooldown_ms": 2600,
+          "damage_multiplier": 0.85,
+          "target_lock": "at_telegraph_start",
+          "phase_min": 1
+        },
+        {
+          "name": "深海魔弾",
+          "shape": "projectile",
+          "geometry_world_units_initial": {
+            "count": 3,
+            "speed": 210,
+            "radius": 12,
+            "spread_deg": 35
+          },
+          "motion": "ranged",
+          "windup_ms": 950,
+          "active_ms": 800,
+          "recovery_ms": 550,
+          "cooldown_ms": 2600,
+          "damage_multiplier": 0.85,
+          "target_lock": "at_telegraph_start",
+          "phase_min": 1
+        },
+        {
+          "name": "大渦潮",
+          "shape": "ring",
+          "geometry_world_units_initial": {
+            "inner_radius": 62,
+            "outer_radius": 165
+          },
+          "motion": "sweep",
+          "windup_ms": 1250,
+          "active_ms": 400,
+          "recovery_ms": 550,
+          "cooldown_ms": 2600,
+          "damage_multiplier": 0.85,
+          "target_lock": "at_telegraph_start",
+          "phase_min": 1
+        },
+        {
+          "name": "深海奈落",
+          "shape": "circle",
+          "geometry_world_units_initial": {
+            "radius": 110
+          },
+          "motion": "ultimate",
+          "windup_ms": 1600,
+          "active_ms": 400,
+          "recovery_ms": 850,
+          "cooldown_ms": 6500,
+          "damage_multiplier": 1.5,
+          "target_lock": "at_telegraph_start",
+          "phase_min": 2
+        }
+      ]
+    },
+    {
+      "boss_id": "hydra",
+      "name": "ヒュドラ",
+      "static_asset": "assets/battle/bosses/005_hydra.webp",
+      "motion_manifest": "assets/battle/boss_animations/hydra.motion.json",
+      "phase2": {
+        "hp_ratio": 0.5,
+        "name": "多頭暴走",
+        "effect": "左右の頭が交互攻撃・毒床追加",
+        "transition_ms": 1200
+      },
+      "enrage": {
+        "hp_ratio": 0.2,
+        "attack_cooldown_multiplier": 0.8,
+        "damage_multiplier": 1.15,
+        "windup_min_ms": 650
+      },
+      "intro": "毒霧から頭が現れる",
+      "defeat": "頭が垂れ毒霧へ消滅",
+      "attacks": [
+        {
+          "name": "三連噛撃",
+          "shape": "cone",
+          "geometry_world_units_initial": {
+            "radius": 125,
+            "angle_deg": 80
+          },
+          "motion": "attack",
+          "windup_ms": 850,
+          "active_ms": 400,
+          "recovery_ms": 550,
+          "cooldown_ms": 2600,
+          "damage_multiplier": 0.85,
+          "target_lock": "at_telegraph_start",
+          "phase_min": 1
+        },
+        {
+          "name": "毒液射撃",
+          "shape": "projectile",
+          "geometry_world_units_initial": {
+            "count": 3,
+            "speed": 210,
+            "radius": 12,
+            "spread_deg": 35
+          },
+          "motion": "ranged",
+          "windup_ms": 1000,
+          "active_ms": 800,
+          "recovery_ms": 550,
+          "cooldown_ms": 2600,
+          "damage_multiplier": 0.85,
+          "target_lock": "at_telegraph_start",
+          "phase_min": 1
+        },
+        {
+          "name": "蛇尾薙ぎ",
+          "shape": "ring",
+          "geometry_world_units_initial": {
+            "inner_radius": 62,
+            "outer_radius": 165
+          },
+          "motion": "combo",
+          "windup_ms": 1100,
+          "active_ms": 400,
+          "recovery_ms": 550,
+          "cooldown_ms": 2600,
+          "damage_multiplier": 0.85,
+          "target_lock": "at_telegraph_start",
+          "phase_min": 1
+        },
+        {
+          "name": "猛毒地獄",
+          "shape": "multi_circle",
+          "geometry_world_units_initial": {
+            "count": 3,
+            "radius": 58,
+            "spacing": 135
+          },
+          "motion": "area",
+          "windup_ms": 1500,
+          "active_ms": 400,
+          "recovery_ms": 850,
+          "cooldown_ms": 6500,
+          "damage_multiplier": 1.5,
+          "target_lock": "at_telegraph_start",
+          "phase_min": 2
+        }
+      ]
+    },
+    {
+      "boss_id": "ancient_golem",
+      "name": "古代超巨大ゴーレム",
+      "static_asset": "assets/battle/bosses/006_ancient_golem.webp",
+      "motion_manifest": "assets/battle/boss_animations/ancient_golem.motion.json",
+      "phase2": {
+        "hp_ratio": 0.5,
+        "name": "古代炉解放",
+        "effect": "コア露出中のみ被ダメージ増加・衝撃波追加",
+        "transition_ms": 1200
+      },
+      "enrage": {
+        "hp_ratio": 0.2,
+        "attack_cooldown_multiplier": 0.8,
+        "damage_multiplier": 1.15,
+        "windup_min_ms": 650
+      },
+      "intro": "石塊が組み上がる",
+      "defeat": "コアが砕け岩石に崩壊",
+      "attacks": [
+        {
+          "name": "巨岩拳",
+          "shape": "cone",
+          "geometry_world_units_initial": {
+            "radius": 125,
+            "angle_deg": 80
+          },
+          "motion": "attack",
+          "windup_ms": 1000,
+          "active_ms": 400,
+          "recovery_ms": 550,
+          "cooldown_ms": 2600,
+          "damage_multiplier": 0.85,
+          "target_lock": "at_telegraph_start",
+          "phase_min": 1
+        },
+        {
+          "name": "大地震",
+          "shape": "circle",
+          "geometry_world_units_initial": {
+            "radius": 110
+          },
+          "motion": "slam",
+          "windup_ms": 1250,
+          "active_ms": 400,
+          "recovery_ms": 550,
+          "cooldown_ms": 2600,
+          "damage_multiplier": 0.85,
+          "target_lock": "at_telegraph_start",
+          "phase_min": 1
+        },
+        {
+          "name": "コア光線",
+          "shape": "line",
+          "geometry_world_units_initial": {
+            "length": 290,
+            "width": 72
+          },
+          "motion": "cast",
+          "windup_ms": 1200,
+          "active_ms": 400,
+          "recovery_ms": 550,
+          "cooldown_ms": 2600,
+          "damage_multiplier": 0.85,
+          "target_lock": "at_telegraph_start",
+          "phase_min": 1
+        },
+        {
+          "name": "古代炉爆発",
+          "shape": "ring",
+          "geometry_world_units_initial": {
+            "inner_radius": 62,
+            "outer_radius": 165
+          },
+          "motion": "area",
+          "windup_ms": 1600,
+          "active_ms": 400,
+          "recovery_ms": 850,
+          "cooldown_ms": 6500,
+          "damage_multiplier": 1.5,
+          "target_lock": "at_telegraph_start",
+          "phase_min": 2
+        }
+      ]
+    },
+    {
+      "boss_id": "undead_king",
+      "name": "不死王",
+      "static_asset": "assets/battle/bosses/007_undead_king.webp",
+      "motion_manifest": "assets/battle/boss_animations/undead_king.motion.json",
+      "phase2": {
+        "hp_ratio": 0.5,
+        "name": "死霊王覚醒",
+        "effect": "召喚上限内で骸骨追加・呪詛連発",
+        "transition_ms": 1200
+      },
+      "enrage": {
+        "hp_ratio": 0.2,
+        "attack_cooldown_multiplier": 0.8,
+        "damage_multiplier": 1.15,
+        "windup_min_ms": 650
+      },
+      "intro": "紫の霊炎と玉座が出現",
+      "defeat": "玉座と骨が霊炎に散る",
+      "attacks": [
+        {
+          "name": "冥界斬",
+          "shape": "cone",
+          "geometry_world_units_initial": {
+            "radius": 125,
+            "angle_deg": 80
+          },
+          "motion": "attack",
+          "windup_ms": 900,
+          "active_ms": 400,
+          "recovery_ms": 550,
+          "cooldown_ms": 2600,
+          "damage_multiplier": 0.85,
+          "target_lock": "at_telegraph_start",
+          "phase_min": 1
+        },
+        {
+          "name": "死霊魔弾",
+          "shape": "projectile",
+          "geometry_world_units_initial": {
+            "count": 3,
+            "speed": 210,
+            "radius": 12,
+            "spread_deg": 35
+          },
+          "motion": "cast",
+          "windup_ms": 1000,
+          "active_ms": 800,
+          "recovery_ms": 550,
+          "cooldown_ms": 2600,
+          "damage_multiplier": 0.85,
+          "target_lock": "at_telegraph_start",
+          "phase_min": 1
+        },
+        {
+          "name": "骸骨召喚",
+          "shape": "summon",
+          "geometry_world_units_initial": {
+            "count": 3,
+            "max_alive": 6,
+            "radius": 110
+          },
+          "motion": "cast",
+          "windup_ms": 1400,
+          "active_ms": 400,
+          "recovery_ms": 550,
+          "cooldown_ms": 2600,
+          "damage_multiplier": 0.85,
+          "target_lock": "at_telegraph_start",
+          "phase_min": 1
+        },
+        {
+          "name": "冥府の審判",
+          "shape": "multi_circle",
+          "geometry_world_units_initial": {
+            "count": 3,
+            "radius": 58,
+            "spacing": 135
+          },
+          "motion": "ultimate",
+          "windup_ms": 1600,
+          "active_ms": 400,
+          "recovery_ms": 850,
+          "cooldown_ms": 6500,
+          "damage_multiplier": 1.5,
+          "target_lock": "at_telegraph_start",
+          "phase_min": 2
+        }
+      ]
+    },
+    {
+      "boss_id": "fallen_angel",
+      "name": "堕天使",
+      "static_asset": "assets/battle/bosses/008_fallen_angel.webp",
+      "motion_manifest": "assets/battle/boss_animations/fallen_angel.motion.json",
+      "phase2": {
+        "hp_ratio": 0.5,
+        "name": "堕天解放",
+        "effect": "羽弾追加・突進二連",
+        "transition_ms": 1200
+      },
+      "enrage": {
+        "hp_ratio": 0.2,
+        "attack_cooldown_multiplier": 0.8,
+        "damage_multiplier": 1.15,
+        "windup_min_ms": 650
+      },
+      "intro": "羽根と光輪から降臨",
+      "defeat": "翼が紫の羽根へ崩壊",
+      "attacks": [
+        {
+          "name": "堕天剣",
+          "shape": "cone",
+          "geometry_world_units_initial": {
+            "radius": 125,
+            "angle_deg": 80
+          },
+          "motion": "attack",
+          "windup_ms": 800,
+          "active_ms": 400,
+          "recovery_ms": 550,
+          "cooldown_ms": 2600,
+          "damage_multiplier": 0.85,
+          "target_lock": "at_telegraph_start",
+          "phase_min": 1
+        },
+        {
+          "name": "堕天突進",
+          "shape": "line",
+          "geometry_world_units_initial": {
+            "length": 290,
+            "width": 72
+          },
+          "motion": "run",
+          "windup_ms": 1000,
+          "active_ms": 400,
+          "recovery_ms": 550,
+          "cooldown_ms": 2600,
+          "damage_multiplier": 0.85,
+          "target_lock": "at_telegraph_start",
+          "phase_min": 1
+        },
+        {
+          "name": "呪羽弾幕",
+          "shape": "projectile",
+          "geometry_world_units_initial": {
+            "count": 3,
+            "speed": 210,
+            "radius": 12,
+            "spread_deg": 35
+          },
+          "motion": "cast",
+          "windup_ms": 1000,
+          "active_ms": 800,
+          "recovery_ms": 550,
+          "cooldown_ms": 2600,
+          "damage_multiplier": 0.85,
+          "target_lock": "at_telegraph_start",
+          "phase_min": 1
+        },
+        {
+          "name": "逆天の審判",
+          "shape": "multi_circle",
+          "geometry_world_units_initial": {
+            "count": 3,
+            "radius": 58,
+            "spacing": 135
+          },
+          "motion": "ultimate",
+          "windup_ms": 1500,
+          "active_ms": 400,
+          "recovery_ms": 850,
+          "cooldown_ms": 6500,
+          "damage_multiplier": 1.5,
+          "target_lock": "at_telegraph_start",
+          "phase_min": 2
+        }
+      ]
+    },
+    {
+      "boss_id": "inferno_king",
+      "name": "魔王",
+      "static_asset": "assets/battle/bosses/009_inferno_king.webp",
+      "motion_manifest": "assets/battle/boss_animations/inferno_king.motion.json",
+      "phase2": {
+        "hp_ratio": 0.5,
+        "name": "魔王顕現",
+        "effect": "炎の斬撃追加・爆炎範囲拡大",
+        "transition_ms": 1200
+      },
+      "enrage": {
+        "hp_ratio": 0.2,
+        "attack_cooldown_multiplier": 0.8,
+        "damage_multiplier": 1.15,
+        "windup_min_ms": 650
+      },
+      "intro": "炎の門から出現",
+      "defeat": "赤い火の粉へ消滅",
+      "attacks": [
+        {
+          "name": "魔剣斬",
+          "shape": "cone",
+          "geometry_world_units_initial": {
+            "radius": 125,
+            "angle_deg": 80
+          },
+          "motion": "attack",
+          "windup_ms": 800,
+          "active_ms": 400,
+          "recovery_ms": 550,
+          "cooldown_ms": 2600,
+          "damage_multiplier": 0.85,
+          "target_lock": "at_telegraph_start",
+          "phase_min": 1
+        },
+        {
+          "name": "紅蓮回転斬",
+          "shape": "ring",
+          "geometry_world_units_initial": {
+            "inner_radius": 62,
+            "outer_radius": 165
+          },
+          "motion": "sweep",
+          "windup_ms": 1050,
+          "active_ms": 400,
+          "recovery_ms": 550,
+          "cooldown_ms": 2600,
+          "damage_multiplier": 0.85,
+          "target_lock": "at_telegraph_start",
+          "phase_min": 1
+        },
+        {
+          "name": "魔王火弾",
+          "shape": "projectile",
+          "geometry_world_units_initial": {
+            "count": 3,
+            "speed": 210,
+            "radius": 12,
+            "spread_deg": 35
+          },
+          "motion": "ranged",
+          "windup_ms": 950,
+          "active_ms": 800,
+          "recovery_ms": 550,
+          "cooldown_ms": 2600,
+          "damage_multiplier": 0.85,
+          "target_lock": "at_telegraph_start",
+          "phase_min": 1
+        },
+        {
+          "name": "地獄の王域",
+          "shape": "circle",
+          "geometry_world_units_initial": {
+            "radius": 110
+          },
+          "motion": "ultimate",
+          "windup_ms": 1600,
+          "active_ms": 400,
+          "recovery_ms": 850,
+          "cooldown_ms": 6500,
+          "damage_multiplier": 1.5,
+          "target_lock": "at_telegraph_start",
+          "phase_min": 2
+        }
+      ]
+    },
+    {
+      "boss_id": "time_lord",
+      "name": "時空の支配者",
+      "static_asset": "assets/battle/bosses/010_time_lord.webp",
+      "motion_manifest": "assets/battle/boss_animations/time_lord.motion.json",
+      "phase2": {
+        "hp_ratio": 0.5,
+        "name": "時空崩壊",
+        "effect": "予告した位置への追撃・減速上限あり",
+        "transition_ms": 1200
+      },
+      "enrage": {
+        "hp_ratio": 0.2,
+        "attack_cooldown_multiplier": 0.8,
+        "damage_multiplier": 1.15,
+        "windup_min_ms": 650
+      },
+      "intro": "巨大時計が現れ時空が開く",
+      "defeat": "時計が割れ時の粒子になる",
+      "attacks": [
+        {
+          "name": "時空斬",
+          "shape": "cone",
+          "geometry_world_units_initial": {
+            "radius": 125,
+            "angle_deg": 80
+          },
+          "motion": "attack",
+          "windup_ms": 900,
+          "active_ms": 400,
+          "recovery_ms": 550,
+          "cooldown_ms": 2600,
+          "damage_multiplier": 0.85,
+          "target_lock": "at_telegraph_start",
+          "phase_min": 1
+        },
+        {
+          "name": "時間断裂",
+          "shape": "line",
+          "geometry_world_units_initial": {
+            "length": 290,
+            "width": 72
+          },
+          "motion": "ranged",
+          "windup_ms": 1100,
+          "active_ms": 400,
+          "recovery_ms": 550,
+          "cooldown_ms": 2600,
+          "damage_multiplier": 0.85,
+          "target_lock": "at_telegraph_start",
+          "phase_min": 1
+        },
+        {
+          "name": "遅延領域",
+          "shape": "circle",
+          "geometry_world_units_initial": {
+            "radius": 110
+          },
+          "motion": "area",
+          "windup_ms": 1300,
+          "active_ms": 400,
+          "recovery_ms": 550,
+          "cooldown_ms": 2600,
+          "damage_multiplier": 0.85,
+          "target_lock": "at_telegraph_start",
+          "phase_min": 1
+        },
+        {
+          "name": "時空終焉",
+          "shape": "multi_circle",
+          "geometry_world_units_initial": {
+            "count": 3,
+            "radius": 58,
+            "spacing": 135
+          },
+          "motion": "ultimate",
+          "windup_ms": 1700,
+          "active_ms": 400,
+          "recovery_ms": 850,
+          "cooldown_ms": 6500,
+          "damage_multiplier": 1.5,
+          "target_lock": "at_telegraph_start",
+          "phase_min": 2
+        }
+      ]
+    },
+    {
+      "boss_id": "leviathan",
+      "name": "深淵海獣",
+      "static_asset": "assets/battle/bosses/011_leviathan.webp",
+      "motion_manifest": "assets/battle/boss_animations/leviathan.motion.json",
+      "phase2": {
+        "hp_ratio": 0.5,
+        "name": "深淵暴走",
+        "effect": "波が二段化・突進追加",
+        "transition_ms": 1200
+      },
+      "enrage": {
+        "hp_ratio": 0.2,
+        "attack_cooldown_multiplier": 0.8,
+        "damage_multiplier": 1.15,
+        "windup_min_ms": 650
+      },
+      "intro": "巨大波から浮上",
+      "defeat": "水柱になって沈む",
+      "attacks": [
+        {
+          "name": "深淵噛撃",
+          "shape": "cone",
+          "geometry_world_units_initial": {
+            "radius": 125,
+            "angle_deg": 80
+          },
+          "motion": "attack",
+          "windup_ms": 850,
+          "active_ms": 400,
+          "recovery_ms": 550,
+          "cooldown_ms": 2600,
+          "damage_multiplier": 0.85,
+          "target_lock": "at_telegraph_start",
+          "phase_min": 1
+        },
+        {
+          "name": "津波突進",
+          "shape": "line",
+          "geometry_world_units_initial": {
+            "length": 290,
+            "width": 72
+          },
+          "motion": "run",
+          "windup_ms": 1100,
+          "active_ms": 400,
+          "recovery_ms": 550,
+          "cooldown_ms": 2600,
+          "damage_multiplier": 0.85,
+          "target_lock": "at_telegraph_start",
+          "phase_min": 1
+        },
+        {
+          "name": "深海光線",
+          "shape": "line",
+          "geometry_world_units_initial": {
+            "length": 290,
+            "width": 72
+          },
+          "motion": "ranged",
+          "windup_ms": 1150,
+          "active_ms": 400,
+          "recovery_ms": 550,
+          "cooldown_ms": 2600,
+          "damage_multiplier": 0.85,
+          "target_lock": "at_telegraph_start",
+          "phase_min": 1
+        },
+        {
+          "name": "大海嘯",
+          "shape": "ring",
+          "geometry_world_units_initial": {
+            "inner_radius": 62,
+            "outer_radius": 165
+          },
+          "motion": "ultimate",
+          "windup_ms": 1600,
+          "active_ms": 400,
+          "recovery_ms": 850,
+          "cooldown_ms": 6500,
+          "damage_multiplier": 1.5,
+          "target_lock": "at_telegraph_start",
+          "phase_min": 2
+        }
+      ]
+    },
+    {
+      "boss_id": "astral_dragon",
+      "name": "星界龍",
+      "static_asset": "assets/battle/bosses/012_astral_dragon.webp",
+      "motion_manifest": "assets/battle/boss_animations/astral_dragon.motion.json",
+      "phase2": {
+        "hp_ratio": 0.5,
+        "name": "星界覚醒",
+        "effect": "隕石追加・軌道弾増加",
+        "transition_ms": 1200
+      },
+      "enrage": {
+        "hp_ratio": 0.2,
+        "attack_cooldown_multiplier": 0.8,
+        "damage_multiplier": 1.15,
+        "windup_min_ms": 650
+      },
+      "intro": "星環から降臨",
+      "defeat": "星屑へ分解",
+      "attacks": [
+        {
+          "name": "星龍爪",
+          "shape": "cone",
+          "geometry_world_units_initial": {
+            "radius": 125,
+            "angle_deg": 80
+          },
+          "motion": "attack",
+          "windup_ms": 850,
+          "active_ms": 400,
+          "recovery_ms": 550,
+          "cooldown_ms": 2600,
+          "damage_multiplier": 0.85,
+          "target_lock": "at_telegraph_start",
+          "phase_min": 1
+        },
+        {
+          "name": "星界斬",
+          "shape": "ring",
+          "geometry_world_units_initial": {
+            "inner_radius": 62,
+            "outer_radius": 165
+          },
+          "motion": "combo",
+          "windup_ms": 1050,
+          "active_ms": 400,
+          "recovery_ms": 550,
+          "cooldown_ms": 2600,
+          "damage_multiplier": 0.85,
+          "target_lock": "at_telegraph_start",
+          "phase_min": 1
+        },
+        {
+          "name": "星核弾",
+          "shape": "projectile",
+          "geometry_world_units_initial": {
+            "count": 3,
+            "speed": 210,
+            "radius": 12,
+            "spread_deg": 35
+          },
+          "motion": "ranged",
+          "windup_ms": 950,
+          "active_ms": 800,
+          "recovery_ms": 550,
+          "cooldown_ms": 2600,
+          "damage_multiplier": 0.85,
+          "target_lock": "at_telegraph_start",
+          "phase_min": 1
+        },
+        {
+          "name": "星界崩落",
+          "shape": "multi_circle",
+          "geometry_world_units_initial": {
+            "count": 3,
+            "radius": 58,
+            "spacing": 135
+          },
+          "motion": "ultimate",
+          "windup_ms": 1600,
+          "active_ms": 400,
+          "recovery_ms": 850,
+          "cooldown_ms": 6500,
+          "damage_multiplier": 1.5,
+          "target_lock": "at_telegraph_start",
+          "phase_min": 2
+        }
+      ]
+    },
+    {
+      "boss_id": "void_god",
+      "name": "虚無の魔神",
+      "static_asset": "assets/battle/bosses/013_void_god.webp",
+      "motion_manifest": "assets/battle/boss_animations/void_god.motion.json",
+      "phase2": {
+        "hp_ratio": 0.5,
+        "name": "虚無拡張",
+        "effect": "吸引強化は上限付き・安全地帯必須",
+        "transition_ms": 1200
+      },
+      "enrage": {
+        "hp_ratio": 0.2,
+        "attack_cooldown_multiplier": 0.8,
+        "damage_multiplier": 1.15,
+        "windup_min_ms": 650
+      },
+      "intro": "虚無の裂け目から出現",
+      "defeat": "ブラックホールに収縮",
+      "attacks": [
+        {
+          "name": "虚無斬",
+          "shape": "cone",
+          "geometry_world_units_initial": {
+            "radius": 125,
+            "angle_deg": 80
+          },
+          "motion": "attack",
+          "windup_ms": 850,
+          "active_ms": 400,
+          "recovery_ms": 550,
+          "cooldown_ms": 2600,
+          "damage_multiplier": 0.85,
+          "target_lock": "at_telegraph_start",
+          "phase_min": 1
+        },
+        {
+          "name": "虚無球",
+          "shape": "projectile",
+          "geometry_world_units_initial": {
+            "count": 3,
+            "speed": 210,
+            "radius": 12,
+            "spread_deg": 35
+          },
+          "motion": "ranged",
+          "windup_ms": 1000,
+          "active_ms": 800,
+          "recovery_ms": 550,
+          "cooldown_ms": 2600,
+          "damage_multiplier": 0.85,
+          "target_lock": "at_telegraph_start",
+          "phase_min": 1
+        },
+        {
+          "name": "重力井戸",
+          "shape": "circle",
+          "geometry_world_units_initial": {
+            "radius": 110
+          },
+          "motion": "area",
+          "windup_ms": 1300,
+          "active_ms": 400,
+          "recovery_ms": 550,
+          "cooldown_ms": 2600,
+          "damage_multiplier": 0.85,
+          "target_lock": "at_telegraph_start",
+          "phase_min": 1
+        },
+        {
+          "name": "虚無消滅",
+          "shape": "ring",
+          "geometry_world_units_initial": {
+            "inner_radius": 62,
+            "outer_radius": 165
+          },
+          "motion": "ultimate",
+          "windup_ms": 1700,
+          "active_ms": 400,
+          "recovery_ms": 850,
+          "cooldown_ms": 6500,
+          "damage_multiplier": 1.5,
+          "target_lock": "at_telegraph_start",
+          "phase_min": 2
+        }
+      ]
+    },
+    {
+      "boss_id": "lava_titan",
+      "name": "溶岩巨神",
+      "static_asset": "assets/battle/bosses/014_lava_titan.webp",
+      "motion_manifest": "assets/battle/boss_animations/lava_titan.motion.json",
+      "phase2": {
+        "hp_ratio": 0.5,
+        "name": "溶岩炉暴走",
+        "effect": "溶岩床追加・爆発二段",
+        "transition_ms": 1200
+      },
+      "enrage": {
+        "hp_ratio": 0.2,
+        "attack_cooldown_multiplier": 0.8,
+        "damage_multiplier": 1.15,
+        "windup_min_ms": 650
+      },
+      "intro": "溶岩が固まって出現",
+      "defeat": "溶岩と火山灰へ崩壊",
+      "attacks": [
+        {
+          "name": "溶岩拳",
+          "shape": "cone",
+          "geometry_world_units_initial": {
+            "radius": 125,
+            "angle_deg": 80
+          },
+          "motion": "attack",
+          "windup_ms": 900,
+          "active_ms": 400,
+          "recovery_ms": 550,
+          "cooldown_ms": 2600,
+          "damage_multiplier": 0.85,
+          "target_lock": "at_telegraph_start",
+          "phase_min": 1
+        },
+        {
+          "name": "溶岩薙ぎ",
+          "shape": "ring",
+          "geometry_world_units_initial": {
+            "inner_radius": 62,
+            "outer_radius": 165
+          },
+          "motion": "combo",
+          "windup_ms": 1100,
+          "active_ms": 400,
+          "recovery_ms": 550,
+          "cooldown_ms": 2600,
+          "damage_multiplier": 0.85,
+          "target_lock": "at_telegraph_start",
+          "phase_min": 1
+        },
+        {
+          "name": "火山弾",
+          "shape": "projectile",
+          "geometry_world_units_initial": {
+            "count": 3,
+            "speed": 210,
+            "radius": 12,
+            "spread_deg": 35
+          },
+          "motion": "ranged",
+          "windup_ms": 1000,
+          "active_ms": 800,
+          "recovery_ms": 550,
+          "cooldown_ms": 2600,
+          "damage_multiplier": 0.85,
+          "target_lock": "at_telegraph_start",
+          "phase_min": 1
+        },
+        {
+          "name": "大噴火",
+          "shape": "multi_circle",
+          "geometry_world_units_initial": {
+            "count": 3,
+            "radius": 58,
+            "spacing": 135
+          },
+          "motion": "ultimate",
+          "windup_ms": 1600,
+          "active_ms": 400,
+          "recovery_ms": 850,
+          "cooldown_ms": 6500,
+          "damage_multiplier": 1.5,
+          "target_lock": "at_telegraph_start",
+          "phase_min": 2
+        }
+      ]
+    },
+    {
+      "boss_id": "cosmic_lord",
+      "name": "宇宙の支配者",
+      "static_asset": "assets/battle/bosses/015_cosmic_lord.webp",
+      "motion_manifest": "assets/battle/boss_animations/cosmic_lord.motion.json",
+      "phase2": {
+        "hp_ratio": 0.5,
+        "name": "宇宙法則解放",
+        "effect": "惑星弾追加・重力領域連動",
+        "transition_ms": 1200
+      },
+      "enrage": {
+        "hp_ratio": 0.2,
+        "attack_cooldown_multiplier": 0.8,
+        "damage_multiplier": 1.15,
+        "windup_min_ms": 650
+      },
+      "intro": "惑星軌道と星雲から出現",
+      "defeat": "星雲と光に解体",
+      "attacks": [
+        {
+          "name": "星環斬",
+          "shape": "ring",
+          "geometry_world_units_initial": {
+            "inner_radius": 62,
+            "outer_radius": 165
+          },
+          "motion": "attack",
+          "windup_ms": 950,
+          "active_ms": 400,
+          "recovery_ms": 550,
+          "cooldown_ms": 2600,
+          "damage_multiplier": 0.85,
+          "target_lock": "at_telegraph_start",
+          "phase_min": 1
+        },
+        {
+          "name": "惑星弾",
+          "shape": "projectile",
+          "geometry_world_units_initial": {
+            "count": 3,
+            "speed": 210,
+            "radius": 12,
+            "spread_deg": 35
+          },
+          "motion": "ranged",
+          "windup_ms": 1000,
+          "active_ms": 800,
+          "recovery_ms": 550,
+          "cooldown_ms": 2600,
+          "damage_multiplier": 0.85,
+          "target_lock": "at_telegraph_start",
+          "phase_min": 1
+        },
+        {
+          "name": "重力崩壊",
+          "shape": "circle",
+          "geometry_world_units_initial": {
+            "radius": 110
+          },
+          "motion": "area",
+          "windup_ms": 1300,
+          "active_ms": 400,
+          "recovery_ms": 550,
+          "cooldown_ms": 2600,
+          "damage_multiplier": 0.85,
+          "target_lock": "at_telegraph_start",
+          "phase_min": 1
+        },
+        {
+          "name": "超新星爆発",
+          "shape": "multi_circle",
+          "geometry_world_units_initial": {
+            "count": 3,
+            "radius": 58,
+            "spacing": 135
+          },
+          "motion": "ultimate",
+          "windup_ms": 1700,
+          "active_ms": 400,
+          "recovery_ms": 850,
+          "cooldown_ms": 6500,
+          "damage_multiplier": 1.5,
+          "target_lock": "at_telegraph_start",
+          "phase_min": 2
+        }
+      ]
+    },
+    {
+      "boss_id": "sky_citadel",
+      "name": "天空の神城",
+      "static_asset": "assets/battle/bosses/016_sky_citadel.webp",
+      "motion_manifest": "assets/battle/boss_animations/sky_citadel.motion.json",
+      "phase2": {
+        "hp_ratio": 0.5,
+        "name": "神城最終兵装",
+        "effect": "砲撃二連・衛星弾追加",
+        "transition_ms": 1200
+      },
+      "enrage": {
+        "hp_ratio": 0.2,
+        "attack_cooldown_multiplier": 0.8,
+        "damage_multiplier": 1.15,
+        "windup_min_ms": 650
+      },
+      "intro": "雲が割れ神城が降下",
+      "defeat": "城が光と瓦礫に分解",
+      "attacks": [
+        {
+          "name": "神聖魔導砲",
+          "shape": "projectile",
+          "geometry_world_units_initial": {
+            "count": 3,
+            "speed": 210,
+            "radius": 12,
+            "spread_deg": 35
+          },
+          "motion": "ranged",
+          "windup_ms": 1050,
+          "active_ms": 800,
+          "recovery_ms": 550,
+          "cooldown_ms": 2600,
+          "damage_multiplier": 0.85,
+          "target_lock": "at_telegraph_start",
+          "phase_min": 1
+        },
+        {
+          "name": "天空レーザー",
+          "shape": "line",
+          "geometry_world_units_initial": {
+            "length": 290,
+            "width": 72
+          },
+          "motion": "beam",
+          "windup_ms": 1200,
+          "active_ms": 400,
+          "recovery_ms": 550,
+          "cooldown_ms": 2600,
+          "damage_multiplier": 0.85,
+          "target_lock": "at_telegraph_start",
+          "phase_min": 1
+        },
+        {
+          "name": "神罰の光",
+          "shape": "multi_circle",
+          "geometry_world_units_initial": {
+            "count": 3,
+            "radius": 58,
+            "spacing": 135
+          },
+          "motion": "area",
+          "windup_ms": 1400,
+          "active_ms": 400,
+          "recovery_ms": 550,
+          "cooldown_ms": 2600,
+          "damage_multiplier": 0.85,
+          "target_lock": "at_telegraph_start",
+          "phase_min": 1
+        },
+        {
+          "name": "天界殲滅砲",
+          "shape": "line",
+          "geometry_world_units_initial": {
+            "length": 290,
+            "width": 72
+          },
+          "motion": "ultimate",
+          "windup_ms": 1800,
+          "active_ms": 400,
+          "recovery_ms": 850,
+          "cooldown_ms": 6500,
+          "damage_multiplier": 1.5,
+          "target_lock": "at_telegraph_start",
+          "phase_min": 2
+        }
+      ]
+    }
+  ]
+}

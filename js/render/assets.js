@@ -79,6 +79,16 @@ export function assetCount(cat) {
   for (const k in manifest.entries) if (!cat || k.startsWith(cat + '/')) n++;
   return n;
 }
+/** そのカテゴリで、ID が prefix で始まる登録済みの素材の ID（巨大ボスの動作の一覧など） */
+export function assetIds(cat, prefix = '') {
+  const out = [], pre = cat + '/' + prefix;
+  for (const k in manifest.entries) if (k.startsWith(pre)) out.push(k.slice(cat.length + 1));
+  return out;
+}
+/** その素材の画像が読み込み済みか（読み込みは始めない。テスト・メモリ確認用） */
+export function assetLoaded(cat, id) { const r = images.get(cat + '/' + id); return !!r && r.state === 'ok'; }
+/** 読み込み中・読み込み済みとして保持している画像の数（カテゴリ別。テスト・メモリ確認用） */
+export function heldAssetCount(cat) { let n = 0; images.forEach((r, k) => { if (k.startsWith(cat + '/')) n++; }); return n; }
 /** 読み込み済みの画像の数（設定画面・テスト用） */
 export function loadedAssetCount() { let n = 0; images.forEach((r) => { if (r.state === 'ok') n++; }); return n; }
 
@@ -331,6 +341,25 @@ export function animHotspot(cat, id, frame) {
   } catch (err) { res = null; }
   H[f] = res;
   return res;
+}
+
+/**
+ * 巨大ボス用：1 コマの元画像の範囲（拡縮キャッシュを作らず、元の画像から直接描くため）。未読み込みなら null。
+ *   { img, sx, sy, sw, sh, ox, oy }：sx..sh＝シート内の透明でない範囲、ox/oy＝範囲の左上から見た足元の基準点の位置（元 px）
+ *   巨大ボスは画面の大きな面積を占め、コマを画面の解像度で覚えると端末のメモリを圧迫するので、毎回元の画像から拡大して描く
+ */
+export function animFrameRect(cat, id, frame) {
+  const img = assetImage(cat, id);
+  if (!img) return null;
+  const rec = images.get(cat + '/' + id), e = rec.entry;
+  const n = e.frames || 1, f = ((frame % n) + n) % n;
+  const fw = e.fw || Math.floor(img.naturalWidth / n), fh = e.fh || img.naturalHeight;
+  const R = rec.rects || (rec.rects = new Array(n));
+  if (R[f]) return R[f];
+  const [bx, by, bw, bh] = frameBoxes(rec)[f];
+  const ax = e.ax !== undefined ? e.ax : fw / 2, ay = e.ay !== undefined ? e.ay : fh;
+  R[f] = { img, sx: fw * f + bx, sy: by, sw: bw, sh: bh, ox: ax - bx, oy: ay - by };
+  return R[f];
 }
 
 /**

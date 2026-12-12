@@ -1,0 +1,314 @@
+{
+  "boss_id": "cosmic_lord",
+  "monster_id": "cosmic_lord",
+  "name": "宇宙の支配者",
+  "source_static_asset": "assets/battle/bosses/015_cosmic_lord.webp",
+  "source_file": "2D21658A-92F6-408D-B950-FC0A6B0DAE4D(2).webp",
+  "frame_total": 144,
+  "frame_width": 192,
+  "frame_height": 192,
+  "anchor_px": [
+    96,
+    172
+  ],
+  "source_facing": "front_or_variable",
+  "actions": {
+    "idle": {
+      "path": "assets/battle/boss_animations/cosmic_lord_idle.webp",
+      "frame_count": 9,
+      "frame_width": 192,
+      "frame_height": 192,
+      "anchor_px": [
+        96,
+        172
+      ],
+      "preview_frame_ms": 180,
+      "loop": true,
+      "source_row": 1,
+      "fit": [
+        -0.0,
+        1.9,
+        0.968
+      ]
+    },
+    "move": {
+      "path": "assets/battle/boss_animations/cosmic_lord_move.webp",
+      "frame_count": 9,
+      "frame_width": 192,
+      "frame_height": 192,
+      "anchor_px": [
+        96,
+        172
+      ],
+      "preview_frame_ms": 125,
+      "loop": true,
+      "source_row": 2,
+      "fit": [
+        0.0,
+        2.0,
+        1.0
+      ]
+    },
+    "run": {
+      "path": "assets/battle/boss_animations/cosmic_lord_run.webp",
+      "frame_count": 9,
+      "frame_width": 192,
+      "frame_height": 192,
+      "anchor_px": [
+        96,
+        172
+      ],
+      "preview_frame_ms": 90,
+      "loop": true,
+      "source_row": 3,
+      "fit": [
+        0.0,
+        2.0,
+        1.0
+      ]
+    },
+    "telegraph": {
+      "path": "assets/battle/boss_animations/cosmic_lord_telegraph.webp",
+      "frame_count": 9,
+      "frame_width": 192,
+      "frame_height": 192,
+      "anchor_px": [
+        96,
+        172
+      ],
+      "preview_frame_ms": 130,
+      "loop": false,
+      "source_row": 4,
+      "fit": [
+        -1.5,
+        2.0,
+        1.0
+      ]
+    },
+    "attack": {
+      "path": "assets/battle/boss_animations/cosmic_lord_attack.webp",
+      "frame_count": 9,
+      "frame_width": 192,
+      "frame_height": 192,
+      "anchor_px": [
+        96,
+        172
+      ],
+      "preview_frame_ms": 90,
+      "loop": false,
+      "source_row": 5,
+      "fit": [
+        -0.5,
+        2.0,
+        1.0
+      ]
+    },
+    "combo": {
+      "path": "assets/battle/boss_animations/cosmic_lord_combo.webp",
+      "frame_count": 9,
+      "frame_width": 192,
+      "frame_height": 192,
+      "anchor_px": [
+        96,
+        172
+      ],
+      "preview_frame_ms": 85,
+      "loop": false,
+      "source_row": 6,
+      "fit": [
+        -1.5,
+        2.0,
+        1.0
+      ]
+    },
+    "cast": {
+      "path": "assets/battle/boss_animations/cosmic_lord_cast.webp",
+      "frame_count": 9,
+      "frame_width": 192,
+      "frame_height": 192,
+      "anchor_px": [
+        96,
+        172
+      ],
+      "preview_frame_ms": 125,
+      "loop": false,
+      "source_row": 7,
+      "fit": [
+        -2.0,
+        2.0,
+        1.0
+      ]
+    },
+    "ranged": {
+      "path": "assets/battle/boss_animations/cosmic_lord_ranged.webp",
+      "frame_count": 9,
+      "frame_width": 192,
+      "frame_height": 192,
+      "anchor_px": [
+        96,
+        172
+      ],
+      "preview_frame_ms": 110,
+      "loop": false,
+      "source_row": 8,
+      "fit": [
+        -2.5,
+        2.0,
+        1.0
+      ]
+    },
+    "area": {
+      "path": "assets/battle/boss_animations/cosmic_lord_area.webp",
+      "frame_count": 9,
+      "frame_width": 192,
+      "frame_height": 192,
+      "anchor_px": [
+        96,
+        172
+      ],
+      "preview_frame_ms": 110,
+      "loop": false,
+      "source_row": 9,
+      "fit": [
+        -2.0,
+        6.0,
+        1.0
+      ]
+    },
+    "recover": {
+      "path": "assets/battle/boss_animations/cosmic_lord_recover.webp",
+      "frame_count": 9,
+      "frame_width": 192,
+      "frame_height": 192,
+      "anchor_px": [
+        96,
+        172
+      ],
+      "preview_frame_ms": 110,
+      "loop": false,
+      "source_row": 10,
+      "fit": [
+        -2.0,
+        2.0,
+        1.0
+      ]
+    },
+    "ultimate": {
+      "path": "assets/battle/boss_animations/cosmic_lord_ultimate.webp",
+      "frame_count": 9,
+      "frame_width": 192,
+      "frame_height": 192,
+      "anchor_px": [
+        96,
+        172
+      ],
+      "preview_frame_ms": 100,
+      "loop": false,
+      "source_row": 11,
+      "fit": [
+        -2.5,
+        4.0,
+        1.0
+      ]
+    },
+    "hurt": {
+      "path": "assets/battle/boss_animations/cosmic_lord_hurt.webp",
+      "frame_count": 9,
+      "frame_width": 192,
+      "frame_height": 192,
+      "anchor_px": [
+        96,
+        172
+      ],
+      "preview_frame_ms": 100,
+      "loop": false,
+      "source_row": 12,
+      "fit": [
+        -2.0,
+        2.0,
+        1.0
+      ]
+    },
+    "enrage": {
+      "path": "assets/battle/boss_animations/cosmic_lord_enrage.webp",
+      "frame_count": 9,
+      "frame_width": 192,
+      "frame_height": 192,
+      "anchor_px": [
+        96,
+        172
+      ],
+      "preview_frame_ms": 120,
+      "loop": false,
+      "source_row": 13,
+      "fit": [
+        -2.0,
+        2.0,
+        1.0
+      ]
+    },
+    "death": {
+      "path": "assets/battle/boss_animations/cosmic_lord_death.webp",
+      "frame_count": 9,
+      "frame_width": 192,
+      "frame_height": 192,
+      "anchor_px": [
+        96,
+        172
+      ],
+      "preview_frame_ms": 140,
+      "loop": false,
+      "source_row": 14,
+      "fit": [
+        -2.5,
+        3.0,
+        1.0
+      ]
+    },
+    "spawn": {
+      "path": "assets/battle/boss_animations/cosmic_lord_spawn.webp",
+      "frame_count": 9,
+      "frame_width": 192,
+      "frame_height": 192,
+      "anchor_px": [
+        96,
+        172
+      ],
+      "preview_frame_ms": 110,
+      "loop": false,
+      "source_row": 15,
+      "fit": [
+        -0.0,
+        1.9,
+        0.968
+      ]
+    },
+    "despawn": {
+      "path": "assets/battle/boss_animations/cosmic_lord_despawn.webp",
+      "frame_count": 9,
+      "frame_width": 192,
+      "frame_height": 192,
+      "anchor_px": [
+        96,
+        172
+      ],
+      "preview_frame_ms": 120,
+      "loop": false,
+      "source_row": 16,
+      "fit": [
+        -0.0,
+        1.9,
+        0.968
+      ]
+    }
+  },
+  "notes": [
+    "Action names inferred visually, confirm timing. Original row order preserved.",
+    "Missing actions use compatible fallback and procedural FX. No separate phase-2 model."
+  ],
+  "fit_ref": {
+    "body_h": 112,
+    "note": "fit=[dx,dy,scale]: 描画のときコマを scale 倍し (dx,dy) ずらす（192px のコマ座標）"
+  },
+  "encoded": "lossy-q90-alpha100"
+}

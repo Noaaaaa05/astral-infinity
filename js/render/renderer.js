@@ -27,6 +27,9 @@ import { fmtScaled } from '../core/format.js';
 import { rgba } from '../core/util.js';
 import { ENEMIES } from '../data/enemies.js';
 import { ultPeakFrame } from '../data/charMotions.js';
+import {
+  drawGiant, drawGiantCorpse, drawGiantFloors, drawGiantTelegraph, drawGiantBullet, drawGiantIntro, giantDarken, GIANT_FOOT,
+} from './giantRender.js';
 
 const TAU = Math.PI * 2;
 const QUALITY = { low: 1, medium: 1.5, high: 2, max: 3 };
@@ -73,7 +76,7 @@ export class BattleRenderer {
 
   resize() {
     const cssW = this.cv.clientWidth || window.innerWidth, cssH = this.cv.clientHeight || window.innerHeight;
-    const cap = QUALITY[this.settings.quality] || 2;
+    const cap = Math.min(QUALITY[this.settings.quality] || 2, this.settings.lowLoad ? 1.25 : 9); // 低負荷モードは解像度を抑える
     this.dpr = Math.min(window.devicePixelRatio || 1, cap);
     this.cv.width = Math.round(cssW * this.dpr);
     this.cv.height = Math.round(cssH * this.dpr);
@@ -94,20 +97,31 @@ export class BattleRenderer {
     this.time += dt; this.lastDt = dt;
     b.setView(this.viewW, this.viewH);
     b.showDmg = this.settings.dmgNumbers;
-    b.maxTexts = this.settings.quality === 'low' ? 35 : 70;
+    b.maxTexts = this.settings.quality === 'low' || this.settings.lowLoad ? 35 : 70;
     this.ground.setTheme(b.stage.theme || 'forest');
     if (this.artStage !== b.stage) { this.artStage = b.stage; this.art = fieldArtOf(b.stage); this.corpses.length = 0; this.trail.length = 0; }
     this.ground.setArt(this.art);
     this.props.setArt(this.art);
     this.useArt = assetsEnabled();
-    this.lowFx = this.settings.quality === 'low' || this.settings.effects === 0;
+    this.lowLoad = !!this.settings.lowLoad;
+    this.lowFx = this.settings.quality === 'low' || this.settings.effects === 0 || this.lowLoad;
     const p = b.player;
     // カメラ
     const k = Math.min(1, dt * 9);
-    this.cam.x += (p.x - this.cam.x) * k; this.cam.y += (p.y - 8 - this.cam.y) * k;
+    let tx = p.x, ty = p.y - 8;
+    const gw = b.gw;
+    if (gw && (gw.warnT > 0 || gw.introT > 0) && !this.lowLoad) { // 巨大ボスの登場：出現位置へカメラを寄せる（操作は止めない）
+      const boss = b.enemies.find((e) => e.giant && !e.dead);
+      const bx = boss ? boss.x : p.x, by = boss ? boss.y : p.y - 290;
+      const w = gw.warnT > 0 ? Math.min(1, (2.6 - gw.warnT) / 1.2) : Math.min(1, gw.introT / 0.9);
+      tx += (bx - p.x) * 0.45 * w; ty += (by - p.y) * 0.5 * w;
+    }
+    this.cam.x += (tx - this.cam.x) * k; this.cam.y += (ty - this.cam.y) * k;
     let sx = 0, sy = 0;
     if (this.shake > 0) {
-      if (this.settings.shake) { sx = (Math.random() - 0.5) * this.shake; sy = (Math.random() - 0.5) * this.shake; }
+      // 画面揺れ：OFF／弱（shakeLevel 0.5）／標準（1）
+      const m = this.settings.shake ? Math.max(0, Math.min(1, this.settings.shakeLevel === undefined ? 1 : this.settings.shakeLevel)) : 0;
+      if (m > 0) { sx = (Math.random() - 0.5) * this.shake * m; sy = (Math.random() - 0.5) * this.shake * m; }
       this.shake = Math.max(0, this.shake - dt * 40);
     }
     const cx = this.cam.x + sx, cy = this.cam.y + sy;
@@ -122,6 +136,7 @@ export class BattleRenderer {
 
     this.drawHazards(g, b);
     this.drawZones(g, b);
+    if (b.gw) { drawGiantFloors(this, g, b); drawGiantIntro(this, g, b); }
     this.drawTelegraphs(g, b);
     this.drawArena(g, b);
     this.drawFxImgs(g, b, true);
@@ -144,6 +159,8 @@ export class BattleRenderer {
     // 画面効果
     g.setTransform(1, 0, 0, 1, 0, 0);
     if (b.timeStop > 0) { g.fillStyle = 'rgba(60,40,140,0.28)'; g.fillRect(0, 0, this.cv.width, this.cv.height); }
+    const dk = b.gw ? giantDarken(b) : 0;
+    if (dk > 0) { g.fillStyle = 'rgba(4,2,12,' + dk.toFixed(3) + ')'; g.fillRect(0, 0, this.cv.width, this.cv.height); }
     if (this.flash > 0) {
       const a = Math.min(1, this.flash) * (this.settings.flashReduce ? 0.15 : 0.6);
       g.fillStyle = rgba(this.flashColor, a); g.fillRect(0, 0, this.cv.width, this.cv.height);
@@ -300,6 +317,8 @@ export class BattleRenderer {
   }
   drawTelegraphs(g, b) {
     for (const t of b.telegraphs) {
+      if (t.giant || t.shape === 'path') { drawGiantTelegraph(this, g, t); continue; }
+      if (t.t < 0) continue;
       const pr = Math.min(1, t.t / t.warn);
       const col = t.color;
       const blink = 0.55 + 0.45 * Math.sin(this.time * 18);
@@ -337,6 +356,7 @@ export class BattleRenderer {
     const blink = 0.55 + 0.45 * Math.sin(this.time * 18);
     g.save(); g.lineWidth = 1.6;
     for (const t of b.telegraphs) {
+      if (t.t < 0 || t.shape === 'path') continue;
       g.strokeStyle = rgba(t.color, 0.5 + 0.4 * blink);
       g.save(); g.translate(t.x, t.y);
       if (t.shape === 'circle') { g.beginPath(); g.arc(0, 0, t.r, 0, TAU); g.stroke(); }
@@ -409,6 +429,7 @@ export class BattleRenderer {
     if (MA) MA.begin(b);
     for (const e of b.enemies) {
       if (e.dead) { this.addCorpse(e, b); continue; }
+      if (e.giant) { if (this.inView(e.x, e.y - e.r * 2, e.r * 4 + 60)) { e.rsy = e.y + e.r * GIANT_FOOT; L.push(e); } continue; }
       const iv = this.inView(e.x, e.y, e.r * 2 + 40);
       if (MA) MA.update(e, iv); // 画面外は 4 フレームに 1 回だけ進める
       if (!iv) continue;
@@ -427,12 +448,15 @@ export class BattleRenderer {
     if (this.useArt) this.props.collect(this.vx0, this.vy0, this.vx1, this.vy1, PL);
     for (const o of PL) { o.rsy = o.y; o.isProp = true; L.push(o); }
     for (const c of this.corpses) { c.rsy = c.y; L.push(c); }
+    const gc = b.giantCorpse;
+    if (gc && this.useArt) { gc.isGiantCorpse = true; gc.rsy = gc.y + (gc.r || 60) * GIANT_FOOT; L.push(gc); }
     L.sort((a, c) => a.rsy - c.rsy);
     const sh = this.shadow();
     for (const o of L) {
       if (o === p) { if (!heroTop) this.drawPlayer(g, b); } // 手前に描くときは drawFx のあとで 1 回だけ
       else if (o.isProp) this.drawProp(g, o, p);
       else if (o.isCorpse) this.drawCorpse(g, o);
+      else if (o.isGiantCorpse) drawGiantCorpse(this, g, b, o);
       else if (o.kind) this.drawAlly(g, o, b);
       else this.drawEnemy(g, b, o, sh);
     }
@@ -548,6 +572,7 @@ export class BattleRenderer {
     return (e.face || 1) * base < 0;
   }
   drawEnemy(g, b, e, sh) {
+    if (e.giant && drawGiant(this, g, b, e)) return;
     const r = e.r;
     const jump = e.jump || 0;
     const vis = enemyVis(e);
@@ -1048,6 +1073,7 @@ export class BattleRenderer {
   drawEnemyBullets(g, b) {
     for (const bl of b.ebullets) {
       if (!this.inView(bl.x, bl.y)) continue;
+      if (bl.path || bl.owner) { drawGiantBullet(this, g, bl); continue; }
       if (bl.kind === 'arrow') {
         g.save(); g.translate(bl.x, bl.y); g.rotate(Math.atan2(bl.vy, bl.vx));
         this.drawSprite(g, projSprite('earrow', '#fff'), 0, 0); g.restore();
@@ -1197,7 +1223,7 @@ export class BattleRenderer {
           break;
         }
         case 'cone': {
-          if (this.useArt && this.drawFxBox(g, fxFor('cone', f.color, 'windstorm'), f.x, f.y, f.r, 2 * f.r * Math.sin(Math.min(Math.PI / 2, f.half)) * 1.05, f.ang, a, 0)) break;
+          if (this.useArt && this.drawFxBox(g, (f.art && this.fxSprite(f.art, 80)) ? f.art : fxFor('cone', f.color, 'windstorm'), f.x, f.y, f.r, 2 * f.r * Math.sin(Math.min(Math.PI / 2, f.half)) * 1.05, f.ang, a, 0)) break;
           g.save(); g.translate(f.x, f.y); g.rotate(f.ang);
           const gr = g.createRadialGradient(0, 0, 0, 0, 0, f.r);
           gr.addColorStop(0, rgba('#ffffff', a * 0.8)); gr.addColorStop(0.5, rgba(f.color, a * 0.6)); gr.addColorStop(1, rgba(f.color, 0));

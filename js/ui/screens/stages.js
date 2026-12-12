@@ -12,8 +12,10 @@ import { charPower } from '../../systems/stats.js';
 import { deployChar } from '../../systems/characters.js';
 import { assetURL, assetCssUrl } from '../../render/assets.js';
 import { icon, curIcon } from '../../render/icons.js';
-import { devTag, enemyArtSrc } from '../components.js';
+import { devTag, enemyArtSrc, elemBadge } from '../components.js';
 import { fieldArtOf } from '../../data/worldArt.js';
+import { GIANT_BOSSES, GIANT_STAGES, giantStageUnlocked, giantModeOpen, PHASE2_AT, ENRAGE_AT } from '../../data/giantBosses.js';
+import { ELEMENTS } from '../../data/elements.js';
 
 /** ワールド選択用の背景（提供素材 worldsel/{ワールドID}）を CSS 変数で渡す */
 function worldBg(worldId) { const u = assetCssUrl('worldsel', worldId); return u ? { '--wbg': u } : {}; }
@@ -74,6 +76,83 @@ function stageDetail(app, s) {
     buttons: [{ label: '出撃する', cls: 'gold big', sfx: 'select', fn: () => { app.go('battle', { stageId: s.id }); } }],
   });
   return m;
+}
+
+/** 神域討伐（巨大ボス）の詳細：立ち絵・属性・専用攻撃・形態・報酬 */
+function giantDetail(app, s) {
+  const st = app.state;
+  const d = GIANT_BOSSES[s.giantBoss];
+  const kills = st.codex.bosses[s.giantBoss] || 0;
+  const pw = charPower(st, deployChar(st));
+  const rp = recommendedPower(s.num);
+  const ratio = pw.div(rp).toNumber();
+  const danger = ratio >= 1.15 ? ['余裕', 'ok'] : ratio >= 0.85 ? ['適正', 'mid'] : ratio >= 0.6 ? ['苦戦', 'hard'] : ['危険', 'danger'];
+  const art = assetURL('igiant', s.giantBoss) || assetURL('bgiant', s.giantBoss);
+  const body = h('div.sd.giant-sd', [
+    h('div.sd-head.has-art', { style: worldBg(fieldArtOf(s).world) }, [
+      h('div.sd-num', '神域討伐 ' + s.giantNo),
+      h('div.sd-name', d.name),
+      h('div.sd-desc', d.title),
+    ]),
+    art ? h('div.gsd-art', { style: { '--gc': d.c2 } }, [h('img', { src: art, alt: '', decoding: 'async' })]) : null,
+    h('div.gsd-elem', [elemBadge(d.elem), h('span', (ELEMENTS[d.elem] || {}).name + '属性の巨大ボス。' + s.desc)]),
+    h('div.sd-obj', [h('span', '目的'), h('b', '約' + s.objective.at + '秒の前哨戦のあと出現する' + d.name + 'を討伐')]),
+    h('div.sd-power', [
+      h('div', [h('span', '推奨戦闘力'), h('b', fmt(rp))]),
+      h('div', [h('span', 'あなたの戦闘力'), h('b', fmt(pw))]),
+      h('div.sd-danger.' + danger[1], danger[0]),
+    ]),
+    h('div.sd-sub', '専用攻撃'),
+    h('div.gsd-atks', d.attacks.map((a) => h('div.gsd-atk' + (a.ult ? '.ult' : ''), [h('b', a.name), h('span', a.ult ? '必殺技（第二形態から）' : (a.phase || 1) >= 2 ? '第二形態から' : '')]))),
+    h('div.gsd-phase', [
+      h('div', [h('b', '第二形態'), h('span', 'HP' + Math.round(PHASE2_AT * 100) + '%以下：' + d.phase2.name + '（' + d.phase2.effect + '）')]),
+      h('div', [h('b.enr', '怒り'), h('span', 'HP' + Math.round(ENRAGE_AT * 100) + '%以下：攻撃が速く・強くなる')]),
+      h('div', [h('b.brk', 'ブレイク'), h('span', '短時間に大ダメージを与えるとよろめき、被ダメージが増える')]),
+    ]),
+    h('div.sd-sub', '報酬'),
+    h('div.sd-rewards', [
+      h('div', { html: '初回討伐：' + curIcon('diamond') + '<b>' + (kills ? '受取済み' : (REWARD.giantFirstKill + REWARD.firstClear)) + '</b>' + (kills ? '' : ' ＋覚醒石' + REWARD.giantAwakenFirst + '・レアドロップ確定') }),
+      h('div', { html: '再討伐：' + curIcon('diamond') + '<b>' + (REWARD.giantRepeat + repeatDiamonds(s.num)) + '</b> ＋装備 2 個（レア以上）' }),
+    ]),
+    kills ? h('div.sd-rec', '討伐回数 ' + kills) : null,
+  ]);
+  return modal(body, {
+    cls: 'stage-modal',
+    buttons: [{ label: '討伐に向かう', cls: 'gold big', sfx: 'select', fn: () => { app.go('battle', { stageId: s.id }); } }],
+  });
+}
+/** 神域討伐の一覧（ステージ 5 クリアで解放。1 体ずつ順に挑む） */
+function giantSection(app) {
+  const st = app.state;
+  const open = giantModeOpen(st);
+  const sec = h('div.giant-stages', [h('div.sec-title', '神域討伐 ― 巨大ボス')]);
+  if (!open) { sec.appendChild(h('div.gs-lock', { html: icon('lock') + ' ステージ5をクリアすると、16 体の巨大ボスに挑めます' })); return sec; }
+  const grid = h('div.gs-grid');
+  for (const s of GIANT_STAGES) {
+    const d = GIANT_BOSSES[s.giantBoss];
+    const ok = giantStageUnlocked(st, s);
+    const done = !!st.progress.cleared[s.id];
+    const art = assetURL('bgiant', s.giantBoss) || assetURL('igiant', s.giantBoss);
+    const card = h('button.gs-card' + (ok ? '' : '.locked') + (done ? '.cleared' : ''), { type: 'button', style: { '--gc': d.c2, '--ec': (ELEMENTS[d.elem] || {}).color } }, [
+      h('div.gs-no', String(s.giantNo)),
+      ok && art ? h('img.gs-art', { src: art, alt: '', loading: 'lazy', decoding: 'async' }) : h('div.gs-q', { html: icon('lock') }),
+      h('div.gs-name', ok ? d.name : '？？？'),
+      h('div.gs-elem', ok ? (ELEMENTS[d.elem] || {}).name : ''),
+      done ? h('div.wn-star', { html: icon('star') }) : null,
+    ]);
+    onTap(card, () => {
+      if (!ok) {
+        const prev = s.giantNo > 1 ? GIANT_STAGES[s.giantNo - 2] : null;
+        const need = (st.progress.maxStage || 0) < s.unlockStage ? 'ステージ' + s.unlockStage + 'をクリア' : prev ? GIANT_BOSSES[prev.giantBoss].name + 'を討伐' : '';
+        toast(need + 'すると挑戦できます。', 'warn');
+        return;
+      }
+      giantDetail(app, s);
+    });
+    grid.appendChild(card);
+  }
+  sec.appendChild(grid);
+  return sec;
 }
 
 registerScreen('stages', {
@@ -146,6 +225,8 @@ registerScreen('stages', {
       hid.appendChild(card);
     }
     root.appendChild(hid);
+    // 神域討伐（巨大ボス）
+    root.appendChild(giantSection(app));
     // 未実装ワールド
     const worlds = h('div.worlds-locked', [h('div.sec-title', 'ワールド一覧')]);
     for (const w of WORLDS.slice(1)) {

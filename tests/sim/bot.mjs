@@ -10,7 +10,7 @@ export function botInput(b) {
   for (const e of b.enemies) {
     if (e.dead) continue;
     const dx = p.x - e.x, dy = p.y - e.y, d2 = dx * dx + dy * dy;
-    const R = e.boss ? 320 : 170;
+    const R = e.giant ? 190 : e.boss ? 320 : 170; // 巨大ボスは攻撃が届く距離で戦う（予兆は下で避ける）
     if (d2 < R * R && d2 > 1) { const d = Math.sqrt(d2); const w = (R - d) / R * (e.boss ? 3 : 1); fx += dx / d * w; fy += dy / d * w; }
   }
   for (const bl of b.ebullets) {

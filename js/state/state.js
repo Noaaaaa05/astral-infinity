@@ -44,6 +44,7 @@ export function createDefaultState() {
     settings: {
       quality: 'high', fps: 60, effects: 1, dmgNumbers: true, shake: true, flashReduce: false,
       bgm: 0.55, se: 0.8, notation: 'jp', joystick: 'float', autoSkipGacha: false, useAssets: true,
+      lowLoad: false, shakeLevel: 1, // 低負荷モード・画面揺れの強さ（1＝標準、0.5＝弱）
     },
     pendingUnlocks: [],
   };

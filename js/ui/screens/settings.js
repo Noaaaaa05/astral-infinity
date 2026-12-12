@@ -105,6 +105,8 @@ registerScreen('settings', {
       seg(app, 'エフェクト量', 'effects', [[0, '少'], [1, '標準']]),
       seg(app, 'ダメージ数値', 'dmgNumbers', [[true, '表示'], [false, '非表示']]),
       seg(app, '画面の揺れ', 'shake', [[true, 'ON'], [false, 'OFF']]),
+      seg(app, '揺れの強さ', 'shakeLevel', [[1, '標準'], [0.5, '弱']], '巨大ボスの攻撃・登場などの揺れを弱めます'),
+      seg(app, '低負荷モード', 'lowLoad', [[false, 'OFF'], [true, 'ON']], '解像度・粒子・残像・カメラ演出を抑えて動作を軽くします（巨大ボス戦向け）'),
       seg(app, 'フラッシュ軽減', 'flashReduce', [[false, 'OFF'], [true, 'ON']], '強い光の点滅を抑えます'),
       seg(app, '画像素材', 'useAssets', [[true, '使う'], [false, '使わない']],
         assetCount() ? '登録済みの画像素材：' + assetCount() + '点（無いものは手続き描画）' : '画像素材は未登録です（すべて手続き描画で表示）'),

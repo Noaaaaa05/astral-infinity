@@ -28,6 +28,7 @@ const { EQUIP_BASES } = await import('../js/data/equipment.js');
 const { ENEMIES, BOSSES } = await import('../js/data/enemies.js');
 const { WORLDS } = await import('../js/data/stages.js');
 const { MONSTER_MOTIONS, MONSTER_TIERS, MONSTER_ACTS, monsterIdOfSrc } = await import('../js/data/monsterMotions.js');
+const { GIANT_BOSSES } = await import('../js/data/giantBosses.js');
 
 // ---- 有効な ID ----
 const charIds = new Set(CHARACTERS.map((c) => c.id));
@@ -241,6 +242,7 @@ for (const tier of Object.values(MONSTER_TIERS)) {
     try { meta = JSON.parse(fs.readFileSync(path.join(full, name), 'utf8')); } catch (err) { errors.push('JSON として読めません：assets/' + tier.dir + '/' + name); continue; }
     const src = meta.monster_id || name.replace(/\.motion\.json$/, '');
     const id = monsterIdOfSrc(src);
+    if (!id && GIANT_BOSSES[src]) continue; // 巨大ボス（下の 2d で ganim として登録する）
     if (!id) { warnings.push(`未登録のモンスター素材：assets/${tier.dir}/${name}（js/data/monsterMotions.js に追加すると使われます）`); continue; }
     if (!ENEMIES[id] && !BOSSES[id]) { errors.push('不明な敵 ID：' + id + '（' + src + '）'); continue; }
     if (monsterSeen.has(id)) { errors.push('同じ敵に 2 つの素材が割り当てられています：' + id); continue; }
@@ -273,6 +275,46 @@ for (const [id, m] of Object.entries(MONSTER_MOTIONS)) {
 }
 for (const [k, e] of Object.entries(entries)) if (k.startsWith('banim/') || k.startsWith('manim/')) e.px = 1;
 
+// ---- 2d) 巨大ボスの戦闘モーション（神域討伐。js/data/giantBosses.js） ----
+//   assets/battle/boss_animations/{ボスID}.motion.json に書かれた動作をすべて ganim/{ボスID}_{動作} として登録する
+//   （動作の種類・コマ数はボスごとに違う。JSON の値をそのまま使い、コード側でコマ数を決めない）。
+//   fit … 動作ごとの大きさ・足元の補正 [dx, dy, 倍率]（tools/clean-boss-sheets.py fit が測った値）。絵画調なので px（最近傍）にしない
+const giantSeen = new Set();
+{
+  const dir = MONSTER_TIERS.giant.dir;
+  const full = path.join(ASSETS, dir);
+  if (fs.existsSync(full)) {
+    for (const name of fs.readdirSync(full).sort()) {
+      if (!name.endsWith('.motion.json')) continue;
+      let meta;
+      try { meta = JSON.parse(fs.readFileSync(path.join(full, name), 'utf8')); } catch (err) { errors.push('JSON として読めません：assets/' + dir + '/' + name); continue; }
+      const id = meta.boss_id || name.replace(/\.motion\.json$/, '');
+      if (!GIANT_BOSSES[id]) { warnings.push('未登録の巨大ボス素材：assets/' + dir + '/' + name + '（js/data/giantBosses.js に追加すると使われます）'); continue; }
+      giantSeen.add(id);
+      let total = 0;
+      for (const [act, m] of Object.entries(meta.actions || {})) {
+        const rel = dir + '/' + path.basename(m.path || (id + '_' + act + '.webp'));
+        const e = fileEntry(rel);
+        if (!e) continue;
+        const n = m.frame_count | 0, fw = m.frame_width | 0, fh = m.frame_height | 0;
+        if (!n || e.w !== n * fw || e.h !== fh) { errors.push(`コマ数・大きさが合いません：${rel}（画像 ${e.w}×${e.h}、JSON ${n}コマ×${fw}×${fh}）`); continue; }
+        e.frames = n; e.fw = fw; e.fh = fh;
+        if (Array.isArray(m.anchor_px)) { e.ax = m.anchor_px[0]; e.ay = m.anchor_px[1]; }
+        if (m.preview_frame_ms) e.ms = m.preview_frame_ms;
+        e.loop = m.loop ? 1 : 0;
+        if (Array.isArray(m.fit)) e.fit = m.fit;
+        if (meta.fit_ref && meta.fit_ref.body_h) e.bh = meta.fit_ref.body_h;
+        if (meta.source_facing === 'right') e.face = 1;
+        e.src = id;
+        entries['ganim/' + id + '_' + act] = e;
+        total += n;
+      }
+      if (meta.frame_total && total !== meta.frame_total) warnings.push(`${name}：コマの合計 ${total} が frame_total ${meta.frame_total} と異なります`);
+    }
+  }
+  for (const id of Object.keys(GIANT_BOSSES)) if (!giantSeen.has(id) && fs.existsSync(full)) warnings.push('巨大ボスの素材が見つかりません：' + id);
+}
+
 // ---- 書き出し ----
 const sorted = Object.fromEntries(Object.keys(entries).sort().map((k) => [k, entries[k]]));
 const manifest = { version: 2, note: 'tools/build-asset-manifest.mjs が自動生成。手で編集しないでください。', entries: sorted };
@@ -291,7 +333,7 @@ const rows = [
   ['フィールド配置物', 'prop', null], ['エフェクト', 'fx', null],
   ['将来用エリート（戦闘/絵）', 'belite', null], ['将来用エリート絵', 'ielite', null], ['将来用巨大ボス', 'bgiant', null], ['将来用巨大ボス絵', 'igiant', null],
   ['将来用隠しボス', 'bhidden', null], ['将来用隠しボス絵', 'ihidden', null],
-  ['正式アニメーション', 'banim', charIds.size * ANIMS.length], ['敵アニメーション', 'manim', Object.keys(MONSTER_MOTIONS).length * MONSTER_ACTS.length], ['カットイン', 'cutin', charIds.size],
+  ['正式アニメーション', 'banim', charIds.size * ANIMS.length], ['敵アニメーション', 'manim', Object.keys(MONSTER_MOTIONS).length * MONSTER_ACTS.length], ['巨大ボスアニメ', 'ganim', null], ['カットイン', 'cutin', charIds.size],
 ];
 console.log('画像素材の登録状況（提供素材 ' + (pack.assets || []).length + ' 点）');
 for (const [label, cat, total] of rows) console.log(`  ${label.padEnd(14, '　')} ${String(count(cat)).padStart(4)}${total ? ' / ' + total : ''}`);
