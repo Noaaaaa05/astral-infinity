@@ -257,7 +257,7 @@ export function updateElite(b, e, dt) {
       if (m.act) return;
     } else {
       // 間合いを詰める技（跳躍・疾駆・滑空。ダメージは無い）：逃げ続ける相手に追いつけないとき
-      if (d > want.max + 50 && m.moveT > 0.6 && m.leapCd <= 0 && def.arch !== 'magic' && def.arch !== 'summoner' && def.arch !== 'ranged') { startLeap(b, e, want, d); return; }
+      if (d > want.max + 50 && m.moveT > 0.6 && m.leapCd <= 0 && def.arch !== 'magic' && def.arch !== 'summoner') { startLeap(b, e, want, d); return; }
       // 瞬間移動できる魔法型（深紅の魔王）：近接の技を狙って届かなければ、背後へ跳ぶ
       if (def.teleport && def.arch === 'magic' && d > want.max + 50 && m.moveT > 0.6 && m.telCd <= 0) { startTeleport(b, e, 'behind', want); return; }
       const dir = d > want.max ? 1 : -1;
@@ -773,7 +773,7 @@ function stepDash(b, e, a, dt) {
 
 // ------------------------------------------------------------
 // 間合いを詰める技（攻撃ではない・ダメージは無い）
-//   重い型・近接型は跳躍（放物線）、高速型は疾駆、飛行型は滑空。プレイヤーの手前（狙った攻撃の届く距離の 6 割）に降り、
+//   重い型・近接型は跳躍（放物線）、高速型・遠距離型は疾駆、飛行型は滑空。プレイヤーの手前（狙った攻撃の届く距離の 6 割）に降り、
 //   続けてその攻撃の予兆を出す（予兆の長さはいつもどおり）。降りる位置はプレイヤーに重ならない。
 // ------------------------------------------------------------
 const LEAP_CD = [4.2, 3.4, 2.8];
@@ -782,7 +782,7 @@ function startLeap(b, e, want, d) {
   const dx = p.x - e.x, dy = p.y - e.y;
   const stop = Math.max(e.r + 34, Math.min(140, want.max * 0.6));
   const dist = Math.max(0, Math.min(d - stop, 330));
-  const kind = def.fly ? 'glide' : def.arch === 'fast' ? 'dash' : 'jump';
+  const kind = def.fly ? 'glide' : def.arch === 'fast' || def.arch === 'ranged' ? 'dash' : 'jump'; // 遠距離型は滑るように詰めて触手で払い、また離れる
   const dur = kind === 'jump' ? 0.62 : kind === 'dash' ? 0.4 : 0.5;
   m.leap = { t: 0, dur, sx: e.x, sy: e.y, tx: e.x + dx / d * dist, ty: e.y + dy / d * dist, kind, stop, maxD: 360 };
   m.state = 'leap';

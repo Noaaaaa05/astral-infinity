@@ -891,6 +891,8 @@ html.reduce-flash .gw-veil, html.reduce-flash .hg-enr, html.reduce-flash .hg-wea
 .elite-warn .gw-text { font-size: 42px; font-style: normal; color: #ffe9a0; letter-spacing: .22em; text-shadow: 0 0 18px var(--ga), 0 2px 0 #000; }
 .elite-warn .gw-sub { color: #e8d0ff; }
 .elite-warn .gw-art img { height: 150px; border-radius: 50%; aspect-ratio: 1; object-fit: contain; padding: 6px; background: radial-gradient(circle, rgba(255, 255, 255, .12), rgba(0, 0, 0, .6)); }
+/* 強敵の名前の帯：出現位置（画面中央より上）と最初の攻撃の予兆に重ならないよう、主人公より下に短く出す */
+.elite-card { top: 63%; animation-duration: 1.8s; }
 .elite-card b { font-size: 30px; }
 .elite-defeat { animation-duration: 3.6s; }
 .elite-defeat .gd-text { font-size: 46px; background: linear-gradient(180deg, #ffffff, #e8c8ff 45%, #ffcf3f 75%, #a86c00); -webkit-background-clip: text; background-clip: text; }

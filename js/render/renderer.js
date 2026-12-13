@@ -771,7 +771,8 @@ export class BattleRenderer {
       case 'sfx': if (e.name === 'heal') this.addFxImg('heal', 0, -36, 80, 0.7, 0, { follow: true }); break;
       case 'bossSpawn': {
         for (const en of b.enemies) {
-          if (!en.boss || en.dead || !(en.enter > 0)) continue;
+          // 強敵モンスターは属性ごとの出現演出（eliteRender の drawEliteIntro）を使う。共通の魔法陣と次元の裂け目は重ねない
+          if (!en.boss || en.dead || !(en.enter > 0) || en.eliteMon) continue;
           const vis = enemyVis(en);
           this.addFxImg('summon_circle', en.x, en.y + en.r * vis.foot - vis.size * 0.12, vis.size * 1.5, 1.6, 0, { grow: 0.05, under: true });
           this.addFxImg('boss_circle', en.x, en.y + en.r * vis.foot, vis.size * 1.25, 2.4, 0, { grow: 0, under: true, cat: 'prop', alpha: 0.85 });

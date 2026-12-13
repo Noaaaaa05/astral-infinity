@@ -347,7 +347,7 @@ export function drawEliteIntro(Rr, g, b) {
   const R = def.size * 0.62 * (0.35 + 0.65 * Math.min(1, k * 1.4));
   const col = def.fx.circle;
   // 魔法陣：二重の輪と回るルーン（素材の魔法陣があれば重ねる）
-  if (Rr.useArt) Rr.drawFxBox(g, 'boss_circle', x, y, R * 2.1, R * 0.95, 0, 0.6 * fade, 0.5);
+  if (Rr.useArt) Rr.drawFxBox(g, 'boss_circle', x, y, R * 1.9, R * 0.85, 0, 0.35 * fade, 0.5);
   g.save(); g.translate(x, y); g.scale(1, 0.4); g.rotate(Rr.time * 1.1);
   g.strokeStyle = rgba(col, 0.85 * fade); g.lineWidth = 4;
   g.beginPath(); g.arc(0, 0, R, 0, TAU); g.stroke();
@@ -377,9 +377,10 @@ export function drawEliteIntro(Rr, g, b) {
   // 出現の瞬間（予告が終わってから 1 秒）：属性の出現エフェクト
   if (w.warnT <= 0 && Rr.useArt) {
     const since = ELITE_INTRO_TIME - Math.max(0, w.introT);
-    if (since < 1.1) {
-      const q = since / 1.1;
-      Rr.drawFxImage(g, def.fx.spawn, x, y - def.size * 0.4, def.size * (0.8 + q * 0.5), 0, (1 - q) * (1 - q) * 0.8);
+    if (since < 1.4) {
+      // 強敵の足元から背後へ立ち上がる（強敵より下の層に描くので、出現モーションは隠れない）
+      const q = since / 1.4;
+      Rr.drawFxImage(g, def.fx.spawn, x, y - def.size * 0.45, def.size * (1.0 + q * 0.45), 0, Math.min(1, since * 8) * Math.pow(1 - q, 1.5) * 0.95);
     }
   }
 }

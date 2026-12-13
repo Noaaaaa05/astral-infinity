@@ -716,7 +716,7 @@ class BattleCtx {
     const card = h('div.giant-card.elite-card', [h('small', def.title), h('b', def.name)]);
     card.style.setProperty('--gc', def.aura);
     this.ui.hud.appendChild(card);
-    setTimeout(() => card.remove(), 2200);
+    setTimeout(() => card.remove(), 1800);
   }
   /** 討伐：スローの間に「討伐成功」。報酬はリザルト画面（1 回だけ）。タップで演出を飛ばす */
   eliteDefeat(id) {
