@@ -1,0 +1,195 @@
+{
+  "character_id": "ssr_glacies",
+  "name_ja": "グラキエス",
+  "already_implemented": false,
+  "actions": {
+    "idle": {
+      "path": "assets/battle/animations/ssr_glacies_idle.webp",
+      "frame_count": 4,
+      "frame_width": 128,
+      "frame_height": 128,
+      "anchor_px": [
+        64,
+        116
+      ],
+      "preview_frame_ms": 170,
+      "loop": true,
+      "review_only": false,
+      "missing_body_frames": [],
+      "expected_frame_count": 4
+    },
+    "walk": {
+      "path": "assets/battle/animations/ssr_glacies_walk.webp",
+      "frame_count": 6,
+      "frame_width": 128,
+      "frame_height": 128,
+      "anchor_px": [
+        64,
+        116
+      ],
+      "preview_frame_ms": 110,
+      "loop": true,
+      "review_only": false,
+      "missing_body_frames": [],
+      "expected_frame_count": 6
+    },
+    "run": {
+      "path": "assets/battle/animations/ssr_glacies_run.webp",
+      "frame_count": 6,
+      "frame_width": 128,
+      "frame_height": 128,
+      "anchor_px": [
+        64,
+        116
+      ],
+      "preview_frame_ms": 80,
+      "loop": true,
+      "review_only": false,
+      "missing_body_frames": [],
+      "expected_frame_count": 6
+    },
+    "attack": {
+      "path": "assets/battle/animations/ssr_glacies_attack.webp",
+      "frame_count": 6,
+      "frame_width": 128,
+      "frame_height": 128,
+      "anchor_px": [
+        64,
+        116
+      ],
+      "preview_frame_ms": 75,
+      "loop": false,
+      "review_only": false,
+      "missing_body_frames": [],
+      "expected_frame_count": 6
+    },
+    "combo": {
+      "path": "assets/battle/animations/ssr_glacies_combo.webp",
+      "frame_count": 8,
+      "frame_width": 128,
+      "frame_height": 128,
+      "anchor_px": [
+        64,
+        116
+      ],
+      "preview_frame_ms": 75,
+      "loop": false,
+      "review_only": false,
+      "missing_body_frames": [],
+      "expected_frame_count": 8
+    },
+    "cast": {
+      "path": "assets/battle/animations/ssr_glacies_cast.webp",
+      "frame_count": 6,
+      "frame_width": 128,
+      "frame_height": 128,
+      "anchor_px": [
+        64,
+        116
+      ],
+      "preview_frame_ms": 120,
+      "loop": false,
+      "review_only": false,
+      "missing_body_frames": [],
+      "expected_frame_count": 6
+    },
+    "dodge": {
+      "path": "assets/battle/animations/ssr_glacies_dodge.webp",
+      "frame_count": 6,
+      "frame_width": 128,
+      "frame_height": 128,
+      "anchor_px": [
+        64,
+        116
+      ],
+      "preview_frame_ms": 75,
+      "loop": false,
+      "review_only": false,
+      "missing_body_frames": [],
+      "expected_frame_count": 6
+    },
+    "dash": {
+      "path": "assets/battle/animations/ssr_glacies_dash.webp",
+      "frame_count": 6,
+      "frame_width": 128,
+      "frame_height": 128,
+      "anchor_px": [
+        64,
+        116
+      ],
+      "preview_frame_ms": 65,
+      "loop": false,
+      "review_only": false,
+      "missing_body_frames": [],
+      "expected_frame_count": 6
+    },
+    "ult": {
+      "path": "assets/battle/animations/ssr_glacies_ult.webp",
+      "frame_count": 12,
+      "frame_width": 128,
+      "frame_height": 128,
+      "anchor_px": [
+        64,
+        116
+      ],
+      "preview_frame_ms": 85,
+      "loop": false,
+      "review_only": false,
+      "missing_body_frames": [],
+      "expected_frame_count": 12
+    },
+    "hurt": {
+      "path": "assets/battle/animations/ssr_glacies_hurt.webp",
+      "frame_count": 4,
+      "frame_width": 128,
+      "frame_height": 128,
+      "anchor_px": [
+        64,
+        116
+      ],
+      "preview_frame_ms": 90,
+      "loop": false,
+      "review_only": false,
+      "missing_body_frames": [],
+      "expected_frame_count": 4
+    },
+    "death": {
+      "path": "assets/battle/animations/ssr_glacies_death.webp",
+      "frame_count": 6,
+      "frame_width": 128,
+      "frame_height": 128,
+      "anchor_px": [
+        64,
+        116
+      ],
+      "preview_frame_ms": 130,
+      "loop": false,
+      "review_only": false,
+      "missing_body_frames": [],
+      "expected_frame_count": 6
+    },
+    "victory": {
+      "path": "assets/battle/animations/ssr_glacies_victory.webp",
+      "frame_count": 6,
+      "frame_width": 128,
+      "frame_height": 128,
+      "anchor_px": [
+        64,
+        116
+      ],
+      "preview_frame_ms": 140,
+      "loop": false,
+      "review_only": false,
+      "missing_body_frames": [],
+      "expected_frame_count": 6
+    }
+  },
+  "notes": [
+    "New regenerated sheet; manually selected row boundaries and adaptive column splits; automatic alpha extraction; review visual consistency in game.",
+    "All original frames retained; counts not padded.",
+    "Weapon not visible in some movement frames; review if necessary."
+  ],
+  "source_facing": "left",
+  "frame_total": 76,
+  "frame_count": 76
+}

@@ -1,0 +1,8 @@
+{
+  "bosses": 16,
+  "actions": 240,
+  "frames": 2244,
+  "structural_checks": "All referenced WebP open, RGBA and expected dimensions; 16 manifests",
+  "warnings": [],
+  "limitations": "Visual semantic mapping and crop boundaries are estimates; faint FX can be lost during background removal. Runtime not tested."
+}

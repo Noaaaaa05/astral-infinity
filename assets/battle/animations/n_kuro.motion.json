@@ -1,0 +1,154 @@
+{
+  "character_id": "n_kuro",
+  "name_ja": "クロ",
+  "already_implemented": false,
+  "actions": {
+    "idle": {
+      "path": "assets/battle/animations/n_kuro_idle.webp",
+      "frame_count": 4,
+      "frame_width": 128,
+      "frame_height": 128,
+      "anchor_px": [
+        64,
+        116
+      ],
+      "preview_frame_ms": 170,
+      "loop": true
+    },
+    "walk": {
+      "path": "assets/battle/animations/n_kuro_walk.webp",
+      "frame_count": 6,
+      "frame_width": 128,
+      "frame_height": 128,
+      "anchor_px": [
+        64,
+        116
+      ],
+      "preview_frame_ms": 110,
+      "loop": true
+    },
+    "run": {
+      "path": "assets/battle/animations/n_kuro_run.webp",
+      "frame_count": 6,
+      "frame_width": 128,
+      "frame_height": 128,
+      "anchor_px": [
+        64,
+        116
+      ],
+      "preview_frame_ms": 80,
+      "loop": true
+    },
+    "attack": {
+      "path": "assets/battle/animations/n_kuro_attack.webp",
+      "frame_count": 6,
+      "frame_width": 128,
+      "frame_height": 128,
+      "anchor_px": [
+        64,
+        116
+      ],
+      "preview_frame_ms": 75,
+      "loop": false
+    },
+    "combo": {
+      "path": "assets/battle/animations/n_kuro_combo.webp",
+      "frame_count": 9,
+      "frame_width": 128,
+      "frame_height": 128,
+      "anchor_px": [
+        64,
+        116
+      ],
+      "preview_frame_ms": 75,
+      "loop": false
+    },
+    "cast": {
+      "path": "assets/battle/animations/n_kuro_cast.webp",
+      "frame_count": 6,
+      "frame_width": 128,
+      "frame_height": 128,
+      "anchor_px": [
+        64,
+        116
+      ],
+      "preview_frame_ms": 120,
+      "loop": false
+    },
+    "dodge": {
+      "path": "assets/battle/animations/n_kuro_dodge.webp",
+      "frame_count": 6,
+      "frame_width": 128,
+      "frame_height": 128,
+      "anchor_px": [
+        64,
+        116
+      ],
+      "preview_frame_ms": 75,
+      "loop": false
+    },
+    "dash": {
+      "path": "assets/battle/animations/n_kuro_dash.webp",
+      "frame_count": 6,
+      "frame_width": 128,
+      "frame_height": 128,
+      "anchor_px": [
+        64,
+        116
+      ],
+      "preview_frame_ms": 65,
+      "loop": false
+    },
+    "ult": {
+      "path": "assets/battle/animations/n_kuro_ult.webp",
+      "frame_count": 12,
+      "frame_width": 128,
+      "frame_height": 128,
+      "anchor_px": [
+        64,
+        116
+      ],
+      "preview_frame_ms": 85,
+      "loop": false
+    },
+    "hurt": {
+      "path": "assets/battle/animations/n_kuro_hurt.webp",
+      "frame_count": 4,
+      "frame_width": 128,
+      "frame_height": 128,
+      "anchor_px": [
+        64,
+        116
+      ],
+      "preview_frame_ms": 100,
+      "loop": false
+    },
+    "death": {
+      "path": "assets/battle/animations/n_kuro_death.webp",
+      "frame_count": 6,
+      "frame_width": 128,
+      "frame_height": 128,
+      "anchor_px": [
+        64,
+        116
+      ],
+      "preview_frame_ms": 135,
+      "loop": false
+    },
+    "victory": {
+      "path": "assets/battle/animations/n_kuro_victory.webp",
+      "frame_count": 6,
+      "frame_width": 128,
+      "frame_height": 128,
+      "anchor_px": [
+        64,
+        116
+      ],
+      "preview_frame_ms": 155,
+      "loop": false
+    }
+  },
+  "notes": [],
+  "source_facing": "left",
+  "frame_total": 77
+}

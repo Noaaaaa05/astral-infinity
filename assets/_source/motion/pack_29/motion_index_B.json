@@ -1,0 +1,2700 @@
+[
+  {
+    "character_id": "sr_kaito",
+    "name_ja": "カイト",
+    "already_implemented": false,
+    "actions": {
+      "idle": {
+        "path": "assets/battle/animations/sr_kaito_idle.webp",
+        "frame_count": 4,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 170,
+        "loop": true,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 4
+      },
+      "walk": {
+        "path": "assets/battle/animations/sr_kaito_walk.webp",
+        "frame_count": 6,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 110,
+        "loop": true,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 6
+      },
+      "run": {
+        "path": "assets/battle/animations/sr_kaito_run.webp",
+        "frame_count": 6,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 80,
+        "loop": true,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 6
+      },
+      "attack": {
+        "path": "assets/battle/animations/sr_kaito_attack.webp",
+        "frame_count": 6,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 75,
+        "loop": false,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 6
+      },
+      "combo": {
+        "path": "assets/battle/animations/sr_kaito_combo.webp",
+        "frame_count": 8,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 75,
+        "loop": false,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 8
+      },
+      "cast": {
+        "path": "assets/battle/animations/sr_kaito_cast.webp",
+        "frame_count": 6,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 120,
+        "loop": false,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 6
+      },
+      "dodge": {
+        "path": "assets/battle/animations/sr_kaito_dodge.webp",
+        "frame_count": 6,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 75,
+        "loop": false,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 6
+      },
+      "dash": {
+        "path": "assets/battle/animations/sr_kaito_dash.webp",
+        "frame_count": 6,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 65,
+        "loop": false,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 6
+      },
+      "ult": {
+        "path": "assets/battle/animations/sr_kaito_ult.webp",
+        "frame_count": 12,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 85,
+        "loop": false,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 12
+      },
+      "hurt": {
+        "path": "assets/battle/animations/sr_kaito_hurt.webp",
+        "frame_count": 4,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 90,
+        "loop": false,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 4
+      },
+      "death": {
+        "path": "assets/battle/animations/sr_kaito_death.webp",
+        "frame_count": 6,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 130,
+        "loop": false,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 6
+      },
+      "victory": {
+        "path": "assets/battle/animations/sr_kaito_victory.webp",
+        "frame_count": 6,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 140,
+        "loop": false,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 6
+      }
+    },
+    "notes": [],
+    "source_facing": "mixed_or_right; verify action directions",
+    "frame_total": 76
+  },
+  {
+    "character_id": "ssr_lucia",
+    "name_ja": "ルシア",
+    "already_implemented": false,
+    "actions": {
+      "idle": {
+        "path": "assets/battle/animations/ssr_lucia_idle.webp",
+        "frame_count": 4,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 170,
+        "loop": true,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 4
+      },
+      "walk": {
+        "path": "assets/battle/animations/ssr_lucia_walk.webp",
+        "frame_count": 6,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 110,
+        "loop": true,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 6
+      },
+      "run": {
+        "path": "assets/battle/animations/ssr_lucia_run.webp",
+        "frame_count": 6,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 80,
+        "loop": true,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 6
+      },
+      "attack": {
+        "path": "assets/battle/animations/ssr_lucia_attack.webp",
+        "frame_count": 6,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 75,
+        "loop": false,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 6
+      },
+      "combo": {
+        "path": "assets/battle/animations/ssr_lucia_combo.webp",
+        "frame_count": 8,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 75,
+        "loop": false,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 8
+      },
+      "cast": {
+        "path": "assets/battle/animations/ssr_lucia_cast.webp",
+        "frame_count": 6,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 120,
+        "loop": false,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 6
+      },
+      "dodge": {
+        "path": "assets/battle/animations/ssr_lucia_dodge.webp",
+        "frame_count": 6,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 75,
+        "loop": false,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 6
+      },
+      "dash": {
+        "path": "assets/battle/animations/ssr_lucia_dash.webp",
+        "frame_count": 6,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 65,
+        "loop": false,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 6
+      },
+      "ult": {
+        "path": "assets/battle/animations/ssr_lucia_ult.webp",
+        "frame_count": 12,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 85,
+        "loop": false,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 12
+      },
+      "hurt": {
+        "path": "assets/battle/animations/ssr_lucia_hurt.webp",
+        "frame_count": 4,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 90,
+        "loop": false,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 4
+      },
+      "death": {
+        "path": "assets/battle/animations/ssr_lucia_death.webp",
+        "frame_count": 6,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 130,
+        "loop": false,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 6
+      },
+      "victory": {
+        "path": "assets/battle/animations/ssr_lucia_victory.webp",
+        "frame_count": 6,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 140,
+        "loop": false,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 6
+      }
+    },
+    "notes": [],
+    "source_facing": "mixed_or_right; verify action directions",
+    "frame_total": 76
+  },
+  {
+    "character_id": "ssr_vald",
+    "name_ja": "ヴァルド",
+    "already_implemented": false,
+    "actions": {
+      "idle": {
+        "path": "assets/battle/animations/ssr_vald_idle.webp",
+        "frame_count": 4,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 170,
+        "loop": true,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 4
+      },
+      "walk": {
+        "path": "assets/battle/animations/ssr_vald_walk.webp",
+        "frame_count": 6,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 110,
+        "loop": true,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 6
+      },
+      "run": {
+        "path": "assets/battle/animations/ssr_vald_run.webp",
+        "frame_count": 6,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 80,
+        "loop": true,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 6
+      },
+      "attack": {
+        "path": "assets/battle/animations/ssr_vald_attack.webp",
+        "frame_count": 6,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 75,
+        "loop": false,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 6
+      },
+      "combo": {
+        "path": "assets/battle/animations/ssr_vald_combo.webp",
+        "frame_count": 8,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 75,
+        "loop": false,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 8
+      },
+      "cast": {
+        "path": "assets/battle/animations/ssr_vald_cast.webp",
+        "frame_count": 6,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 120,
+        "loop": false,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 6
+      },
+      "dodge": {
+        "path": "assets/battle/animations/ssr_vald_dodge.webp",
+        "frame_count": 6,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 75,
+        "loop": false,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 6
+      },
+      "dash": {
+        "path": "assets/battle/animations/ssr_vald_dash.webp",
+        "frame_count": 6,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 65,
+        "loop": false,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 6
+      },
+      "ult": {
+        "path": "assets/battle/animations/ssr_vald_ult.webp",
+        "frame_count": 12,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 85,
+        "loop": false,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 12
+      },
+      "hurt": {
+        "path": "assets/battle/animations/ssr_vald_hurt.webp",
+        "frame_count": 4,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 90,
+        "loop": false,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 4
+      },
+      "death": {
+        "path": "assets/battle/animations/ssr_vald_death.webp",
+        "frame_count": 6,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 130,
+        "loop": false,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 6
+      },
+      "victory": {
+        "path": "assets/battle/animations/ssr_vald_victory.webp",
+        "frame_count": 6,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 140,
+        "loop": false,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 6
+      }
+    },
+    "notes": [],
+    "source_facing": "mixed_or_right; verify action directions",
+    "frame_total": 76
+  },
+  {
+    "character_id": "ssr_sylph",
+    "name_ja": "シルフィ",
+    "already_implemented": false,
+    "actions": {
+      "idle": {
+        "path": "assets/battle/animations/ssr_sylph_idle.webp",
+        "frame_count": 4,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 170,
+        "loop": true,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 4
+      },
+      "walk": {
+        "path": "assets/battle/animations/ssr_sylph_walk.webp",
+        "frame_count": 6,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 110,
+        "loop": true,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 6
+      },
+      "run": {
+        "path": "assets/battle/animations/ssr_sylph_run.webp",
+        "frame_count": 6,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 80,
+        "loop": true,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 6
+      },
+      "attack": {
+        "path": "assets/battle/animations/ssr_sylph_attack.webp",
+        "frame_count": 6,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 75,
+        "loop": false,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 6
+      },
+      "combo": {
+        "path": "assets/battle/animations/ssr_sylph_combo.webp",
+        "frame_count": 8,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 75,
+        "loop": false,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 8
+      },
+      "cast": {
+        "path": "assets/battle/animations/ssr_sylph_cast.webp",
+        "frame_count": 6,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 120,
+        "loop": false,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 6
+      },
+      "dodge": {
+        "path": "assets/battle/animations/ssr_sylph_dodge.webp",
+        "frame_count": 6,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 75,
+        "loop": false,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 6
+      },
+      "dash": {
+        "path": "assets/battle/animations/ssr_sylph_dash.webp",
+        "frame_count": 6,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 65,
+        "loop": false,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 6
+      },
+      "ult": {
+        "path": "assets/battle/animations/ssr_sylph_ult.webp",
+        "frame_count": 12,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 85,
+        "loop": false,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 12
+      },
+      "hurt": {
+        "path": "assets/battle/animations/ssr_sylph_hurt.webp",
+        "frame_count": 4,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 90,
+        "loop": false,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 4
+      },
+      "death": {
+        "path": "assets/battle/animations/ssr_sylph_death.webp",
+        "frame_count": 6,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 130,
+        "loop": false,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 6
+      },
+      "victory": {
+        "path": "assets/battle/animations/ssr_sylph_victory.webp",
+        "frame_count": 6,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 140,
+        "loop": false,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 6
+      }
+    },
+    "notes": [],
+    "source_facing": "mixed_or_right; verify action directions",
+    "frame_total": 76
+  },
+  {
+    "character_id": "ssr_ignis",
+    "name_ja": "イグニス",
+    "already_implemented": false,
+    "actions": {
+      "idle": {
+        "path": "assets/battle/animations/ssr_ignis_idle.webp",
+        "frame_count": 4,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 170,
+        "loop": true,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 4
+      },
+      "walk": {
+        "path": "assets/battle/animations/ssr_ignis_walk.webp",
+        "frame_count": 6,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 110,
+        "loop": true,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 6
+      },
+      "run": {
+        "path": "assets/battle/animations/ssr_ignis_run.webp",
+        "frame_count": 6,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 80,
+        "loop": true,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 6
+      },
+      "attack": {
+        "path": "assets/battle/animations/ssr_ignis_attack.webp",
+        "frame_count": 6,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 75,
+        "loop": false,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 6
+      },
+      "combo": {
+        "path": "assets/battle/animations/ssr_ignis_combo.webp",
+        "frame_count": 8,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 75,
+        "loop": false,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 8
+      },
+      "cast": {
+        "path": "assets/battle/animations/ssr_ignis_cast.webp",
+        "frame_count": 6,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 120,
+        "loop": false,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 6
+      },
+      "dodge": {
+        "path": "assets/battle/animations/ssr_ignis_dodge.webp",
+        "frame_count": 6,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 75,
+        "loop": false,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 6
+      },
+      "dash": {
+        "path": "assets/battle/animations/ssr_ignis_dash.webp",
+        "frame_count": 6,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 65,
+        "loop": false,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 6
+      },
+      "ult": {
+        "path": "assets/battle/animations/ssr_ignis_ult.webp",
+        "frame_count": 12,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 85,
+        "loop": false,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 12
+      },
+      "hurt": {
+        "path": "assets/battle/animations/ssr_ignis_hurt.webp",
+        "frame_count": 4,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 90,
+        "loop": false,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 4
+      },
+      "death": {
+        "path": "assets/battle/animations/ssr_ignis_death.webp",
+        "frame_count": 6,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 130,
+        "loop": false,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 6
+      },
+      "victory": {
+        "path": "assets/battle/animations/ssr_ignis_victory.webp",
+        "frame_count": 6,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 140,
+        "loop": false,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 6
+      }
+    },
+    "notes": [],
+    "source_facing": "mixed_or_right; verify action directions",
+    "frame_total": 76
+  },
+  {
+    "character_id": "ssr_glacies",
+    "name_ja": "グラキエス",
+    "already_implemented": false,
+    "actions": {
+      "idle": {
+        "path": "assets/battle/animations/ssr_glacies_idle.webp",
+        "frame_count": 4,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 170,
+        "loop": true,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 4
+      },
+      "walk": {
+        "path": "assets/battle/animations/ssr_glacies_walk.webp",
+        "frame_count": 6,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 110,
+        "loop": true,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 6
+      },
+      "run": {
+        "path": "assets/battle/animations/ssr_glacies_run.webp",
+        "frame_count": 6,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 80,
+        "loop": true,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 6
+      },
+      "attack": {
+        "path": "assets/battle/animations/ssr_glacies_attack.webp",
+        "frame_count": 6,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 75,
+        "loop": false,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 6
+      },
+      "combo": {
+        "path": "assets/battle/animations/ssr_glacies_combo.webp",
+        "frame_count": 8,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 75,
+        "loop": false,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 8
+      },
+      "cast": {
+        "path": "assets/battle/animations/ssr_glacies_cast.webp",
+        "frame_count": 6,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 120,
+        "loop": false,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 6
+      },
+      "dodge": {
+        "path": "assets/battle/animations/ssr_glacies_dodge.webp",
+        "frame_count": 6,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 75,
+        "loop": false,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 6
+      },
+      "dash": {
+        "path": "assets/battle/animations/ssr_glacies_dash.webp",
+        "frame_count": 6,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 65,
+        "loop": false,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 6
+      },
+      "ult": {
+        "path": "assets/battle/animations/ssr_glacies_ult.webp",
+        "frame_count": 12,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 85,
+        "loop": false,
+        "review_only": true,
+        "missing_body_frames": [
+          7,
+          8,
+          9
+        ],
+        "expected_frame_count": 12
+      },
+      "hurt": {
+        "path": "assets/battle/animations/ssr_glacies_hurt.webp",
+        "frame_count": 4,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 90,
+        "loop": false,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 4
+      },
+      "death": {
+        "path": "assets/battle/animations/ssr_glacies_death.webp",
+        "frame_count": 6,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 130,
+        "loop": false,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 6
+      },
+      "victory": {
+        "path": "assets/battle/animations/ssr_glacies_victory.webp",
+        "frame_count": 6,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 140,
+        "loop": false,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 6
+      }
+    },
+    "notes": [],
+    "source_facing": "mixed_or_right; verify action directions",
+    "frame_total": 76
+  },
+  {
+    "character_id": "ur_chronoa",
+    "name_ja": "クロノア",
+    "already_implemented": false,
+    "actions": {
+      "idle": {
+        "path": "assets/battle/animations/ur_chronoa_idle.webp",
+        "frame_count": 4,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 170,
+        "loop": true,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 4
+      },
+      "walk": {
+        "path": "assets/battle/animations/ur_chronoa_walk.webp",
+        "frame_count": 6,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 110,
+        "loop": true,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 6
+      },
+      "run": {
+        "path": "assets/battle/animations/ur_chronoa_run.webp",
+        "frame_count": 6,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 80,
+        "loop": true,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 6
+      },
+      "attack": {
+        "path": "assets/battle/animations/ur_chronoa_attack.webp",
+        "frame_count": 6,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 75,
+        "loop": false,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 6
+      },
+      "combo": {
+        "path": "assets/battle/animations/ur_chronoa_combo.webp",
+        "frame_count": 8,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 75,
+        "loop": false,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 8
+      },
+      "cast": {
+        "path": "assets/battle/animations/ur_chronoa_cast.webp",
+        "frame_count": 6,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 120,
+        "loop": false,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 6
+      },
+      "dodge": {
+        "path": "assets/battle/animations/ur_chronoa_dodge.webp",
+        "frame_count": 6,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 75,
+        "loop": false,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 6
+      },
+      "dash": {
+        "path": "assets/battle/animations/ur_chronoa_dash.webp",
+        "frame_count": 6,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 65,
+        "loop": false,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 6
+      },
+      "ult": {
+        "path": "assets/battle/animations/ur_chronoa_ult.webp",
+        "frame_count": 12,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 85,
+        "loop": false,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 12
+      },
+      "hurt": {
+        "path": "assets/battle/animations/ur_chronoa_hurt.webp",
+        "frame_count": 4,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 90,
+        "loop": false,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 4
+      },
+      "death": {
+        "path": "assets/battle/animations/ur_chronoa_death.webp",
+        "frame_count": 6,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 130,
+        "loop": false,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 6
+      },
+      "victory": {
+        "path": "assets/battle/animations/ur_chronoa_victory.webp",
+        "frame_count": 6,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 140,
+        "loop": false,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 6
+      }
+    },
+    "notes": [
+      "irregular original spacing; review clipped weapons/adjacent fragments"
+    ],
+    "source_facing": "left",
+    "frame_total": 76
+  },
+  {
+    "character_id": "ur_raizel",
+    "name_ja": "ライゼル",
+    "already_implemented": false,
+    "actions": {
+      "idle": {
+        "path": "assets/battle/animations/ur_raizel_idle.webp",
+        "frame_count": 4,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 170,
+        "loop": true,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 4
+      },
+      "walk": {
+        "path": "assets/battle/animations/ur_raizel_walk.webp",
+        "frame_count": 6,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 110,
+        "loop": true,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 6
+      },
+      "run": {
+        "path": "assets/battle/animations/ur_raizel_run.webp",
+        "frame_count": 6,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 80,
+        "loop": true,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 6
+      },
+      "attack": {
+        "path": "assets/battle/animations/ur_raizel_attack.webp",
+        "frame_count": 6,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 75,
+        "loop": false,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 6
+      },
+      "combo": {
+        "path": "assets/battle/animations/ur_raizel_combo.webp",
+        "frame_count": 8,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 75,
+        "loop": false,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 8
+      },
+      "cast": {
+        "path": "assets/battle/animations/ur_raizel_cast.webp",
+        "frame_count": 6,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 120,
+        "loop": false,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 6
+      },
+      "dodge": {
+        "path": "assets/battle/animations/ur_raizel_dodge.webp",
+        "frame_count": 6,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 75,
+        "loop": false,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 6
+      },
+      "dash": {
+        "path": "assets/battle/animations/ur_raizel_dash.webp",
+        "frame_count": 6,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 65,
+        "loop": false,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 6
+      },
+      "ult": {
+        "path": "assets/battle/animations/ur_raizel_ult.webp",
+        "frame_count": 12,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 85,
+        "loop": false,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 12
+      },
+      "hurt": {
+        "path": "assets/battle/animations/ur_raizel_hurt.webp",
+        "frame_count": 4,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 90,
+        "loop": false,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 4
+      },
+      "death": {
+        "path": "assets/battle/animations/ur_raizel_death.webp",
+        "frame_count": 6,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 130,
+        "loop": false,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 6
+      },
+      "victory": {
+        "path": "assets/battle/animations/ur_raizel_victory.webp",
+        "frame_count": 6,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 140,
+        "loop": false,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 6
+      }
+    },
+    "notes": [
+      "irregular original spacing; review clipped weapons/adjacent fragments"
+    ],
+    "source_facing": "left",
+    "frame_total": 76
+  },
+  {
+    "character_id": "ur_noir",
+    "name_ja": "ノワール",
+    "already_implemented": false,
+    "actions": {
+      "idle": {
+        "path": "assets/battle/animations/ur_noir_idle.webp",
+        "frame_count": 4,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 170,
+        "loop": true,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 4
+      },
+      "walk": {
+        "path": "assets/battle/animations/ur_noir_walk.webp",
+        "frame_count": 6,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 110,
+        "loop": true,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 6
+      },
+      "run": {
+        "path": "assets/battle/animations/ur_noir_run.webp",
+        "frame_count": 6,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 80,
+        "loop": true,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 6
+      },
+      "attack": {
+        "path": "assets/battle/animations/ur_noir_attack.webp",
+        "frame_count": 6,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 75,
+        "loop": false,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 6
+      },
+      "combo": {
+        "path": "assets/battle/animations/ur_noir_combo.webp",
+        "frame_count": 8,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 75,
+        "loop": false,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 8
+      },
+      "cast": {
+        "path": "assets/battle/animations/ur_noir_cast.webp",
+        "frame_count": 6,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 120,
+        "loop": false,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 6
+      },
+      "dodge": {
+        "path": "assets/battle/animations/ur_noir_dodge.webp",
+        "frame_count": 6,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 75,
+        "loop": false,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 6
+      },
+      "dash": {
+        "path": "assets/battle/animations/ur_noir_dash.webp",
+        "frame_count": 6,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 65,
+        "loop": false,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 6
+      },
+      "ult": {
+        "path": "assets/battle/animations/ur_noir_ult.webp",
+        "frame_count": 12,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 85,
+        "loop": false,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 12
+      },
+      "hurt": {
+        "path": "assets/battle/animations/ur_noir_hurt.webp",
+        "frame_count": 4,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 90,
+        "loop": false,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 4
+      },
+      "death": {
+        "path": "assets/battle/animations/ur_noir_death.webp",
+        "frame_count": 6,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 130,
+        "loop": false,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 6
+      },
+      "victory": {
+        "path": "assets/battle/animations/ur_noir_victory.webp",
+        "frame_count": 6,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 140,
+        "loop": false,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 6
+      }
+    },
+    "notes": [
+      "irregular original spacing; review clipped weapons/adjacent fragments"
+    ],
+    "source_facing": "left",
+    "frame_total": 76
+  },
+  {
+    "character_id": "lr_seraphina",
+    "name_ja": "セラフィナ",
+    "already_implemented": false,
+    "actions": {
+      "idle": {
+        "path": "assets/battle/animations/lr_seraphina_idle.webp",
+        "frame_count": 4,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 170,
+        "loop": true,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 4
+      },
+      "walk": {
+        "path": "assets/battle/animations/lr_seraphina_walk.webp",
+        "frame_count": 6,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 110,
+        "loop": true,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 6
+      },
+      "run": {
+        "path": "assets/battle/animations/lr_seraphina_run.webp",
+        "frame_count": 6,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 80,
+        "loop": true,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 6
+      },
+      "attack": {
+        "path": "assets/battle/animations/lr_seraphina_attack.webp",
+        "frame_count": 6,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 75,
+        "loop": false,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 6
+      },
+      "combo": {
+        "path": "assets/battle/animations/lr_seraphina_combo.webp",
+        "frame_count": 8,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 75,
+        "loop": false,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 8
+      },
+      "cast": {
+        "path": "assets/battle/animations/lr_seraphina_cast.webp",
+        "frame_count": 6,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 120,
+        "loop": false,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 6
+      },
+      "dodge": {
+        "path": "assets/battle/animations/lr_seraphina_dodge.webp",
+        "frame_count": 6,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 75,
+        "loop": false,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 6
+      },
+      "dash": {
+        "path": "assets/battle/animations/lr_seraphina_dash.webp",
+        "frame_count": 6,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 65,
+        "loop": false,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 6
+      },
+      "ult": {
+        "path": "assets/battle/animations/lr_seraphina_ult.webp",
+        "frame_count": 10,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 85,
+        "loop": false,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 12
+      },
+      "hurt": {
+        "path": "assets/battle/animations/lr_seraphina_hurt.webp",
+        "frame_count": 4,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 90,
+        "loop": false,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 4
+      },
+      "death": {
+        "path": "assets/battle/animations/lr_seraphina_death.webp",
+        "frame_count": 6,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 130,
+        "loop": false,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 6
+      },
+      "victory": {
+        "path": "assets/battle/animations/lr_seraphina_victory.webp",
+        "frame_count": 6,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 140,
+        "loop": false,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 6
+      }
+    },
+    "notes": [
+      "irregular original spacing; review clipped weapons/adjacent fragments"
+    ],
+    "source_facing": "left",
+    "frame_total": 74
+  },
+  {
+    "character_id": "lr_abyss",
+    "name_ja": "アビス",
+    "already_implemented": false,
+    "actions": {
+      "idle": {
+        "path": "assets/battle/animations/lr_abyss_idle.webp",
+        "frame_count": 4,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 170,
+        "loop": true,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 4
+      },
+      "walk": {
+        "path": "assets/battle/animations/lr_abyss_walk.webp",
+        "frame_count": 6,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 110,
+        "loop": true,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 6
+      },
+      "run": {
+        "path": "assets/battle/animations/lr_abyss_run.webp",
+        "frame_count": 6,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 80,
+        "loop": true,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 6
+      },
+      "attack": {
+        "path": "assets/battle/animations/lr_abyss_attack.webp",
+        "frame_count": 6,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 75,
+        "loop": false,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 6
+      },
+      "combo": {
+        "path": "assets/battle/animations/lr_abyss_combo.webp",
+        "frame_count": 8,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 75,
+        "loop": false,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 8
+      },
+      "cast": {
+        "path": "assets/battle/animations/lr_abyss_cast.webp",
+        "frame_count": 6,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 120,
+        "loop": false,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 6
+      },
+      "dodge": {
+        "path": "assets/battle/animations/lr_abyss_dodge.webp",
+        "frame_count": 6,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 75,
+        "loop": false,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 6
+      },
+      "dash": {
+        "path": "assets/battle/animations/lr_abyss_dash.webp",
+        "frame_count": 6,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 65,
+        "loop": false,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 6
+      },
+      "ult": {
+        "path": "assets/battle/animations/lr_abyss_ult.webp",
+        "frame_count": 12,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 85,
+        "loop": false,
+        "review_only": true,
+        "missing_body_frames": [
+          11
+        ],
+        "expected_frame_count": 12
+      },
+      "hurt": {
+        "path": "assets/battle/animations/lr_abyss_hurt.webp",
+        "frame_count": 4,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 90,
+        "loop": false,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 4
+      },
+      "death": {
+        "path": "assets/battle/animations/lr_abyss_death.webp",
+        "frame_count": 6,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 130,
+        "loop": false,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 6
+      },
+      "victory": {
+        "path": "assets/battle/animations/lr_abyss_victory.webp",
+        "frame_count": 6,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 140,
+        "loop": false,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 6
+      }
+    },
+    "notes": [],
+    "source_facing": "mixed_or_right; verify action directions",
+    "frame_total": 76
+  },
+  {
+    "character_id": "mr_zenova",
+    "name_ja": "ゼノヴァ",
+    "already_implemented": false,
+    "actions": {
+      "idle": {
+        "path": "assets/battle/animations/mr_zenova_idle.webp",
+        "frame_count": 4,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 170,
+        "loop": true,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 4
+      },
+      "walk": {
+        "path": "assets/battle/animations/mr_zenova_walk.webp",
+        "frame_count": 6,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 110,
+        "loop": true,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 6
+      },
+      "run": {
+        "path": "assets/battle/animations/mr_zenova_run.webp",
+        "frame_count": 6,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 80,
+        "loop": true,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 6
+      },
+      "attack": {
+        "path": "assets/battle/animations/mr_zenova_attack.webp",
+        "frame_count": 6,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 75,
+        "loop": false,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 6
+      },
+      "combo": {
+        "path": "assets/battle/animations/mr_zenova_combo.webp",
+        "frame_count": 8,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 75,
+        "loop": false,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 8
+      },
+      "cast": {
+        "path": "assets/battle/animations/mr_zenova_cast.webp",
+        "frame_count": 6,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 120,
+        "loop": false,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 6
+      },
+      "dodge": {
+        "path": "assets/battle/animations/mr_zenova_dodge.webp",
+        "frame_count": 6,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 75,
+        "loop": false,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 6
+      },
+      "dash": {
+        "path": "assets/battle/animations/mr_zenova_dash.webp",
+        "frame_count": 6,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 65,
+        "loop": false,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 6
+      },
+      "ult": {
+        "path": "assets/battle/animations/mr_zenova_ult.webp",
+        "frame_count": 12,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 85,
+        "loop": false,
+        "review_only": true,
+        "missing_body_frames": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        "expected_frame_count": 12
+      },
+      "hurt": {
+        "path": "assets/battle/animations/mr_zenova_hurt.webp",
+        "frame_count": 4,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 90,
+        "loop": false,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 4
+      },
+      "death": {
+        "path": "assets/battle/animations/mr_zenova_death.webp",
+        "frame_count": 6,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 130,
+        "loop": false,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 6
+      },
+      "victory": {
+        "path": "assets/battle/animations/mr_zenova_victory.webp",
+        "frame_count": 6,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 140,
+        "loop": false,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 6
+      }
+    },
+    "notes": [],
+    "source_facing": "mixed_or_right; verify action directions",
+    "frame_total": 76
+  },
+  {
+    "character_id": "gr_arcadia",
+    "name_ja": "アルカディア",
+    "already_implemented": false,
+    "actions": {
+      "idle": {
+        "path": "assets/battle/animations/gr_arcadia_idle.webp",
+        "frame_count": 4,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 170,
+        "loop": true,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 4
+      },
+      "walk": {
+        "path": "assets/battle/animations/gr_arcadia_walk.webp",
+        "frame_count": 6,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 110,
+        "loop": true,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 6
+      },
+      "run": {
+        "path": "assets/battle/animations/gr_arcadia_run.webp",
+        "frame_count": 6,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 80,
+        "loop": true,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 6
+      },
+      "attack": {
+        "path": "assets/battle/animations/gr_arcadia_attack.webp",
+        "frame_count": 6,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 75,
+        "loop": false,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 6
+      },
+      "combo": {
+        "path": "assets/battle/animations/gr_arcadia_combo.webp",
+        "frame_count": 8,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 75,
+        "loop": false,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 8
+      },
+      "cast": {
+        "path": "assets/battle/animations/gr_arcadia_cast.webp",
+        "frame_count": 6,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 120,
+        "loop": false,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 6
+      },
+      "dodge": {
+        "path": "assets/battle/animations/gr_arcadia_dodge.webp",
+        "frame_count": 6,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 75,
+        "loop": false,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 6
+      },
+      "dash": {
+        "path": "assets/battle/animations/gr_arcadia_dash.webp",
+        "frame_count": 6,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 65,
+        "loop": false,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 6
+      },
+      "ult": {
+        "path": "assets/battle/animations/gr_arcadia_ult.webp",
+        "frame_count": 12,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 85,
+        "loop": false,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 12
+      },
+      "hurt": {
+        "path": "assets/battle/animations/gr_arcadia_hurt.webp",
+        "frame_count": 4,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 90,
+        "loop": false,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 4
+      },
+      "death": {
+        "path": "assets/battle/animations/gr_arcadia_death.webp",
+        "frame_count": 6,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 130,
+        "loop": false,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 6
+      },
+      "victory": {
+        "path": "assets/battle/animations/gr_arcadia_victory.webp",
+        "frame_count": 6,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 140,
+        "loop": false,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 6
+      }
+    },
+    "notes": [],
+    "source_facing": "mixed_or_right; verify action directions",
+    "frame_total": 76
+  },
+  {
+    "character_id": "ex_voidzero",
+    "name_ja": "ヴォイド・ゼロ",
+    "already_implemented": false,
+    "actions": {
+      "idle": {
+        "path": "assets/battle/animations/ex_voidzero_idle.webp",
+        "frame_count": 4,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 170,
+        "loop": true,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 4
+      },
+      "walk": {
+        "path": "assets/battle/animations/ex_voidzero_walk.webp",
+        "frame_count": 6,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 110,
+        "loop": true,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 6
+      },
+      "run": {
+        "path": "assets/battle/animations/ex_voidzero_run.webp",
+        "frame_count": 6,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 80,
+        "loop": true,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 6
+      },
+      "attack": {
+        "path": "assets/battle/animations/ex_voidzero_attack.webp",
+        "frame_count": 6,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 75,
+        "loop": false,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 6
+      },
+      "combo": {
+        "path": "assets/battle/animations/ex_voidzero_combo.webp",
+        "frame_count": 8,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 75,
+        "loop": false,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 8
+      },
+      "cast": {
+        "path": "assets/battle/animations/ex_voidzero_cast.webp",
+        "frame_count": 6,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 120,
+        "loop": false,
+        "review_only": true,
+        "missing_body_frames": [
+          4,
+          5,
+          6
+        ],
+        "expected_frame_count": 6
+      },
+      "dodge": {
+        "path": "assets/battle/animations/ex_voidzero_dodge.webp",
+        "frame_count": 6,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 75,
+        "loop": false,
+        "review_only": true,
+        "missing_body_frames": [
+          2,
+          3
+        ],
+        "expected_frame_count": 6
+      },
+      "dash": {
+        "path": "assets/battle/animations/ex_voidzero_dash.webp",
+        "frame_count": 6,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 65,
+        "loop": false,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 6
+      },
+      "ult": {
+        "path": "assets/battle/animations/ex_voidzero_ult.webp",
+        "frame_count": 12,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 85,
+        "loop": false,
+        "review_only": true,
+        "missing_body_frames": [
+          11
+        ],
+        "expected_frame_count": 12
+      },
+      "hurt": {
+        "path": "assets/battle/animations/ex_voidzero_hurt.webp",
+        "frame_count": 4,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 90,
+        "loop": false,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 4
+      },
+      "death": {
+        "path": "assets/battle/animations/ex_voidzero_death.webp",
+        "frame_count": 6,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 130,
+        "loop": false,
+        "review_only": true,
+        "missing_body_frames": [
+          1,
+          2,
+          3
+        ],
+        "expected_frame_count": 6
+      },
+      "victory": {
+        "path": "assets/battle/animations/ex_voidzero_victory.webp",
+        "frame_count": 6,
+        "frame_width": 128,
+        "frame_height": 128,
+        "anchor_px": [
+          64,
+          116
+        ],
+        "preview_frame_ms": 140,
+        "loop": false,
+        "review_only": false,
+        "missing_body_frames": [],
+        "expected_frame_count": 6
+      }
+    },
+    "notes": [],
+    "source_facing": "mixed_or_right; verify action directions",
+    "frame_total": 76
+  }
+]

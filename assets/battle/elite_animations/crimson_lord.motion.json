@@ -1,0 +1,202 @@
+{
+  "monster_id": "crimson_lord",
+  "asset_id": "crimson_lord",
+  "name": "深紅の魔王",
+  "source_static": "assets/battle/elites/016_crimson_lord.webp",
+  "frame_width": 160,
+  "frame_height": 160,
+  "source_facing": "variable; inspect preview before mirroring",
+  "actions": {
+    "idle": {
+      "path": "assets/battle/elite_animations/crimson_lord_idle.webp",
+      "frame_count": 10,
+      "frame_width": 160,
+      "frame_height": 160,
+      "anchor_px": [
+        80,
+        148
+      ],
+      "preview_frame_ms": 170,
+      "loop": true
+    },
+    "move": {
+      "path": "assets/battle/elite_animations/crimson_lord_move.webp",
+      "frame_count": 10,
+      "frame_width": 160,
+      "frame_height": 160,
+      "anchor_px": [
+        80,
+        148
+      ],
+      "preview_frame_ms": 120,
+      "loop": true
+    },
+    "run": {
+      "path": "assets/battle/elite_animations/crimson_lord_run.webp",
+      "frame_count": 10,
+      "frame_width": 160,
+      "frame_height": 160,
+      "anchor_px": [
+        80,
+        148
+      ],
+      "preview_frame_ms": 85,
+      "loop": true
+    },
+    "attack": {
+      "path": "assets/battle/elite_animations/crimson_lord_attack.webp",
+      "frame_count": 10,
+      "frame_width": 160,
+      "frame_height": 160,
+      "anchor_px": [
+        80,
+        148
+      ],
+      "preview_frame_ms": 90,
+      "loop": false
+    },
+    "combo": {
+      "path": "assets/battle/elite_animations/crimson_lord_combo.webp",
+      "frame_count": 10,
+      "frame_width": 160,
+      "frame_height": 160,
+      "anchor_px": [
+        80,
+        148
+      ],
+      "preview_frame_ms": 90,
+      "loop": false
+    },
+    "special": {
+      "path": "assets/battle/elite_animations/crimson_lord_special.webp",
+      "frame_count": 10,
+      "frame_width": 160,
+      "frame_height": 160,
+      "anchor_px": [
+        80,
+        148
+      ],
+      "preview_frame_ms": 90,
+      "loop": false
+    },
+    "cast": {
+      "path": "assets/battle/elite_animations/crimson_lord_cast.webp",
+      "frame_count": 10,
+      "frame_width": 160,
+      "frame_height": 160,
+      "anchor_px": [
+        80,
+        148
+      ],
+      "preview_frame_ms": 90,
+      "loop": false
+    },
+    "projectile": {
+      "path": "assets/battle/elite_animations/crimson_lord_projectile.webp",
+      "frame_count": 10,
+      "frame_width": 160,
+      "frame_height": 160,
+      "anchor_px": [
+        80,
+        148
+      ],
+      "preview_frame_ms": 90,
+      "loop": false
+    },
+    "teleport": {
+      "path": "assets/battle/elite_animations/crimson_lord_teleport.webp",
+      "frame_count": 10,
+      "frame_width": 160,
+      "frame_height": 160,
+      "anchor_px": [
+        80,
+        148
+      ],
+      "preview_frame_ms": 90,
+      "loop": false
+    },
+    "down": {
+      "path": "assets/battle/elite_animations/crimson_lord_down.webp",
+      "frame_count": 10,
+      "frame_width": 160,
+      "frame_height": 160,
+      "anchor_px": [
+        80,
+        148
+      ],
+      "preview_frame_ms": 90,
+      "loop": false
+    },
+    "enrage": {
+      "path": "assets/battle/elite_animations/crimson_lord_enrage.webp",
+      "frame_count": 10,
+      "frame_width": 160,
+      "frame_height": 160,
+      "anchor_px": [
+        80,
+        148
+      ],
+      "preview_frame_ms": 110,
+      "loop": false
+    },
+    "phase2": {
+      "path": "assets/battle/elite_animations/crimson_lord_phase2.webp",
+      "frame_count": 10,
+      "frame_width": 160,
+      "frame_height": 160,
+      "anchor_px": [
+        80,
+        148
+      ],
+      "preview_frame_ms": 110,
+      "loop": false
+    },
+    "spawn": {
+      "path": "assets/battle/elite_animations/crimson_lord_spawn.webp",
+      "frame_count": 10,
+      "frame_width": 160,
+      "frame_height": 160,
+      "anchor_px": [
+        80,
+        148
+      ],
+      "preview_frame_ms": 105,
+      "loop": false
+    },
+    "death": {
+      "path": "assets/battle/elite_animations/crimson_lord_death.webp",
+      "frame_count": 10,
+      "frame_width": 160,
+      "frame_height": 160,
+      "anchor_px": [
+        80,
+        148
+      ],
+      "preview_frame_ms": 125,
+      "loop": false
+    },
+    "despawn": {
+      "path": "assets/battle/elite_animations/crimson_lord_despawn.webp",
+      "frame_count": 10,
+      "frame_width": 160,
+      "frame_height": 160,
+      "anchor_px": [
+        80,
+        148
+      ],
+      "preview_frame_ms": 130,
+      "loop": false
+    }
+  },
+  "notes": [
+    "Row labels inferred from visuals; review previews before wiring damage.",
+    "No separate transformed design.",
+    "Effect-only frames may require separate body pose."
+  ],
+  "frame_total": 150,
+  "fallbacks": {
+    "telegraph": "cast",
+    "ultimate": "special"
+  },
+  "cleaned": "tools/clean-elite-sheets.py all（足元の線・白背景の残り・白フチ）"
+}

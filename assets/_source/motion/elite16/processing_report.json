@@ -1,0 +1,376 @@
+[
+  {
+    "id": "dark_knight",
+    "actions": 12,
+    "frames": 78,
+    "empty_after_processing": [],
+    "source": "B9EDFD76-F0D9-4583-9770-82C0D3D71C32.webp",
+    "row_boundaries": [
+      0,
+      108,
+      214,
+      317,
+      424,
+      528,
+      634,
+      743,
+      846,
+      953,
+      1060,
+      1166,
+      1274
+    ]
+  },
+  {
+    "id": "frost_werewolf",
+    "actions": 12,
+    "frames": 76,
+    "empty_after_processing": [],
+    "source": "29F7F642-BAC3-496B-ACD2-89C10F48527D.webp",
+    "row_boundaries": [
+      0,
+      108,
+      208,
+      306,
+      412,
+      517,
+      619,
+      720,
+      818,
+      922,
+      1030,
+      1141,
+      1261
+    ]
+  },
+  {
+    "id": "lava_golem",
+    "actions": 12,
+    "frames": 77,
+    "empty_after_processing": [],
+    "source": "2DF1ABD8-DDF0-429F-BC35-3F0342BB1093.webp",
+    "row_boundaries": [
+      0,
+      118,
+      235,
+      352,
+      484,
+      614,
+      727,
+      842,
+      949,
+      1061,
+      1180,
+      1287,
+      1374
+    ]
+  },
+  {
+    "id": "hydra",
+    "actions": 12,
+    "frames": 77,
+    "empty_after_processing": [],
+    "source": "EC530965-EE11-4DB9-9632-A204407B1279.webp",
+    "row_boundaries": [
+      0,
+      107,
+      208,
+      309,
+      416,
+      523,
+      629,
+      732,
+      827,
+      932,
+      1039,
+      1147,
+      1254
+    ]
+  },
+  {
+    "id": "medusa",
+    "actions": 12,
+    "frames": 78,
+    "empty_after_processing": [],
+    "source": "a_clean_high_resolution_fantasy_pixel_art_sprite.png",
+    "row_boundaries": [
+      0,
+      118,
+      232,
+      338,
+      446,
+      553,
+      658,
+      755,
+      845,
+      939,
+      1046,
+      1144,
+      1254
+    ]
+  },
+  {
+    "id": "minotaur",
+    "actions": 12,
+    "frames": 73,
+    "empty_after_processing": [],
+    "source": "a_high_resolution_sprite_sheet_an_isolated_clean.png",
+    "row_boundaries": [
+      0,
+      103,
+      200,
+      297,
+      400,
+      507,
+      609,
+      711,
+      814,
+      914,
+      1022,
+      1136,
+      1254
+    ]
+  },
+  {
+    "id": "lich",
+    "actions": 12,
+    "frames": 81,
+    "empty_after_processing": [],
+    "source": "a_clean_high_detail_pixel_art_sprite_sheet_on_a_w.png",
+    "row_boundaries": [
+      0,
+      106,
+      210,
+      311,
+      418,
+      521,
+      625,
+      731,
+      833,
+      937,
+      1044,
+      1147,
+      1254
+    ]
+  },
+  {
+    "id": "angel_knight",
+    "actions": 12,
+    "frames": 81,
+    "empty_after_processing": [],
+    "source": "a_clean_white_transparent_like_background_pixel.png",
+    "row_boundaries": [
+      0,
+      103,
+      207,
+      310,
+      416,
+      521,
+      625,
+      731,
+      832,
+      936,
+      1040,
+      1144,
+      1254
+    ]
+  },
+  {
+    "id": "crystal_scorpion",
+    "actions": 12,
+    "frames": 78,
+    "empty_after_processing": [],
+    "source": "D91F5189-54FE-41DE-AEBA-6A1A2474B89A.webp",
+    "row_boundaries": [
+      0,
+      107,
+      211,
+      313,
+      422,
+      528,
+      629,
+      736,
+      835,
+      933,
+      1036,
+      1137,
+      1254
+    ]
+  },
+  {
+    "id": "ice_golem",
+    "actions": 12,
+    "frames": 73,
+    "empty_after_processing": [],
+    "source": "65A0DEAC-197B-4855-97BA-20D6DA17AB6E.webp",
+    "row_boundaries": [
+      0,
+      109,
+      211,
+      312,
+      416,
+      522,
+      623,
+      720,
+      810,
+      903,
+      1008,
+      1104,
+      1207
+    ]
+  },
+  {
+    "id": "phoenix",
+    "actions": 12,
+    "frames": 74,
+    "empty_after_processing": [],
+    "source": "A04A5F57-1C4C-4010-8B01-E9EF06A6E688.webp",
+    "row_boundaries": [
+      0,
+      114,
+      222,
+      317,
+      422,
+      529,
+      630,
+      734,
+      824,
+      927,
+      1034,
+      1131,
+      1254
+    ]
+  },
+  {
+    "id": "abyss_octopus",
+    "actions": 12,
+    "frames": 75,
+    "empty_after_processing": [],
+    "source": "B5B17183-3B66-41DF-9055-B6B3A346FFBA.webp",
+    "row_boundaries": [
+      0,
+      120,
+      226,
+      329,
+      434,
+      537,
+      641,
+      740,
+      833,
+      930,
+      1032,
+      1140,
+      1254
+    ]
+  },
+  {
+    "id": "mechanical_golem",
+    "actions": 14,
+    "frames": 119,
+    "empty_after_processing": [],
+    "source": "E1C97436-1728-477F-9884-6038F6704DD3.jpeg",
+    "row_boundaries": [
+      0,
+      97,
+      196,
+      284,
+      380,
+      475,
+      566,
+      657,
+      750,
+      833,
+      916,
+      1005,
+      1092,
+      1170,
+      1234
+    ]
+  },
+  {
+    "id": "ancient_treant",
+    "actions": 12,
+    "frames": 98,
+    "empty_after_processing": [],
+    "source": "267273DB-DD2C-4C40-83A9-6AF6A5448BE2.jpeg",
+    "row_boundaries": [
+      0,
+      102,
+      204,
+      308,
+      409,
+      513,
+      616,
+      719,
+      820,
+      923,
+      1029,
+      1130,
+      1234
+    ]
+  },
+  {
+    "id": "purple_dragon",
+    "actions": 12,
+    "frames": 100,
+    "empty_after_processing": [],
+    "source": "35CB6AA3-A7DF-47FE-B232-9143E8AD4481.jpeg",
+    "row_boundaries": [
+      0,
+      106,
+      202,
+      301,
+      398,
+      494,
+      598,
+      697,
+      799,
+      897,
+      1005,
+      1107,
+      1235
+    ]
+  },
+  {
+    "id": "crimson_lord",
+    "actions": 15,
+    "frames": 150,
+    "empty_after_processing": [
+      [
+        "despawn",
+        7
+      ],
+      [
+        "despawn",
+        8
+      ],
+      [
+        "despawn",
+        9
+      ],
+      [
+        "despawn",
+        10
+      ]
+    ],
+    "source": "8865320E-8A33-42D7-BD00-1B774B71A5FC.jpeg",
+    "row_boundaries": [
+      0,
+      85,
+      168,
+      249,
+      335,
+      415,
+      498,
+      579,
+      663,
+      744,
+      824,
+      904,
+      988,
+      1065,
+      1156,
+      1234
+    ]
+  }
+]

@@ -1,0 +1,314 @@
+{
+  "boss_id": "inferno_king",
+  "monster_id": "inferno_king",
+  "name": "魔王",
+  "source_static_asset": "assets/battle/bosses/009_inferno_king.webp",
+  "source_file": "4581FF4C-8A2A-4C8C-97DF-1B2260EC1CB8(1).jpeg",
+  "frame_total": 192,
+  "frame_width": 192,
+  "frame_height": 192,
+  "anchor_px": [
+    96,
+    172
+  ],
+  "source_facing": "front_or_variable",
+  "actions": {
+    "idle": {
+      "path": "assets/battle/boss_animations/inferno_king_idle.webp",
+      "frame_count": 12,
+      "frame_width": 192,
+      "frame_height": 192,
+      "anchor_px": [
+        96,
+        172
+      ],
+      "preview_frame_ms": 180,
+      "loop": true,
+      "source_row": 1,
+      "fit": [
+        0.0,
+        15.2,
+        0.953
+      ]
+    },
+    "move": {
+      "path": "assets/battle/boss_animations/inferno_king_move.webp",
+      "frame_count": 12,
+      "frame_width": 192,
+      "frame_height": 192,
+      "anchor_px": [
+        96,
+        172
+      ],
+      "preview_frame_ms": 125,
+      "loop": true,
+      "source_row": 2,
+      "fit": [
+        4.8,
+        26.0,
+        1.0
+      ]
+    },
+    "run": {
+      "path": "assets/battle/boss_animations/inferno_king_run.webp",
+      "frame_count": 12,
+      "frame_width": 192,
+      "frame_height": 192,
+      "anchor_px": [
+        96,
+        172
+      ],
+      "preview_frame_ms": 90,
+      "loop": true,
+      "source_row": 3,
+      "fit": [
+        4.8,
+        26.0,
+        1.0
+      ]
+    },
+    "attack": {
+      "path": "assets/battle/boss_animations/inferno_king_attack.webp",
+      "frame_count": 12,
+      "frame_width": 192,
+      "frame_height": 192,
+      "anchor_px": [
+        96,
+        172
+      ],
+      "preview_frame_ms": 90,
+      "loop": false,
+      "source_row": 4,
+      "fit": [
+        4.8,
+        25.0,
+        1.0
+      ]
+    },
+    "combo": {
+      "path": "assets/battle/boss_animations/inferno_king_combo.webp",
+      "frame_count": 12,
+      "frame_width": 192,
+      "frame_height": 192,
+      "anchor_px": [
+        96,
+        172
+      ],
+      "preview_frame_ms": 85,
+      "loop": false,
+      "source_row": 5,
+      "fit": [
+        5.8,
+        26.0,
+        1.0
+      ]
+    },
+    "sweep": {
+      "path": "assets/battle/boss_animations/inferno_king_sweep.webp",
+      "frame_count": 12,
+      "frame_width": 192,
+      "frame_height": 192,
+      "anchor_px": [
+        96,
+        172
+      ],
+      "preview_frame_ms": 110,
+      "loop": false,
+      "source_row": 6,
+      "fit": [
+        3.3,
+        27.0,
+        1.0
+      ]
+    },
+    "cast": {
+      "path": "assets/battle/boss_animations/inferno_king_cast.webp",
+      "frame_count": 12,
+      "frame_width": 192,
+      "frame_height": 192,
+      "anchor_px": [
+        96,
+        172
+      ],
+      "preview_frame_ms": 125,
+      "loop": false,
+      "source_row": 7,
+      "fit": [
+        2.3,
+        27.0,
+        1.0
+      ]
+    },
+    "ranged": {
+      "path": "assets/battle/boss_animations/inferno_king_ranged.webp",
+      "frame_count": 12,
+      "frame_width": 192,
+      "frame_height": 192,
+      "anchor_px": [
+        96,
+        172
+      ],
+      "preview_frame_ms": 110,
+      "loop": false,
+      "source_row": 8,
+      "fit": [
+        3.3,
+        23.0,
+        1.0
+      ]
+    },
+    "area": {
+      "path": "assets/battle/boss_animations/inferno_king_area.webp",
+      "frame_count": 12,
+      "frame_width": 192,
+      "frame_height": 192,
+      "anchor_px": [
+        96,
+        172
+      ],
+      "preview_frame_ms": 110,
+      "loop": false,
+      "source_row": 9,
+      "fit": [
+        3.3,
+        26.0,
+        1.0
+      ]
+    },
+    "recover": {
+      "path": "assets/battle/boss_animations/inferno_king_recover.webp",
+      "frame_count": 12,
+      "frame_width": 192,
+      "frame_height": 192,
+      "anchor_px": [
+        96,
+        172
+      ],
+      "preview_frame_ms": 110,
+      "loop": false,
+      "source_row": 10,
+      "fit": [
+        3.3,
+        27.0,
+        1.0
+      ]
+    },
+    "ultimate": {
+      "path": "assets/battle/boss_animations/inferno_king_ultimate.webp",
+      "frame_count": 12,
+      "frame_width": 192,
+      "frame_height": 192,
+      "anchor_px": [
+        96,
+        172
+      ],
+      "preview_frame_ms": 100,
+      "loop": false,
+      "source_row": 11,
+      "fit": [
+        3.3,
+        26.0,
+        1.0
+      ]
+    },
+    "hurt": {
+      "path": "assets/battle/boss_animations/inferno_king_hurt.webp",
+      "frame_count": 12,
+      "frame_width": 192,
+      "frame_height": 192,
+      "anchor_px": [
+        96,
+        172
+      ],
+      "preview_frame_ms": 100,
+      "loop": false,
+      "source_row": 12,
+      "fit": [
+        3.3,
+        26.0,
+        1.0
+      ]
+    },
+    "enrage": {
+      "path": "assets/battle/boss_animations/inferno_king_enrage.webp",
+      "frame_count": 12,
+      "frame_width": 192,
+      "frame_height": 192,
+      "anchor_px": [
+        96,
+        172
+      ],
+      "preview_frame_ms": 120,
+      "loop": false,
+      "source_row": 13,
+      "fit": [
+        2.8,
+        26.0,
+        1.0
+      ]
+    },
+    "death": {
+      "path": "assets/battle/boss_animations/inferno_king_death.webp",
+      "frame_count": 12,
+      "frame_width": 192,
+      "frame_height": 192,
+      "anchor_px": [
+        96,
+        172
+      ],
+      "preview_frame_ms": 140,
+      "loop": false,
+      "source_row": 14,
+      "fit": [
+        2.8,
+        26.0,
+        1.0
+      ]
+    },
+    "spawn": {
+      "path": "assets/battle/boss_animations/inferno_king_spawn.webp",
+      "frame_count": 12,
+      "frame_width": 192,
+      "frame_height": 192,
+      "anchor_px": [
+        96,
+        172
+      ],
+      "preview_frame_ms": 110,
+      "loop": false,
+      "source_row": 15,
+      "fit": [
+        0.0,
+        15.2,
+        0.953
+      ]
+    },
+    "despawn": {
+      "path": "assets/battle/boss_animations/inferno_king_despawn.webp",
+      "frame_count": 12,
+      "frame_width": 192,
+      "frame_height": 192,
+      "anchor_px": [
+        96,
+        172
+      ],
+      "preview_frame_ms": 120,
+      "loop": false,
+      "source_row": 16,
+      "fit": [
+        0.0,
+        15.2,
+        0.953
+      ]
+    }
+  },
+  "notes": [
+    "Action names inferred visually, confirm timing. Original row order preserved.",
+    "Missing actions use compatible fallback and procedural FX. No separate phase-2 model."
+  ],
+  "fit_ref": {
+    "body_h": 117,
+    "note": "fit=[dx,dy,scale]: 描画のときコマを scale 倍し (dx,dy) ずらす（192px のコマ座標）"
+  },
+  "encoded": "lossy-q90-alpha100"
+}
